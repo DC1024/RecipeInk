@@ -1,0 +1,27 @@
+__pycache__/
+.venv/
+*.py[cod]
+.env
+*.db*
+data/
+*.fernet
+secrets/
+dist/
+*.egg-info/
+.ruff_cache/
+
+# Local state, model credentials, private exports and release artifacts
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.sqlite*
+setup-token
+keys/
+backups/
+*.zip
+*.tar
+*.tar.gz
+*.log
+.DS_Store

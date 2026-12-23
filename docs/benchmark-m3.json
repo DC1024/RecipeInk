@@ -1,0 +1,27 @@
+{
+  "stage": "M3",
+  "production_acceptance": false,
+  "python": "3.12.14",
+  "system": "Linux",
+  "machine": "x86_64",
+  "scope": "In-process provider routing, mock responses, validation and JSON serialization. Excludes HTTP server, network, model inference, database and rendering.",
+  "web_bytes": 154457,
+  "cocktail": {
+    "n": 100,
+    "p50_ms": 1.058,
+    "p95_ms": 1.665,
+    "mean_bytes": 1175
+  },
+  "model": {
+    "n": 100,
+    "p50_ms": 1.444,
+    "p95_ms": 2.272,
+    "mean_bytes": 2049
+  },
+  "fallback": {
+    "n": 100,
+    "p50_ms": 1.438,
+    "p95_ms": 2.193,
+    "mean_bytes": 2118
+  }
+}

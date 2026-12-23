@@ -1,0 +1,9 @@
+*
+!app
+!app/**
+!requirements.txt
+**/__pycache__
+**/*.pyc
+**/*.db*
+**/*.fernet
+**/secrets/**

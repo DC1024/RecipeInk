@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:next-frame:v1",
+  "additionalProperties": false,
+  "properties": {
+    "batch": {
+      "pattern": "^[A-Za-z0-9_-]{1,128}$",
+      "title": "Batch",
+      "type": "string"
+    },
+    "start_page": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Start Page",
+      "type": "integer"
+    },
+    "page_count": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Page Count",
+      "type": "integer"
+    },
+    "image_url": {
+      "maxLength": 200,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Image Url",
+      "type": "string"
+    },
+    "manifest_url": {
+      "maxLength": 200,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Manifest Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "batch",
+    "start_page",
+    "page_count",
+    "image_url",
+    "manifest_url"
+  ],
+  "title": "NextFrame",
+  "type": "object"
+}

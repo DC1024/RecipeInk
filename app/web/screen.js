@@ -1,0 +1,152 @@
+const $ = (s) => document.querySelector(s)
+const endpoint = '/api' + location.pathname
+const main = $('main'),
+  actions = $('footer'),
+  status = $('[role=status]')
+let display,
+  index = 0,
+  stream,
+  timer,
+  wake,
+  request = 0,
+  closed = false
+const t = (zh, en) => ((display?.language || 'zh-CN') === 'zh-CN' ? zh : en)
+function element(tag, text, root) {
+  const node = document.createElement(tag)
+  node.textContent = text
+  root.append(node)
+  return node
+}
+function schedule() {
+  clearInterval(timer)
+  if (display?.auto_advance_seconds && display.pages.length > 1)
+    timer = setInterval(() => jump(index + 1), display.auto_advance_seconds * 1000)
+}
+function jump(n) {
+  index = (n + display.pages.length) % display.pages.length
+  render()
+  scrollTo(0, 0)
+}
+async function keepAwake() {
+  try {
+    if (wake) await wake.release()
+    else {
+      wake = await navigator.wakeLock.request('screen')
+      wake.addEventListener('release', () => {
+        wake = null
+        updateWake()
+      })
+    }
+    updateWake()
+  } catch {
+    status.textContent = t('请在系统设置中调整自动锁屏时间。', 'Adjust auto-lock in system settings.')
+  }
+}
+function updateWake() {
+  if ($('#wake')) $('#wake').textContent = wake ? t('允许锁屏', 'Allow sleep') : t('常亮', 'Stay awake')
+}
+function render() {
+  const { pages, interactive } = display,
+    page = pages[index]
+  document.documentElement.lang = display.language
+  $('#heading').textContent = page.title
+  $('#index').textContent = `${index + 1} / ${pages.length}`
+  main.className = page.sections.length === 4 ? 'four' : ''
+  main.replaceChildren()
+  actions.replaceChildren()
+  actions.hidden = !interactive
+  page.sections.forEach(([title, ...lines], i) => {
+    const section = element('section', '', main)
+    const heading = element('h1', '', section)
+    const detail = pages.findIndex(
+      (p) => p.kind === 'details' && p.positions.includes(page.positions[i]),
+    )
+    if (page.kind === 'overview' && interactive && detail >= 0) {
+      element('button', title + ' ↗', heading).onclick = () => jump(detail)
+    } else heading.textContent = title
+    for (const line of lines) element('p', line, section)
+  })
+  if (interactive) {
+    const button = (label, fn) => {
+      const b = element('button', label, actions)
+      b.onclick = fn
+      return b
+    }
+    const overview = pages.findIndex((p) => p.kind === 'overview')
+    if (pages.length > 1) {
+      button(t('上一页', 'Prev'), () => jump(index - 1))
+      if (overview >= 0 && overview !== index) button(t('总览', 'Overview'), () => jump(overview))
+      button(t('下一页', 'Next'), () => jump(index + 1))
+    }
+    button(t('刷新', 'Refresh'), () => refresh(true))
+    button('', keepAwake).id = 'wake'
+    updateWake()
+  }
+  schedule()
+}
+function denied() {
+  closed = true
+  ++request
+  stream?.close()
+  clearInterval(timer)
+  wake?.release()
+  display = null
+  main.replaceChildren()
+  actions.hidden = true
+  $('#heading').textContent = $('#index').textContent = ''
+  status.textContent = '阅读地址已失效。 / Reading link revoked.'
+}
+async function refresh(manual = false) {
+  if (closed) return
+  const id = ++request
+  try {
+    const res = await fetch(endpoint, { cache: 'no-store' })
+    if (id !== request) return
+    if (res.status === 401 || res.status === 403) return denied()
+    if (!res.ok) throw Error()
+    if (res.status === 204) {
+      status.textContent = '请在制作台保存展示。 / Save a display in RecipeInk.'
+      return
+    }
+    const next = await res.json()
+    if (id !== request) return
+    status.textContent =
+      'EventSource' in window ? '' : t('请手动刷新以查看更新。', 'Reload to see changes.')
+    const changed = display?.batch !== next.batch
+    display = next
+    if (changed) jump(next.start_page - 1)
+    else if (manual) render()
+    else schedule()
+  } catch {
+    if (!display || manual)
+      status.textContent = t('暂时无法读取，请稍后重试。', 'Unable to load. Retry later.')
+  }
+}
+let reconnectDelay = 2000
+function subscribe() {
+  if (closed || stream || !('EventSource' in window)) return
+  stream = new EventSource(endpoint + '/events')
+  stream.onmessage = () => {
+    reconnectDelay = 2000
+    refresh()
+  }
+  stream.addEventListener('revoked', denied)
+  stream.onerror = async () => {
+    if (stream.readyState === EventSource.CLOSED && !closed) {
+      stream = null
+      await refresh()
+      if (!closed) {
+        setTimeout(subscribe, reconnectDelay)
+        reconnectDelay = Math.min(60000, reconnectDelay * 2)
+      }
+    }
+  }
+}
+subscribe()
+refresh()
+window.addEventListener('online', subscribe)
+window.addEventListener('keydown', (e) => {
+  if (!display?.interactive) return
+  if (e.key === 'ArrowRight') jump(index + 1)
+  if (e.key === 'ArrowLeft') jump(index - 1)
+})

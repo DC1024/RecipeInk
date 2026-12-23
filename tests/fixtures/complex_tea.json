@@ -1,0 +1,118 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "name": "桂花乌龙鲜奶茶 · Osmanthus Oolong",
+    "base_servings": 1,
+    "category": "tea",
+    "tags": [
+      "iced",
+      "steep"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "oolong",
+        "name": "乌龙茶",
+        "amount": "6",
+        "unit": "g"
+      },
+      {
+        "ingredient_key": "water",
+        "name": "热水",
+        "amount": 180,
+        "unit": "ml"
+      },
+      {
+        "ingredient_key": "milk",
+        "name": "全脂牛奶",
+        "amount": "90.5",
+        "unit": "ml"
+      },
+      {
+        "ingredient_key": "syrup",
+        "name": "桂花糖浆",
+        "amount": 15,
+        "unit": "ml"
+      },
+      {
+        "ingredient_key": "ice",
+        "name": "冰块",
+        "amount": 80,
+        "unit": "g"
+      },
+      {
+        "ingredient_key": "salt",
+        "name": "海盐",
+        "scale_mode": "manual",
+        "amount": "少许",
+        "unit": null
+      },
+      {
+        "ingredient_key": "osmanthus",
+        "name": "干桂花",
+        "scale_mode": "manual",
+        "amount": "适量",
+        "unit": null
+      }
+    ],
+    "steps": [
+      {
+        "seq": 1,
+        "text": "用热水浸泡茶叶。"
+      },
+      {
+        "seq": 2,
+        "text": "滤出茶汤，待用。"
+      },
+      {
+        "seq": 3,
+        "text": "糖浆和海盐加入茶汤搅匀。"
+      },
+      {
+        "seq": 4,
+        "text": "杯中放冰，依次倒入茶汤和牛奶。"
+      },
+      {
+        "seq": 5,
+        "text": "撒干桂花。"
+      }
+    ],
+    "params": [
+      {
+        "key": "tea_type",
+        "value": "乌龙"
+      },
+      {
+        "key": "water_c",
+        "value": 90,
+        "unit": "°C"
+      },
+      {
+        "key": "steep_s",
+        "value": 150,
+        "unit": "s"
+      },
+      {
+        "key": "sweetness",
+        "value": ""
+      }
+    ],
+    "custom_slots": [
+      {
+        "label": "分层",
+        "value": true
+      }
+    ]
+  },
+  "expected": {
+    "ingredients": 7,
+    "steps": 5,
+    "review": [
+      "1/6",
+      "1/7"
+    ],
+    "milk_ml": "90.5",
+    "hidden": [
+      "sweetness"
+    ]
+  }
+}

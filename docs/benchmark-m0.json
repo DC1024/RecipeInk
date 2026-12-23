@@ -1,0 +1,79 @@
+{
+  "stage": "M0",
+  "scope": "offline_sqlite_and_fixed_card_only",
+  "production_acceptance": false,
+  "quick": false,
+  "python": "3.12.14",
+  "system": "Linux",
+  "machine": "x86_64",
+  "sqlite": "3.53.1",
+  "pillow": "13.0.0",
+  "font": "NotoSansCJK-Regular.ttc",
+  "font_index": 2,
+  "recipes": 1000,
+  "versions_per_recipe": 3,
+  "render": {
+    "800x480": {
+      "first_with_font_ms": 45.776,
+      "n": 100,
+      "p50_ms": 11.098,
+      "p95_ms": 16.834,
+      "mean_bytes": 5029
+    },
+    "480x800": {
+      "first_with_font_ms": 11.936,
+      "n": 100,
+      "p50_ms": 11.433,
+      "p95_ms": 16.516,
+      "mean_bytes": 4926
+    },
+    "400x300": {
+      "first_with_font_ms": 11.629,
+      "n": 100,
+      "p50_ms": 7.595,
+      "p95_ms": 10.795,
+      "mean_bytes": 3045
+    },
+    "300x400": {
+      "first_with_font_ms": 13.884,
+      "n": 100,
+      "p50_ms": 10.259,
+      "p95_ms": 16.361,
+      "mean_bytes": 4144
+    },
+    "296x128": {
+      "first_with_font_ms": 5.484,
+      "n": 100,
+      "p50_ms": 3.964,
+      "p95_ms": 7.243,
+      "mean_bytes": 1203
+    },
+    "128x296": {
+      "first_with_font_ms": 17.104,
+      "n": 100,
+      "p50_ms": 9.354,
+      "p95_ms": 16.497,
+      "mean_bytes": 2094
+    }
+  },
+  "sqlite_bytes": 4608000,
+  "list": {
+    "n": 200,
+    "p50_ms": 0.059,
+    "p95_ms": 0.32,
+    "mean_bytes": 3726
+  },
+  "keyword": {
+    "n": 200,
+    "p50_ms": 0.085,
+    "p95_ms": 0.361,
+    "mean_bytes": 3725
+  },
+  "detail": {
+    "n": 200,
+    "p50_ms": 0.052,
+    "p95_ms": 0.171,
+    "mean_bytes": 2506
+  },
+  "process_peak_mib": 33.3
+}

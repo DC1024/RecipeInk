@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "doc": {
+    "schema_version": 1,
+    "name": "冰拿铁",
+    "base_servings": 1,
+    "category": "coffee",
+    "tags": [
+      "milk",
+      "iced"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "espresso",
+        "name": "浓缩咖啡",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "ingredient_key": "ice",
+        "name": "冰块",
+        "amount": 80,
+        "unit": "g"
+      },
+      {
+        "ingredient_key": "milk",
+        "name": "鲜奶",
+        "amount": 150,
+        "unit": "ml"
+      }
+    ],
+    "steps": [
+      {
+        "seq": 1,
+        "text": "冰块入杯，加奶后倒入浓缩。"
+      }
+    ]
+  },
+  "definitions": []
+}

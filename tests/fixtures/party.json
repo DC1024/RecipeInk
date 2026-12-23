@@ -1,0 +1,175 @@
+{
+  "docs": [
+    {
+      "schema_version": 1,
+      "name": "教父",
+      "name_en": "Godfather",
+      "lang": "zh-CN",
+      "category": "cocktail",
+      "tags": [
+        "stir",
+        "iced"
+      ],
+      "base_servings": 1,
+      "params": [
+        {
+          "key": "method",
+          "value": "stir"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "苏格兰威士忌",
+          "amount": "35",
+          "unit": "ml",
+          "role": "base",
+          "ingredient_key": "scotch"
+        },
+        {
+          "name": "帝萨诺",
+          "amount": "35",
+          "unit": "ml",
+          "role": "modifier",
+          "ingredient_key": "amaretto"
+        },
+        {
+          "ingredient_key": "ice",
+          "name": "冰块"
+        }
+      ],
+      "steps": [
+        {
+          "seq": 1,
+          "text": "加冰，搅拌至冷却。",
+          "params": []
+        }
+      ],
+      "components": [],
+      "custom_slots": [],
+      "notes": "",
+      "source": {
+        "origin": "manual"
+      }
+    },
+    {
+      "schema_version": 1,
+      "name": "金汤力",
+      "base_servings": 1,
+      "category": "cocktail",
+      "tags": [
+        "build",
+        "iced"
+      ],
+      "ingredients": [
+        {
+          "ingredient_key": "gin",
+          "name": "金酒",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredient_key": "tonic",
+          "name": "汤力水",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredient_key": "ice",
+          "name": "冰块"
+        }
+      ],
+      "steps": [
+        {
+          "seq": 1,
+          "text": "加冰，加入金酒与汤力水。"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "name": "冰拿铁",
+      "base_servings": 1,
+      "category": "coffee",
+      "tags": [
+        "milk",
+        "iced"
+      ],
+      "ingredients": [
+        {
+          "ingredient_key": "espresso",
+          "name": "浓缩咖啡",
+          "amount": 36,
+          "unit": "g"
+        },
+        {
+          "ingredient_key": "ice",
+          "name": "冰块",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "ingredient_key": "milk",
+          "name": "鲜奶",
+          "amount": 150,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "seq": 1,
+          "text": "冰块入杯，加奶后倒入浓缩。"
+        }
+      ]
+    }
+  ],
+  "confirm": {
+    "target_id": "counter",
+    "preview_id": "preview-42",
+    "items": [
+      {
+        "recipe_id": 11,
+        "version": 3,
+        "servings": 2
+      },
+      {
+        "recipe_id": 12,
+        "version": 1,
+        "servings": 1
+      },
+      {
+        "recipe_id": 13,
+        "version": 2,
+        "servings": 1
+      }
+    ],
+    "layout": "auto",
+    "quantity_view": "per_serving",
+    "pages": [
+      "overview",
+      "prep",
+      "details"
+    ],
+    "start_page": 2
+  },
+  "next": {
+    "batch": "b42",
+    "start_page": 2,
+    "page_count": 5,
+    "image_url": "/api/device/frame?batch=b42&page=2",
+    "manifest_url": "/api/device/manifest?batch=b42"
+  },
+  "expected": {
+    "kinds": [
+      "overview",
+      "prep",
+      "details",
+      "details",
+      "details"
+    ],
+    "drinks": 3,
+    "cups": 4,
+    "scotch_ml": "70",
+    "ice_g": "80",
+    "unknown_ice_drinks": 2
+  }
+}

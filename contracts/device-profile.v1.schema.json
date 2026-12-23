@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:device-profile:v1",
+  "additionalProperties": false,
+  "properties": {
+    "native_width": {
+      "maximum": 8192,
+      "minimum": 1,
+      "title": "Native Width",
+      "type": "integer"
+    },
+    "native_height": {
+      "maximum": 8192,
+      "minimum": 1,
+      "title": "Native Height",
+      "type": "integer"
+    },
+    "ppi": {
+      "anyOf": [
+        {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ppi"
+    },
+    "reading_font_px": {
+      "anyOf": [
+        {
+          "maximum": 8192,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reading Font Px"
+    },
+    "mount_clockwise": {
+      "default": 0,
+      "enum": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "title": "Mount Clockwise",
+      "type": "integer"
+    },
+    "rotation_by": {
+      "default": "server",
+      "enum": [
+        "device",
+        "server"
+      ],
+      "title": "Rotation By",
+      "type": "string"
+    },
+    "safe_margin_px": {
+      "default": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "type": "integer"
+        }
+      ],
+      "title": "Safe Margin Px",
+      "type": "array"
+    },
+    "output_lang": {
+      "anyOf": [
+        {
+          "enum": [
+            "zh-CN",
+            "en-US"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Lang"
+    },
+    "formats": {
+      "default": [],
+      "items": {
+        "enum": [
+          "png_bw",
+          "html"
+        ],
+        "type": "string"
+      },
+      "title": "Formats",
+      "type": "array"
+    },
+    "transport": {
+      "enum": [
+        "browser",
+        "pull",
+        "file",
+        "tool",
+        "none"
+      ],
+      "title": "Transport",
+      "type": "string"
+    },
+    "input": {
+      "default": "none",
+      "enum": [
+        "touch",
+        "pointer",
+        "short_long",
+        "short",
+        "none"
+      ],
+      "title": "Input",
+      "type": "string"
+    },
+    "wake": {
+      "default": "none",
+      "enum": [
+        "manual",
+        "autonomous",
+        "external_import",
+        "none"
+      ],
+      "title": "Wake",
+      "type": "string"
+    },
+    "interactive_controls": {
+      "default": false,
+      "title": "Interactive Controls",
+      "type": "boolean"
+    },
+    "verified_tool": {
+      "default": false,
+      "title": "Verified Tool",
+      "type": "boolean"
+    },
+    "local_pages": {
+      "default": 1,
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Local Pages",
+      "type": "integer"
+    },
+    "atomic_batch": {
+      "default": false,
+      "title": "Atomic Batch",
+      "type": "boolean"
+    },
+    "retains_image": {
+      "default": "unknown",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ],
+      "title": "Retains Image",
+      "type": "string"
+    },
+    "ack": {
+      "default": "none",
+      "enum": [
+        "none",
+        "applied"
+      ],
+      "title": "Ack",
+      "type": "string"
+    }
+  },
+  "required": [
+    "native_width",
+    "native_height",
+    "transport"
+  ],
+  "title": "DeviceProfile",
+  "type": "object"
+}

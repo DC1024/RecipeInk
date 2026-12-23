@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "native_width": 800,
+    "native_height": 480,
+    "mount_clockwise": 90,
+    "rotation_by": "server",
+    "safe_margin_px": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "output_lang": "zh-CN",
+    "formats": [
+      "png_bw"
+    ],
+    "transport": "file",
+    "input": "none",
+    "wake": "external_import",
+    "local_pages": 1,
+    "atomic_batch": false,
+    "retains_image": "unknown",
+    "ack": "none"
+  },
+  "expected": {
+    "reading_size": [
+      480,
+      800
+    ],
+    "next_action": "download",
+    "offline_flip": false
+  }
+}

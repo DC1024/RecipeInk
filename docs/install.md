@@ -1,0 +1,147 @@
+# RecipeInk 2.0.0-m5 · 本机安装、升级和回退
+
+[项目说明](../README.md) · [使用手册](guide.md) · [验收记录](m5.md) · [备份格式和恢复细节](m4.md)
+
+本文用于本机试用或在副本上演练。默认只监听 `127.0.0.1:8100`。外网访问、局域网共享、域名和证书均未配置。本阶段没有在个人服务器启动服务。
+
+## 1. 选择安装方式
+
+| 已有条件 | 推荐方式 | 本地需要保留的内容 |
+| --- | --- | --- |
+| Linux AMD64 Docker 环境，离线使用 | 解压源码并载入随附的镜像 | Compose 项目名称、数据卷和密钥卷 |
+| 支持目标架构的 Docker 且可以下载基础镜像和依赖 | 从源码构建 | 同上。其他架构尚待验证 |
+| 本地开发环境 | Python 3.12 虚拟环境，单个工作进程 | 数据目录和独立的密钥保护目录 |
+
+应用建议预留 1 核共享 CPU、256 MiB 可用内存和 500 MB～1 GB 起始磁盘空间。额外留出备份、镜像切换与恢复临时文件的空间。当前环境没有独立的容器资源计量，性能参考值见验收记录。不要用空闲内存测量结果作为硬限制。
+
+### 1.1 离线 Docker 镜像
+
+将源码包、Linux AMD64 镜像包和 SHA256 清单放在同一目录。在 Linux 上可使用以下命令。已有项目请先阅读第 4 节，解压到新位置，避免覆盖现有目录。
+
+```sh
+sha256sum --check RecipeInk-M5-SHA256.txt
+unzip RecipeInk-M5.zip
+cd recipeink
+docker load -i ../RecipeInk-M5-linux-amd64.tar.gz
+docker image inspect recipeink:m5 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}'
+docker compose config --quiet
+docker compose up -d --no-build --pull never
+```
+
+清单校验范围为源码与镜像两个主包。若校验失败，请核对文件是否完整且属于同一批次。应用 `recipeink:m5` 的标识和体积见验收记录。镜像包含 Python、前端、字体和依赖。加载后无需下载依赖即可试用本地流程。
+
+### 1.2 从源码构建
+
+在解压后的 `recipeink` 目录中使用支持 BuildKit 的 Docker 与 Compose。基础镜像按摘要固定，Python 运行依赖按版本固定。首次构建需要网络。
+
+```sh
+docker compose config --quiet
+docker compose up -d --build
+```
+
+### 1.3 从 Python 运行
+
+以下为 Linux 或 macOS 示例。SQLite 需支持 STRICT 表、JSON 函数与外键。请在同一个项目目录启动，以复用默认数据路径。
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8100 --workers 1 --no-access-log --no-proxy-headers
+```
+
+默认数据库是 `data/recipeink.db`。环境变量 `RECIPEINK_DATA` 可以指定其他目录。模型密钥保护文件默认是 `data/secrets/model.fernet`，也可以在首次配置模型前用 `RECIPEINK_VAULT_DIR` 指定独立路径。直接运行与 Docker 是两套独立的存储位置。请使用一个工作进程，配对码、预览、恢复确认和阅读事件都在单个进程内管理。
+
+## 2. 初始化和自检
+
+先确认健康检查。Docker 版在项目目录执行以下命令。
+
+```sh
+docker compose ps
+curl --fail http://127.0.0.1:8100/healthz
+docker compose exec recipeink cat /data/setup-token
+```
+
+Python 版在另一个终端执行 `cat data/setup-token`。访问 [本机配方库](http://127.0.0.1:8100)，在自己的设备上输入一次性口令并设置 8～256 位管理员密码。请勿将口令、密码、私钥或带凭证的阅读链接发给他人。初始化成功后口令文件会被移除。首次安装默认配方数为零。
+
+1. 在配方库新建一份测试配方，写入名称、原方份数和原料，保存后试一次本地搜索。
+2. 进入制作台，添加图片导入目标并生成预览，下载一张 PNG。再选网页阅读目标验证保存和阅读。
+3. 在设置里下载完整备份。用「从备份恢复」核对范围，然后取消。只做验证时不勾选替换。
+4. Docker 版运行 `docker compose restart` 后检查配方和保存展示仍在。启动失败时先核实端口、项目名、数据路径、卷权限和剩余空间。容器日志可通过 `docker compose logs --tail 80 recipeink` 在本机查看。
+
+## 3. 数据、停服与日常备份
+
+| 位置 | 用途 |
+| --- | --- |
+| Docker 的 `/data` | 挂载 `recipeink-data` 卷，保存数据库、历史、私人笔记、设备配置、展示和恢复回退包 |
+| Docker 的 `/keys` | 挂载 `recipeink-keys` 卷。首次保存模型密钥后生成 `model.fernet` |
+| 本机下载目录 | 包含公开 JSON、制作卡 PNG 或 ZIP、管理员完整备份，按敏感程度分开保管 |
+| 终端本地存储 | 设备配对和已经取到的图片。服务端无法清除终端副本 |
+
+临时停服用 `docker compose stop`，重新开启用 `docker compose start`。可独立保图的屏幕请先确认已刷新。网页阅读、重新取图和管理界面需要配置服务。避免删除卷，清理预览缓存请使用设置页。
+
+管理员完整 ZIP 含私人记录，文件本身未加密。请将其放在受保护的独立存储位置，密钥保护文件另存。备份只保留现有历史和当时的展示。恢复时用接收端原密码登录。阅读链接和已配对设备需要重新授权。若密钥文件不匹配，模型设置会提示重新输入密钥。
+
+## 4. 升级前先在副本演练
+
+M5 与 M4 同为 SQLite 修订 5，使用相同的 68 项 API 操作。M3 是修订 4，升级时自动生成 `recipeink.v4-随机编号.db`，再迁移到修订 5。M1、M2 也保留原有逐级迁移路径。M5 完整备份接受格式 1、修订 5 的 ZIP。旧数据库迁移和 ZIP 恢复分开处理。
+
+**建议原样保留旧项目与原卷，先用独立副本启动 M5。** 下面的例子适用于旧版 Compose 使用默认的 `recipeink` 服务及 `/data`、`/keys` 挂载点。命令仅供获准操作时使用。先在旧项目核对端口与挂载，确保新版离线镜像已载入。本节所有文件复制均在停服后进行。
+
+1. 记录原项目名称、旧镜像标识、配方数、历史版本数、展示目标和首屏。M4 可先从设置下载并验证完整 ZIP。将原有数据和密钥卷分别备份到独立位置。旧版无完整 ZIP 功能时，需保留整份停服数据和匹配的密钥目录。
+2. 在旧项目目录获取容器标识，停服后再复制。原容器应继续存在。先确认输出只有当前目标容器。
+
+```sh
+old_id=$(docker compose ps -q recipeink)
+docker inspect "$old_id" --format '{{.Image}} {{range .Mounts}}{{.Name}} {{.Destination}} {{end}}'
+docker compose stop recipeink
+```
+
+3. 在**同一终端**进入另行解压的 M5 项目。为此副本选一个从未使用过的项目名，例子采用 `recipeink-m5-trial`。创建容器但先不启动。下面的临时复制进程只读挂载旧卷，目标卷必须为空。若旧安装使用其他路径或绑定挂载，请根据实际挂载调整。
+
+```sh
+trial=recipeink-m5-trial
+docker compose -p "$trial" create --no-build --pull never recipeink
+new_id=$(docker compose -p "$trial" ps -a -q recipeink)
+docker inspect "$new_id" --format '{{range .Mounts}}{{.Name}} {{.Destination}} {{end}}'
+```
+
+核对新旧数据卷名称不同。下面的复制命令适用于旧版与新版均使用同名挂载点的具名卷。新卷通过 Docker 检查结果取名，复制过程不发布端口。
+
+```sh
+data_vol=$(docker inspect "$new_id" --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}')
+keys_vol=$(docker inspect "$new_id" --format '{{range .Mounts}}{{if eq .Destination "/keys"}}{{.Name}}{{end}}{{end}}')
+docker run --rm -i --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges --volumes-from "$old_id":ro \
+  --mount "type=volume,src=$data_vol,dst=/copy-data" \
+  --mount "type=volume,src=$keys_vol,dst=/copy-keys" recipeink:m5 python - <<'PY'
+from pathlib import Path
+from shutil import copytree
+pairs = [(Path('/data'), Path('/copy-data')), (Path('/keys'), Path('/copy-keys'))]
+if not (pairs[0][0] / 'recipeink.db').is_file() or any(any(dst.iterdir()) for _, dst in pairs):
+    raise SystemExit('Check the original database and use empty destination volumes.')
+for src, dst in pairs:
+    copytree(src, dst, dirs_exist_ok=True, symlinks=True)
+PY
+```
+
+4. 复制完成后再启动副本。读取健康状态，登录后核对配方数量、历史上限、私人记录、旧版展示首屏、PNG 导出、模型密钥状态和备份预览。重启一次并重复核对。保留项目名和两份持久化卷的对应关系。
+
+```sh
+docker compose -p "$trial" start recipeink
+docker compose -p "$trial" ps
+curl --fail http://127.0.0.1:8100/healthz
+```
+
+5. 若需退回，先在新版项目执行 `docker compose -p "$trial" stop recipeink`。回到旧项目目录执行 `docker compose start recipeink`，核对旧版健康状态和原有内容。旧库只包含复制前的数据，新版新增内容仍保留在副本。回退前可另存新增的公开配方并下载完整备份。切勿把两个不同时间点的数据库、WAL 或 SHM 文件混用。
+
+如果已经在旧卷上完成迁移，需要先停服并保全当前目录。将匹配旧版本的迁移前数据库副本另存到空目录，命名为 `recipeink.db`，匹配原版镜像和原密钥保护文件后再启动。详见 [M4 回退说明](m4.md)。
+
+## 5. 常见问题
+
+- **重新启动后出现空库**　先核对项目名称和卷。新项目名通常会创建新卷。找到旧卷前请避免在空库做恢复或清理。
+- **手机无法访问电脑上的地址**　回环地址只指向当前设备。默认安装供本机试用。若需跨设备使用，另行规划受控网络访问与 HTTPS。
+- **没有初始化口令**　已初始化过的库应使用原管理员密码。显式提供了 `RECIPEINK_SETUP_TOKEN` 的实例应使用预先设置的值。
+- **无法恢复 ZIP**　先确认选中的是完整备份。核对格式与大小、存储空间及数据卷写权限。在其他页面写入后需要重新上传确认。容器根文件系统可保持只读，`/data` 必须允许应用用户 10001 写入。
+- **找不到密钥**　检查密钥卷和实际保护文件。不要将 API Key 拼入连接地址，不要为排查而公开配置或数据库。

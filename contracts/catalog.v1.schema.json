@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:catalog:v1",
+  "$defs": {
+    "Choice": {
+      "additionalProperties": false,
+      "properties": {
+        "zh": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Zh",
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "En",
+          "type": "string"
+        },
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "zh",
+        "en",
+        "key"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "all_of": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "All Of",
+          "type": "array"
+        },
+        "suggest": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "Suggest",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all_of",
+        "suggest"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "Slot": {
+      "additionalProperties": false,
+      "properties": {
+        "zh": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Zh",
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "En",
+          "type": "string"
+        },
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "group": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Group",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "quantity",
+            "choice",
+            "bool"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "render_style": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Render Style",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "title": "Priority",
+          "type": "integer"
+        },
+        "scale_mode": {
+          "enum": [
+            "linear",
+            "prep_only",
+            "fixed",
+            "manual"
+          ],
+          "title": "Scale Mode",
+          "type": "string"
+        },
+        "scope": {
+          "default": "document",
+          "enum": [
+            "document",
+            "step",
+            "both"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "zh",
+        "en",
+        "key",
+        "group",
+        "kind",
+        "render_style",
+        "priority",
+        "scale_mode"
+      ],
+      "title": "Slot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "slots": {
+      "items": {
+        "$ref": "#/$defs/Slot"
+      },
+      "title": "Slots",
+      "type": "array"
+    },
+    "tags": {
+      "items": {
+        "$ref": "#/$defs/Choice"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Rules",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "slots",
+    "tags",
+    "rules"
+  ],
+  "title": "Catalog",
+  "type": "object"
+}

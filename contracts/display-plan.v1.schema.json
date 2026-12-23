@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:display-plan:v1",
+  "$defs": {
+    "Selection": {
+      "additionalProperties": false,
+      "properties": {
+        "recipe_id": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Recipe Id",
+          "type": "integer"
+        },
+        "version": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "servings": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Servings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "recipe_id",
+        "version",
+        "servings"
+      ],
+      "title": "Selection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "layout": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "single",
+        "double",
+        "primary",
+        "grid",
+        "timeline"
+      ],
+      "title": "Layout",
+      "type": "string"
+    },
+    "primary_position": {
+      "default": 1,
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Primary Position",
+      "type": "integer"
+    },
+    "quantity_view": {
+      "default": "per_serving",
+      "enum": [
+        "per_serving",
+        "total"
+      ],
+      "title": "Quantity View",
+      "type": "string"
+    },
+    "pages": {
+      "default": [
+        "overview"
+      ],
+      "items": {
+        "enum": [
+          "overview",
+          "prep",
+          "details"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Pages",
+      "type": "array"
+    },
+    "start_page": {
+      "default": 1,
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Start Page",
+      "type": "integer"
+    },
+    "selected_page": {
+      "anyOf": [
+        {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Selected Page"
+    },
+    "expand_components": {
+      "default": false,
+      "title": "Expand Components",
+      "type": "boolean"
+    },
+    "acknowledge_summary": {
+      "default": false,
+      "title": "Acknowledge Summary",
+      "type": "boolean"
+    },
+    "target_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,128}$",
+      "title": "Target Id",
+      "type": "string"
+    },
+    "language": {
+      "default": "zh-CN",
+      "enum": [
+        "zh-CN",
+        "en-US"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/Selection"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "target_id",
+    "items"
+  ],
+  "title": "PlanRequest",
+  "type": "object"
+}

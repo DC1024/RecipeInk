@@ -1,0 +1,483 @@
+"""Font-measured reading pages. Layout is finished before a single canvas is allocated."""
+import io
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from app.api.models import BrowserPage
+from app.display.content import Card, Row
+from app.domain.display import HitBox, Page
+from app.render.geometry import native_point
+from app.domain.recipe import Issue
+from app.errors import Problem
+
+FONT_DIR = Path(__file__).resolve().parents[1] / "resources/fonts"
+NUMBER = re.compile(r"[+×≈]?\d+(?:[.:/]\d+)*(?:[ ]?(?:ml|mL|kg|g|oz|pcs|bar|°C|L|s|克|毫升|千克|升|块|个|次|片|份|滴|勺|颗|枝|枚|tsp|tbsp|servings?|count))?")
+WORD = re.compile(r"[A-Za-z]+(?:[-'][A-Za-z]+)*")
+MAX_PAGES = 100
+
+
+@lru_cache(6)
+def font(px, bold=False):
+    family = "Bold" if bold else "Regular"
+    return ImageFont.truetype(str(FONT_DIR / f"NotoSansCJK-{family}.ttc"), px, index=2)
+
+
+@lru_cache(2048)
+def width(value, px, bold=False):
+    face = font(px, bold)
+    box = face.getbbox(value, anchor="lt")
+    return max(box[2], face.getlength(value)) - min(box[0], 0)
+
+
+class Overflow(Exception):
+    pass
+
+
+def wrap(text, px, maximum, bold=False):
+    """Keep number/unit tokens whole, splitting only long alphabetic words."""
+    lines = []
+    for paragraph in text.splitlines():
+        paragraph = paragraph.strip()
+        if not paragraph:
+            continue
+        if len(paragraph) < 100 and width(paragraph, px, bold) <= maximum:
+            lines.append(paragraph)
+            continue
+        pos, line = 0, ""
+        while pos < len(paragraph):
+            match = NUMBER.match(paragraph, pos) or WORD.match(paragraph, pos)
+            token = match[0] if match else paragraph[pos]
+            if len(token) > 1 and (len(token) > 150 or width(token, px, bold) > maximum):
+                if NUMBER.fullmatch(token):
+                    raise Overflow
+                token = token[0]
+            pos += len(token)
+            if width(line + token, px, bold) > maximum:
+                if not line or width(token, px, bold) > maximum:
+                    raise Overflow
+                lines.append(line.rstrip())
+                line = ""
+            line = (line + token).lstrip()
+        if line:
+            lines.append(line)
+    return lines
+
+
+@dataclass(frozen=True)
+class Mark:
+    x: int
+    y: int
+    px: int
+    value: str
+    bold: bool = False
+
+
+@dataclass
+class Panel:
+    card: Card
+    marks: list[Mark]
+    visible: list[Row]
+    omitted: tuple[Row, ...] = ()
+
+
+@dataclass
+class Sheet:
+    kind: str
+    layout: str
+    panels: list[Panel]
+    rules: list[tuple[int, int, int, int]]
+
+
+@dataclass
+class Rendered:
+    page: Page
+    browser: BrowserPage
+    png: bytes
+    device_png: bytes = b""
+    interactive_preview: bytes = b""
+    controls: tuple[HitBox, ...] = ()
+
+
+def rotated(png, profile):
+    """A clockwise physical mount needs a counterclockwise pixel rotation."""
+    angle = profile.mount_clockwise
+    if profile.rotation_by == "device" or not angle:
+        return png
+    with Image.open(io.BytesIO(png)) as src:
+        turned = src.transpose({90: Image.Transpose.ROTATE_90, 180: Image.Transpose.ROTATE_180,
+                                270: Image.Transpose.ROTATE_270}[angle])
+        stream = io.BytesIO()
+        turned.save(stream, "PNG")
+        return stream.getvalue()
+
+
+def row_marks(row, x, y, px, available):
+    pitch = (px * 13 + 9) // 10
+    marks = []
+    for line in wrap(row.text, px, available):
+        marks.append(Mark(x, y, px, line))
+        y += pitch
+    return marks, y + max(2, px // 4)
+
+
+class Layout:
+    def __init__(self, content, profile):
+        self.content, self.profile = content, profile
+        self.options = content.options
+        self.t = content.t
+        self.w, self.h = profile.reading_size
+        top, right, bottom, left = profile.safe_margin_px
+        side = min(self.w, self.h)
+        self.minimum = max(profile.reading_font_px or 0, 22 if side >= 460 else 16 if side >= 280 else 13)
+        self.pad = max(4, min(24, side // 25))
+        self.bar = max(12, min(24, self.minimum - 2))
+        self.x, self.y = left + self.pad, top + self.pad
+        self.right, self.bottom = self.w - right - self.pad, self.h - bottom - self.pad
+        self.top = self.y + self.bar + self.pad + 4
+        self.available = self.right - self.x
+        self.touch = profile.next_action == "touch_refresh"
+        self.footer = max(22, self.bar * 2)
+        if self.touch:
+            self.bottom -= self.footer + self.pad
+        self.height = self.bottom - self.top
+        if self.minimum > 128 or self.available < 68 or self.height < self.minimum * 2:
+            raise Overflow
+        self.full = (self.x, self.top, self.available, self.height)
+        self.sheets = []
+        self.context = ""
+
+    def heading(self, kind):
+        t = self.t
+        drinks = len({item.recipe_id for item in self.content.items})
+        cups = sum(i.servings for i in self.content.items)
+        count = t(f"{drinks} 种  {cups} 杯", f"{drinks} drinks  {cups} cups")
+        measure = t("合计", "Total") if self.content.total else t("每杯", "Each")
+        if kind == "prep":
+            return t("备料合计", "Preparation") + "   /   " + count
+        return (t("制作总览", "Overview") if kind == "overview" else t("制作详情", "Recipe")) + (
+            "   /   " + count if kind == "overview" else "") + "   /   " + measure
+
+    def sizes(self, single):
+        start = min(40 if single else 28, int(self.minimum * (1.55 if single else 1.25)))
+        return sorted({max(self.minimum, start), self.minimum, max(self.minimum, (start+self.minimum)//2)}, reverse=True)
+
+    def head(self, card, rect, px):
+        x, y, w, h = rect
+        title_px = min(round(px * 1.28), px + 9)
+        marks = []
+        for line in wrap(card.title, title_px, w, True):
+            marks.append(Mark(x, y, title_px, line, True))
+            y += round(1.24 * title_px)
+        y += max(3, px // 3)
+        if y > rect[1] + h:
+            raise Overflow
+        return marks, y
+
+    def panel(self, card, rect, px):
+        x, y, w, h = rect
+        marks, cursor = self.head(card, rect, px)
+        for row in card.rows:
+            extra, cursor = row_marks(row, x, cursor, px, w)
+            if cursor - max(2, px // 4) > y + h:
+                raise Overflow
+            marks.extend(extra)
+        return Panel(card, marks, list(card.rows))
+
+    def rectangles(self, n, style):
+        x, y, w, h = self.full
+        gap = max(8, self.pad)
+        columns = 2 if n == 4 else (n if self.w >= self.h else 1)
+        rows = (n + columns - 1) // columns
+        if style == "primary" and n == 3 and self.w >= self.h:
+            mid_x, mid_y = x + w // 2, y + h // 2
+            return ([(x, y, w // 2 - gap, h), (mid_x + gap, y, w // 2 - gap, h // 2 - gap),
+                     (mid_x + gap, mid_y + gap, w // 2 - gap, h // 2 - gap)],
+                    [(mid_x, y, mid_x, y+h), (mid_x, mid_y, x+w, mid_y)])
+        if style == "rows":
+            rows, columns = n, 1
+        cw, ch = (w - 2*gap*(columns-1)) // columns, (h - 2*gap*(rows-1)) // rows
+        rects = [(x + (i % columns)*(cw+2*gap), y + (i//columns)*(ch+2*gap), cw, ch) for i in range(n)]
+        rules = [(rx-gap, y, rx-gap, y+h) for rx, _, _, _ in rects[1:columns]]
+        rules += [(x, ry-gap, x+w, ry-gap) for _, ry, _, _ in rects[columns::columns]]
+        return rects, rules
+
+    def multi(self, cards):
+        count = len(cards)
+        styles = {2: ["double"], 3: ["primary", "columns", "rows"], 4: ["grid"]}[count]
+        for px in self.sizes(False):
+            for style in styles:
+                group = list(cards)
+                if style == "primary":
+                    idx = next((j for j, c in enumerate(group) if c.position == self.options.primary_position), 0)
+                    group.insert(0, group.pop(idx))
+                rects, rules = self.rectangles(count, style)
+                try:
+                    panels = [self.panel(c, r, px) for c, r in zip(group, rects)]
+                    return Sheet("overview", style if style in ("double", "primary", "grid") else "grid", panels, rules)
+                except Overflow:
+                    continue
+        return None
+
+    def columns(self, card, px, kind):
+        split = next((i for i, row in enumerate(card.rows) if row.kind in ("instruction", "step")), None)
+        if not split or self.w < self.h:
+            raise Overflow
+        marks, base = self.head(card, self.full, px)
+        gap = self.pad
+        for fraction in (.42, .5, .58):
+            cut = self.x + round(self.available * fraction)
+            group = marks.copy()
+            try:
+                for rows, x, w in ((card.rows[:split], self.x, cut-self.x-gap),
+                                   (card.rows[split:], cut+gap, self.right-cut-gap)):
+                    cursor = base
+                    for row in rows:
+                        extra, cursor = row_marks(row, x, cursor, px, w)
+                        if cursor > self.bottom:
+                            raise Overflow
+                        group.extend(extra)
+                return Sheet(kind, "double", [Panel(card, group, list(card.rows))],
+                             [(cut, base, cut, self.bottom)])
+            except Overflow:
+                continue
+        raise Overflow
+
+    def single(self, card, kind):
+        self.context = card.title
+        timed = card.position and any(s.start_s is not None or s.water_add_g is not None
+                                      or s.water_total_g is not None
+                                      for s in self.content.items[card.position-1].doc.steps)
+        style = "timeline" if timed or self.options.layout == "timeline" else "single"
+        for px in self.sizes(True):
+            if (not timed and self.options.layout in ("auto", "double", "primary", "grid")
+                    and (len(card.rows) > 5 or self.options.layout == "double")):
+                try:
+                    self.sheets.append(self.columns(card, px, kind))
+                    return
+                except Overflow:
+                    pass
+            try:
+                panel = self.panel(card, self.full, px)
+                self.sheets.append(Sheet(kind, style, [panel], []))
+                return
+            except Overflow:
+                continue
+        self.paginate(card, kind, style)
+
+    def paginate(self, card, kind, style):
+        px = self.minimum
+        marks, base = self.head(card, self.full, px)
+        pitch = (px * 13 + 9) // 10
+        if base + pitch > self.bottom:
+            raise Overflow
+        if self.options.acknowledge_summary and kind != "prep":
+            # A summary can only omit complete records and must disclose the loss on the image.
+            for length in range(min(len(card.rows) - 1, (self.bottom-base)//pitch), 0, -1):
+                omitted = card.rows[length:]
+                foods = sum(r.kind == "ingredient" for r in omitted)
+                steps = sum(r.kind == "step" for r in omitted)
+                other = len(omitted) - foods - steps
+                counts = [(foods, self.t("原料", "ingredients")), (steps, self.t("步骤", "steps")),
+                          (other, self.t("其他", "other"))]
+                disclosure = self.t("摘要 · 另有 ", "Summary · More ") + " / ".join(
+                    f"{v} {k}" for v, k in counts if v)
+                rows = card.rows[:length] + (Row("summary", disclosure, "/summary"),)
+                try:
+                    panel = self.panel(Card(card.position, card.title, rows), self.full, px)
+                    panel.omitted = omitted
+                    self.sheets.append(Sheet(kind, style, [panel], []))
+                    self.content.warn(card.title + self.t(" · 摘要省略 ", " · Omitted ") + str(len(omitted)))
+                    return
+                except Overflow:
+                    continue
+        self.content.warn(card.title + self.t(" · 单页放不下，已分页", " · Split across pages"))
+        current = Panel(card, marks.copy(), [])
+        cursor = base
+
+        def flush():
+            if len(self.sheets) >= MAX_PAGES:
+                raise Problem(422, "plan_too_large")
+            self.sheets.append(Sheet(kind, style, [current], []))
+
+        for row in card.rows:
+            self.context = card.title + " · " + row.text[:80]
+            lines = wrap(row.text, px, self.available)
+            if cursor + pitch * len(lines) > self.bottom and base + pitch * len(lines) <= self.bottom:
+                flush()
+                current = Panel(card, marks.copy(), [])
+                cursor = base
+            start = 0
+            for i, line in enumerate(lines):
+                if cursor + pitch > self.bottom:
+                    if i > start:
+                        current.visible.append(Row(row.kind, " ".join(lines[start:i]), row.path))
+                    flush()
+                    current = Panel(card, marks.copy(), [])
+                    start, cursor = i, base
+                current.marks.append(Mark(self.x, cursor, px, line))
+                cursor += pitch
+            if lines:
+                current.visible.append(row if not start else Row(row.kind, " ".join(lines[start:]), row.path))
+            cursor += max(2, px // 4)
+        flush()
+
+    def plan(self):
+        cards = self.content.cards
+        for kind in self.options.pages:
+            if kind == "prep":
+                rows = tuple(Row("ingredient", value, f"/prep/{i}") for i, value in enumerate(self.content.prep))
+                self.single(Card(0, self.t("备料清单", "Prep list"), rows), kind)
+            elif kind == "details":
+                for card in cards:
+                    self.single(card, kind)
+            else:
+                limit = {"single": 1, "timeline": 1, "double": 2, "primary": 3}.get(self.options.layout, 4)
+                left = list(cards)
+                if self.options.layout == "primary":
+                    left.insert(0, left.pop(self.options.primary_position - 1))
+                while left:
+                    k = min(limit, len(left))
+                    while k > 1:
+                        result = self.multi(left[:k])
+                        if result:
+                            self.sheets.append(result)
+                            break
+                        k -= 1
+                    if k == 1:
+                        self.single(left[0], kind)
+                    del left[:k]
+                if len([s for s in self.sheets if s.kind == kind]) > 1 and len(cards) > 1:
+                    self.content.warn(self.t("总览已拆页，请检查各杯内容。", "Overview split. Check every drink."))
+            if len(self.sheets) > MAX_PAGES:
+                raise Problem(422, "plan_too_large")
+        return self.sheets
+
+    def controls(self, draw, count):
+        if not self.touch:
+            return ()
+        buttons = []
+        wide = self.available >= self.bar * 13
+        if count > 1:
+            buttons.append(("prev", self.t("上一页", "Prev") if wide else "<"))
+            if wide and "overview" in self.options.pages:
+                buttons.append(("overview", self.t("总览", "Overview")))
+            buttons.append(("next", self.t("下一页", "Next") if wide else ">"))
+        buttons.append(("refresh", self.t("刷新", "Refresh") if wide or count == 1 else self.t("刷新", "R")))
+        y, h = self.bottom + self.pad, self.footer
+        controls = []
+        for i, (action, label) in enumerate(buttons):
+            x = self.x + self.available*i // len(buttons)
+            end = self.x + self.available*(i+1) // len(buttons)
+            px = self.bar
+            while px >= 11 and width(label, px, True) > end-x-6:
+                px -= 1
+            if px < 11:
+                raise Overflow
+            draw.rectangle((x, y, end-1, y+h-1), outline=0, width=max(1, self.bar//10))
+            draw.text(((x+end)//2, y+h//2), label, font=font(px, True), anchor="mm", fill=0)
+            a, b = (x, y), (end-1, y+h-1)
+            if self.profile.rotation_by == "server":
+                a, b = native_point(self.profile, *a), native_point(self.profile, *b)
+            controls.append(HitBox(action=action, left=min(a[0], b[0]), top=min(a[1], b[1]),
+                                   width=abs(a[0]-b[0])+1, height=abs(a[1]-b[1])+1))
+        return tuple(controls)
+
+
+    def render(self, sheet, number, count):
+        self.context = " / ".join(panel.card.title for panel in sheet.panels)
+        img = Image.new("L", (self.w, self.h), 255)
+        draw = ImageDraw.Draw(img)
+
+        def put(mark):
+            face = font(mark.px, mark.bold)
+            box = face.getbbox(mark.value, anchor="lt")
+            dx = mark.x - min(0, box[0])
+            if dx+box[2] > self.right or mark.y+box[3] > self.bottom:
+                raise Overflow
+            draw.text((dx, mark.y), mark.value, font=face, fill=0, anchor="lt")
+
+        header = self.heading(sheet.kind)
+        counter = f"{number}/{count}"
+        right = self.right - int(width(counter, self.bar, True) + 1)
+        compact = self.t("备料合计", "Prep") if sheet.kind == "prep" else (
+            self.t("合计", "Total") if self.content.total else self.t("每杯", "Each"))
+        label = header if width(header, self.bar, True) <= right-self.x-6 else compact
+        if width(label, self.bar, True) > right-self.x-4:
+            raise Overflow
+        put(Mark(self.x, self.y, self.bar, label, True))
+        put(Mark(right, self.y, self.bar, counter, True))
+        draw.line((self.x, self.top-self.pad//2-3, self.right, self.top-self.pad//2-3),
+                  fill=0, width=max(1, self.bar//8))
+        for rule in sheet.rules:
+            draw.line(rule, fill=0, width=1)
+        sections, paths, omitted, positions = [], [], [], []
+        for panel in sheet.panels:
+            for mark in panel.marks:
+                put(mark)
+            sections.append((panel.card.title, *(r.text for r in panel.visible)))
+            if panel.card.position:
+                positions.append(panel.card.position)
+            paths.extend(row.path for row in panel.visible)
+            omitted.extend(Issue(code="omitted", path=row.path, message_key="display."+row.kind)
+                           for row in panel.omitted)
+        if not positions:
+            positions = list(range(1, len(self.content.items)+1))
+        page = Page(page=number, kind=sheet.kind, item_positions=positions, width=self.w, height=self.h,
+                    layout=sheet.layout, summary=bool(omitted), omitted=omitted, content_paths=paths)
+        browser = BrowserPage(page=number, kind=sheet.kind, positions=positions, title=header,
+                              sections=sections, lines=tuple(line for group in sections for line in group))
+        buffer = io.BytesIO()
+        img.point([0]*128+[255]*128, "1").save(buffer, "PNG")
+        # Standalone downloads carry no pretend buttons. The active device frame is
+        # frozen separately in final orientation with its corresponding hit boxes.
+        bare = buffer.getvalue()
+        if self.profile.transport != "pull":
+            return Rendered(page, browser, bare)
+        controls = self.controls(draw, count)
+        preview = b""
+        if controls:
+            buffer = io.BytesIO()
+            img.point([0]*128+[255]*128, "1").save(buffer, "PNG")
+            preview = buffer.getvalue()
+        return Rendered(page, browser, bare, rotated(preview or bare, self.profile), preview, controls)
+
+
+
+def calibration(profile):
+    """Check the mount, protected edges, text size, contrast and decimal legibility."""
+    w, h = profile.reading_size
+    top, right, bottom, left = profile.safe_margin_px
+    x, y, r, b = left + 3, top + 3, w-right-4, h-bottom-4
+    area = min(r-x, b-y)
+    px = max(profile.reading_font_px or 0, 22 if area >= 440 else 16 if area >= 260 else 13)
+    if area < 94 or px > 128:
+        raise Problem(422, "cannot_fit")
+    image = Image.new("L", (w, h), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((x, y, r, b), outline=0, width=2)
+    cx, cy = (x+r)//2, (y+b)//2
+    size = max(12, min(30, area//10))
+    for i, (xx, yy) in enumerate(((x, y), (r-size*2, y), (r-size*2, b-size*2), (x, b-size*2)), 1):
+        draw.rectangle((xx, yy, xx+size*2, yy+size*2), fill=0)
+        draw.text((xx+size, yy+size), str(i), fill=255, anchor="mm", font=font(size, True))
+    up = "UP" if profile.output_lang == "en-US" else "上"
+    draw.text((cx, y+size), f"↑ {up}", fill=0, anchor="mm", font=font(size, True))
+    samples = [f"{px} px", "35.5 ml"]
+    if b-y > 8*size+4*px and width(f"{w} × {h}", px) < r-x-10:
+        samples.insert(0, f"{w} × {h}")
+    if max(width(s, px) for s in samples) >= r-x-8 or len(samples)*px*1.4+4*size > b-y:
+        raise Problem(422, "cannot_fit")
+    for i, value in enumerate(samples):
+        draw.text((cx, cy+round((i-(len(samples)-1)/2)*px*1.4)), value,
+                  fill=0, anchor="mm", font=font(px))
+    for i in range(4):
+        xx = cx+(i-2)*size
+        draw.rectangle((xx, b-2*size+3, xx+size, b-4), fill=255*(i%2), outline=0)
+    stream = io.BytesIO()
+    image.point([0]*128+[255]*128, "1").save(stream, "PNG")
+    return rotated(stream.getvalue(), profile)
+

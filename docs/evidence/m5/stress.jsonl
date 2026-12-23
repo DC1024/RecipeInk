@@ -1,0 +1,18 @@
+{"event":"test","mode":"stress","image_id":"sha256:5d989e8c325aa178b5cb3eeac2d19e18304c829356025d44395d2d4a632b7656","image_bytes":215301649,"driver":"none","docker":"29.9.2","probe_sha256":"9985f2bbea62a33569ce9bd1aa865f8a69a3732443d8dc21662fde1652783039","fixtures_sha256":"f284997ef19180bf3e7a5901571789eff212f12a1048abaedfdd79befe0b68ec","healthcheck":true,"requested_cpus":1,"requested_mib":256}
+{"event":"ready","t":20984.3564,"from_start_ms":2479.556,"from_pid_ms":2316.442}
+{"event":"environment","t":20984.3585,"cpu_max":"400000 100000","memory_max":"17179869184","clock_ticks":100,"arch":"x86_64","python":"3.12.16","sqlite":"3.46.1","rss_kib":71880,"hwm_kib":71880,"cpu_ticks":219,"start":2098204}
+{"event":"first","t":20985.481,"ms":22.74,"png_bytes":3632,"rss_kib":86396,"hwm_kib":86396,"cpu_ticks":248,"start":2098204}
+{"event":"oversize","t":20986.26,"json_bytes":1048577,"declared_zip_bytes":268500993,"rejected":3}
+{"event":"sample","t":20986.6129,"rss_kib":110932,"hwm_kib":110932,"cpu_ticks":335,"start":2098204}
+{"event":"sample","t":20987.6136,"rss_kib":113472,"hwm_kib":114192,"cpu_ticks":411,"start":2098204}
+{"event":"sample","t":20988.6172,"rss_kib":116596,"hwm_kib":117964,"cpu_ticks":475,"start":2098204}
+{"event":"sample","t":20989.626,"rss_kib":114360,"hwm_kib":119804,"cpu_ticks":549,"start":2098204}
+{"event":"restore","t":20989.7177,"index":1,"archive_bytes":16245145,"checksum":"ddadb794a19b80b38b1cda4e61d400b4c30dc1c3d2a43af32095f12a48a2bb72","export_ms":750.565,"verify_ms":842.489,"replace_ms":1247.662,"rss_kib":116216,"hwm_kib":119804,"cpu_ticks":554,"start":2098204}
+{"event":"sample","t":20990.6273,"rss_kib":116032,"hwm_kib":120292,"cpu_ticks":634,"start":2098204}
+{"event":"sample","t":20991.6282,"rss_kib":115852,"hwm_kib":121304,"cpu_ticks":729,"start":2098204}
+{"event":"restore","t":20991.8816,"index":2,"archive_bytes":16245145,"checksum":"6b9d9dc729cd18c42c6c0099c5896623f6b68e6161fe68fed8deec0f32cd3da6","export_ms":371.131,"verify_ms":825.154,"replace_ms":543.201,"rss_kib":117136,"hwm_kib":121304,"cpu_ticks":750,"start":2098204}
+{"event":"sample","t":20992.6328,"rss_kib":117168,"hwm_kib":121304,"cpu_ticks":816,"start":2098204}
+{"event":"sample","t":20993.6334,"rss_kib":120056,"hwm_kib":121304,"cpu_ticks":912,"start":2098204}
+{"event":"restore","t":20994.383,"index":3,"archive_bytes":16245145,"checksum":"9c17d6da6511c4d519f7f28645b09acb7857ffa96bd9bf9ad1e6c8870fe2e2a3","export_ms":452.005,"verify_ms":921.333,"replace_ms":669.604,"rss_kib":115868,"hwm_kib":121304,"cpu_ticks":983,"start":2098204}
+{"event":"complete","t":20994.3857,"rss_kib":115868,"hwm_kib":121304,"cpu_ticks":983,"start":2098204}
+{"event":"container","restarts":0,"oom_killed":false,"running":true}

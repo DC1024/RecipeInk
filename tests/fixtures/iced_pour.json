@@ -1,0 +1,87 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "name": "冰手冲",
+    "base_servings": 1,
+    "category": "coffee",
+    "tags": [
+      "pour_over",
+      "iced"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "grounds",
+        "name": "咖啡粉",
+        "param_key": "dose_g",
+        "scale_mode": "prep_only"
+      },
+      {
+        "ingredient_key": "water",
+        "name": "热水",
+        "param_key": "water_g",
+        "scale_mode": "prep_only"
+      },
+      {
+        "ingredient_key": "ice",
+        "name": "冰块",
+        "param_key": "ice_g",
+        "scale_mode": "prep_only"
+      }
+    ],
+    "steps": [
+      {
+        "seq": 1,
+        "text": "闷蒸",
+        "start_s": 0,
+        "water_add_g": 30
+      },
+      {
+        "seq": 2,
+        "text": "绕圈",
+        "start_s": 30,
+        "water_add_g": 60
+      },
+      {
+        "seq": 3,
+        "text": "中心",
+        "start_s": 70,
+        "water_add_g": 60,
+        "drip_finish_s": 120
+      }
+    ],
+    "params": [
+      {
+        "key": "dose_g",
+        "value": 15,
+        "unit": "g"
+      },
+      {
+        "key": "water_g",
+        "value": 150,
+        "unit": "g"
+      },
+      {
+        "key": "ice_g",
+        "value": 75,
+        "unit": "g"
+      }
+    ]
+  },
+  "expected": {
+    "cumulative_g": [
+      "30",
+      "90",
+      "150"
+    ],
+    "double_prep_g": {
+      "grounds": "30",
+      "water": "300",
+      "ice": "150"
+    },
+    "missing_middle_g": [
+      "30",
+      null,
+      null
+    ]
+  }
+}

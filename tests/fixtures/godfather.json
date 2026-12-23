@@ -1,0 +1,58 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "name": "教父",
+    "name_en": "Godfather",
+    "lang": "zh-CN",
+    "category": "cocktail",
+    "tags": [
+      "stir",
+      "iced"
+    ],
+    "base_servings": 1,
+    "params": [
+      {
+        "key": "method",
+        "value": "stir"
+      }
+    ],
+    "ingredients": [
+      {
+        "name": "苏格兰威士忌",
+        "amount": "35",
+        "unit": "ml",
+        "role": "base"
+      },
+      {
+        "name": "帝萨诺",
+        "amount": "35",
+        "unit": "ml",
+        "role": "modifier"
+      }
+    ],
+    "steps": [
+      {
+        "seq": 1,
+        "text": "加冰，搅拌至冷却。",
+        "params": []
+      }
+    ],
+    "components": [],
+    "custom_slots": [],
+    "notes": "",
+    "source": {
+      "origin": "manual"
+    }
+  },
+  "expected": {
+    "missing": [
+      "ice_type",
+      "ice_count",
+      "stir_count",
+      "stir_seconds"
+    ],
+    "shown": [
+      "method"
+    ]
+  }
+}

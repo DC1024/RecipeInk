@@ -1,0 +1,17 @@
+services:
+  recipeink:
+    build: .
+    image: recipeink:m5
+    ports:
+      - "127.0.0.1:8100:8100"
+    volumes:
+      - recipeink-data:/data
+      - recipeink-keys:/keys
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  recipeink-data:
+  recipeink-keys:

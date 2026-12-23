@@ -1,0 +1,61 @@
+{
+  "stage": "M2",
+  "scope": "In-process TestClient, one selection, new layout and PNG per request",
+  "production_acceptance": false,
+  "machine": "x86_64",
+  "system": "Linux",
+  "python": "3.12.14",
+  "render": {
+    "800x480": {
+      "n": 30,
+      "p50_ms": 23.26,
+      "p95_ms": 44.009,
+      "mean_bytes": 3673,
+      "first_ms": 129.859,
+      "party_pages": 5
+    },
+    "480x800": {
+      "n": 30,
+      "p50_ms": 21.715,
+      "p95_ms": 46.135,
+      "mean_bytes": 3614,
+      "first_ms": 20.817,
+      "party_pages": 5
+    },
+    "400x300": {
+      "n": 30,
+      "p50_ms": 21.264,
+      "p95_ms": 73.925,
+      "mean_bytes": 2289,
+      "first_ms": 21.794,
+      "party_pages": 5
+    },
+    "300x400": {
+      "n": 30,
+      "p50_ms": 15.29,
+      "p95_ms": 22.102,
+      "mean_bytes": 2268,
+      "first_ms": 18.566,
+      "party_pages": 6
+    },
+    "296x128": {
+      "n": 30,
+      "p50_ms": 15.146,
+      "p95_ms": 22.976,
+      "mean_bytes": 917,
+      "first_ms": 43.618,
+      "party_pages": 15
+    },
+    "128x296": {
+      "n": 30,
+      "p50_ms": 16.995,
+      "p95_ms": 37.099,
+      "mean_bytes": 1316,
+      "first_ms": 64.754,
+      "party_pages": 6
+    }
+  },
+  "draft_bytes": 46444,
+  "web_bytes": 125284,
+  "test_process_peak_mib": 143.96
+}

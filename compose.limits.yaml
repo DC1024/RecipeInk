@@ -1,0 +1,5 @@
+# Optional local overlay for a Docker engine that actually enforces per-container cgroups.
+services:
+  recipeink:
+    cpus: "1.0"
+    mem_limit: 256m

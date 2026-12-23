@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "doc": {
+    "schema_version": 1,
+    "name": "金汤力",
+    "base_servings": 1,
+    "category": "cocktail",
+    "tags": [
+      "build",
+      "iced"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "gin",
+        "name": "金酒",
+        "amount": 45,
+        "unit": "ml"
+      },
+      {
+        "ingredient_key": "tonic",
+        "name": "汤力水",
+        "amount": 120,
+        "unit": "ml"
+      },
+      {
+        "ingredient_key": "ice",
+        "name": "冰块"
+      }
+    ],
+    "steps": [
+      {
+        "seq": 1,
+        "text": "加冰，加入金酒与汤力水。"
+      }
+    ]
+  },
+  "definitions": []
+}

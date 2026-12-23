@@ -1,0 +1,23 @@
+{
+  "stage": "M1",
+  "scope": "TestClient \u00b7 1000 recipes with 3 versions each \u00b7 one local sample",
+  "production_acceptance": false,
+  "list": {
+    "n": 200,
+    "p50_ms": 4.218,
+    "p95_ms": 6.752,
+    "mean_bytes": 5386
+  },
+  "keyword": {
+    "n": 200,
+    "p50_ms": 19.475,
+    "p95_ms": 36.318,
+    "mean_bytes": 5386
+  },
+  "detail": {
+    "n": 200,
+    "p50_ms": 4.466,
+    "p95_ms": 11.028,
+    "mean_bytes": 2541
+  }
+}

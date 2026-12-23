@@ -1,0 +1,48 @@
+{
+  "images": {
+    "recipeink:m3": "sha256:62d2e470d003a461b5f9a060c6f51fc0a53b6ab9ddaba0f721d3c6c8cc0710a5",
+    "recipeink:m5": "sha256:5d989e8c325aa178b5cb3eeac2d19e18304c829356025d44395d2d4a632b7656"
+  },
+  "stages": [
+    {
+      "stage": "source",
+      "old": "m3",
+      "revision": 4,
+      "recipes": 1,
+      "versions": 2,
+      "frozen_page_sha256": "2b56c6b39bc7073a6963d01f2815f1495814e470ebf1ab7f86816edb5e498e7b",
+      "pre_migration_copies": 0,
+      "consistent": true
+    },
+    {
+      "stage": "upgrade",
+      "old": "m3",
+      "revision": 5,
+      "recipes": 1,
+      "versions": 2,
+      "frozen_page_sha256": "2b56c6b39bc7073a6963d01f2815f1495814e470ebf1ab7f86816edb5e498e7b",
+      "pre_migration_copies": 1,
+      "consistent": true
+    },
+    {
+      "stage": "restart",
+      "old": "m3",
+      "revision": 5,
+      "recipes": 2,
+      "versions": 2,
+      "frozen_page_sha256": "2b56c6b39bc7073a6963d01f2815f1495814e470ebf1ab7f86816edb5e498e7b",
+      "pre_migration_copies": 1,
+      "consistent": true
+    },
+    {
+      "stage": "rollback",
+      "old": "m3",
+      "revision": 4,
+      "recipes": 1,
+      "versions": 2,
+      "frozen_page_sha256": "2b56c6b39bc7073a6963d01f2815f1495814e470ebf1ab7f86816edb5e498e7b",
+      "pre_migration_copies": 0,
+      "consistent": true
+    }
+  ]
+}

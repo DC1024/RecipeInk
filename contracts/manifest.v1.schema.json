@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:manifest:v1",
+  "$defs": {
+    "Frame": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "overview",
+            "prep",
+            "details"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "item_positions": {
+          "items": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Item Positions",
+          "type": "array"
+        },
+        "width": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "layout": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "single",
+            "double",
+            "primary",
+            "grid",
+            "timeline"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "summary": {
+          "default": false,
+          "title": "Summary",
+          "type": "boolean"
+        },
+        "omitted": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "title": "Omitted",
+          "type": "array"
+        },
+        "content_paths": {
+          "default": [],
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Content Paths",
+          "type": "array"
+        },
+        "url": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Url",
+          "type": "string"
+        },
+        "format": {
+          "const": "png_bw",
+          "title": "Format",
+          "type": "string"
+        },
+        "size_bytes": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "controls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/HitBox"
+          },
+          "title": "Controls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "page",
+        "kind",
+        "item_positions",
+        "width",
+        "height",
+        "url",
+        "format",
+        "size_bytes",
+        "sha256"
+      ],
+      "title": "Frame",
+      "type": "object"
+    },
+    "HitBox": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "prev",
+            "next",
+            "overview",
+            "refresh",
+            "jump"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "left": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Left",
+          "type": "integer"
+        },
+        "top": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Top",
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destination"
+        }
+      },
+      "required": [
+        "action",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "title": "HitBox",
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "path": {
+          "default": "",
+          "maxLength": 4096,
+          "title": "Path",
+          "type": "string"
+        },
+        "message_key": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message_key"
+      ],
+      "title": "Issue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "batch": {
+      "pattern": "^[A-Za-z0-9_-]{1,128}$",
+      "title": "Batch",
+      "type": "string"
+    },
+    "start_page": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Start Page",
+      "type": "integer"
+    },
+    "page_count": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Page Count",
+      "type": "integer"
+    },
+    "image_url": {
+      "maxLength": 200,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Image Url",
+      "type": "string"
+    },
+    "manifest_url": {
+      "maxLength": 200,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Manifest Url",
+      "type": "string"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/Frame"
+      },
+      "title": "Frames",
+      "type": "array"
+    },
+    "interaction": {
+      "default": "none",
+      "enum": [
+        "touch",
+        "short_long",
+        "short",
+        "none"
+      ],
+      "title": "Interaction",
+      "type": "string"
+    },
+    "offline_pages": {
+      "default": false,
+      "title": "Offline Pages",
+      "type": "boolean"
+    },
+    "reading_rotation": {
+      "default": 0,
+      "enum": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "title": "Reading Rotation",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "batch",
+    "start_page",
+    "page_count",
+    "image_url",
+    "manifest_url",
+    "frames"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

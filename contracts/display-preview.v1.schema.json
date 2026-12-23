@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:display-preview:v1",
+  "$defs": {
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "path": {
+          "default": "",
+          "maxLength": 4096,
+          "title": "Path",
+          "type": "string"
+        },
+        "message_key": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message_key"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "overview",
+            "prep",
+            "details"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "item_positions": {
+          "items": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Item Positions",
+          "type": "array"
+        },
+        "width": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "layout": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "single",
+            "double",
+            "primary",
+            "grid",
+            "timeline"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "summary": {
+          "default": false,
+          "title": "Summary",
+          "type": "boolean"
+        },
+        "omitted": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "title": "Omitted",
+          "type": "array"
+        },
+        "content_paths": {
+          "default": [],
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Content Paths",
+          "type": "array"
+        }
+      },
+      "required": [
+        "page",
+        "kind",
+        "item_positions",
+        "width",
+        "height"
+      ],
+      "title": "Page",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "preview_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,128}$",
+      "title": "Preview Id",
+      "type": "string"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/Page"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/Issue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "can_save": {
+      "title": "Can Save",
+      "type": "boolean"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "original_page_count": {
+      "default": 0,
+      "maximum": 9223372036854775807,
+      "minimum": 0,
+      "title": "Original Page Count",
+      "type": "integer"
+    },
+    "notices": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Notices",
+      "type": "array"
+    },
+    "prep": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Prep",
+      "type": "array"
+    }
+  },
+  "required": [
+    "preview_id",
+    "pages",
+    "issues",
+    "can_save",
+    "expires_at"
+  ],
+  "title": "Preview",
+  "type": "object"
+}

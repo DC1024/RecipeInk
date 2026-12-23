@@ -1,0 +1,1779 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:display-snapshot:v1",
+  "$defs": {
+    "Choice": {
+      "additionalProperties": false,
+      "properties": {
+        "zh": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Zh",
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "En",
+          "type": "string"
+        },
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "zh",
+        "en",
+        "key"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "Component": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "ingredient_key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ingredient Key"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spec"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "prep": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prep"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "scale_mode": {
+          "default": "linear",
+          "enum": [
+            "linear",
+            "prep_only",
+            "fixed",
+            "manual"
+          ],
+          "title": "Scale Mode",
+          "type": "string"
+        },
+        "param_key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Param Key"
+        },
+        "recipe_id": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recipe Id"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Component",
+      "type": "object"
+    },
+    "CustomSlot": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "priority": {
+          "default": 3,
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "title": "Priority",
+          "type": "integer"
+        },
+        "scale_mode": {
+          "default": "manual",
+          "enum": [
+            "linear",
+            "prep_only",
+            "fixed",
+            "manual"
+          ],
+          "title": "Scale Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "CustomSlot",
+      "type": "object"
+    },
+    "DeviceProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "native_width": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Native Width",
+          "type": "integer"
+        },
+        "native_height": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Native Height",
+          "type": "integer"
+        },
+        "ppi": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ppi"
+        },
+        "reading_font_px": {
+          "anyOf": [
+            {
+              "maximum": 8192,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reading Font Px"
+        },
+        "mount_clockwise": {
+          "default": 0,
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "title": "Mount Clockwise",
+          "type": "integer"
+        },
+        "rotation_by": {
+          "default": "server",
+          "enum": [
+            "device",
+            "server"
+          ],
+          "title": "Rotation By",
+          "type": "string"
+        },
+        "safe_margin_px": {
+          "default": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Safe Margin Px",
+          "type": "array"
+        },
+        "output_lang": {
+          "anyOf": [
+            {
+              "enum": [
+                "zh-CN",
+                "en-US"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Lang"
+        },
+        "formats": {
+          "default": [],
+          "items": {
+            "enum": [
+              "png_bw",
+              "html"
+            ],
+            "type": "string"
+          },
+          "title": "Formats",
+          "type": "array"
+        },
+        "transport": {
+          "enum": [
+            "browser",
+            "pull",
+            "file",
+            "tool",
+            "none"
+          ],
+          "title": "Transport",
+          "type": "string"
+        },
+        "input": {
+          "default": "none",
+          "enum": [
+            "touch",
+            "pointer",
+            "short_long",
+            "short",
+            "none"
+          ],
+          "title": "Input",
+          "type": "string"
+        },
+        "wake": {
+          "default": "none",
+          "enum": [
+            "manual",
+            "autonomous",
+            "external_import",
+            "none"
+          ],
+          "title": "Wake",
+          "type": "string"
+        },
+        "interactive_controls": {
+          "default": false,
+          "title": "Interactive Controls",
+          "type": "boolean"
+        },
+        "verified_tool": {
+          "default": false,
+          "title": "Verified Tool",
+          "type": "boolean"
+        },
+        "local_pages": {
+          "default": 1,
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Local Pages",
+          "type": "integer"
+        },
+        "atomic_batch": {
+          "default": false,
+          "title": "Atomic Batch",
+          "type": "boolean"
+        },
+        "retains_image": {
+          "default": "unknown",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ],
+          "title": "Retains Image",
+          "type": "string"
+        },
+        "ack": {
+          "default": "none",
+          "enum": [
+            "none",
+            "applied"
+          ],
+          "title": "Ack",
+          "type": "string"
+        }
+      },
+      "required": [
+        "native_width",
+        "native_height",
+        "transport"
+      ],
+      "title": "DeviceProfile",
+      "type": "object"
+    },
+    "Frame": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "overview",
+            "prep",
+            "details"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "item_positions": {
+          "items": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Item Positions",
+          "type": "array"
+        },
+        "width": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "layout": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "single",
+            "double",
+            "primary",
+            "grid",
+            "timeline"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "summary": {
+          "default": false,
+          "title": "Summary",
+          "type": "boolean"
+        },
+        "omitted": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "title": "Omitted",
+          "type": "array"
+        },
+        "content_paths": {
+          "default": [],
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Content Paths",
+          "type": "array"
+        },
+        "url": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Url",
+          "type": "string"
+        },
+        "format": {
+          "const": "png_bw",
+          "title": "Format",
+          "type": "string"
+        },
+        "size_bytes": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "controls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/HitBox"
+          },
+          "title": "Controls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "page",
+        "kind",
+        "item_positions",
+        "width",
+        "height",
+        "url",
+        "format",
+        "size_bytes",
+        "sha256"
+      ],
+      "title": "Frame",
+      "type": "object"
+    },
+    "HitBox": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "prev",
+            "next",
+            "overview",
+            "refresh",
+            "jump"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "left": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Left",
+          "type": "integer"
+        },
+        "top": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Top",
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destination"
+        }
+      },
+      "required": [
+        "action",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "title": "HitBox",
+      "type": "object"
+    },
+    "Ingredient": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "ingredient_key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ingredient Key"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spec"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "prep": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prep"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "scale_mode": {
+          "default": "linear",
+          "enum": [
+            "linear",
+            "prep_only",
+            "fixed",
+            "manual"
+          ],
+          "title": "Scale Mode",
+          "type": "string"
+        },
+        "param_key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Param Key"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Ingredient",
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "path": {
+          "default": "",
+          "maxLength": 4096,
+          "title": "Path",
+          "type": "string"
+        },
+        "message_key": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message_key"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "Manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "batch": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Batch",
+          "type": "string"
+        },
+        "start_page": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Start Page",
+          "type": "integer"
+        },
+        "page_count": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Page Count",
+          "type": "integer"
+        },
+        "image_url": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Image Url",
+          "type": "string"
+        },
+        "manifest_url": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Manifest Url",
+          "type": "string"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/Frame"
+          },
+          "title": "Frames",
+          "type": "array"
+        },
+        "interaction": {
+          "default": "none",
+          "enum": [
+            "touch",
+            "short_long",
+            "short",
+            "none"
+          ],
+          "title": "Interaction",
+          "type": "string"
+        },
+        "offline_pages": {
+          "default": false,
+          "title": "Offline Pages",
+          "type": "boolean"
+        },
+        "reading_rotation": {
+          "default": 0,
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "title": "Reading Rotation",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "batch",
+        "start_page",
+        "page_count",
+        "image_url",
+        "manifest_url",
+        "frames"
+      ],
+      "title": "Manifest",
+      "type": "object"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "overview",
+            "prep",
+            "details"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "item_positions": {
+          "items": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Item Positions",
+          "type": "array"
+        },
+        "width": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "layout": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "single",
+            "double",
+            "primary",
+            "grid",
+            "timeline"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "summary": {
+          "default": false,
+          "title": "Summary",
+          "type": "boolean"
+        },
+        "omitted": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "title": "Omitted",
+          "type": "array"
+        },
+        "content_paths": {
+          "default": [],
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Content Paths",
+          "type": "array"
+        }
+      },
+      "required": [
+        "page",
+        "kind",
+        "item_positions",
+        "width",
+        "height"
+      ],
+      "title": "Page",
+      "type": "object"
+    },
+    "PageOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "layout": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "single",
+            "double",
+            "primary",
+            "grid",
+            "timeline"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "primary_position": {
+          "default": 1,
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Primary Position",
+          "type": "integer"
+        },
+        "quantity_view": {
+          "default": "per_serving",
+          "enum": [
+            "per_serving",
+            "total"
+          ],
+          "title": "Quantity View",
+          "type": "string"
+        },
+        "pages": {
+          "default": [
+            "overview"
+          ],
+          "items": {
+            "enum": [
+              "overview",
+              "prep",
+              "details"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Pages",
+          "type": "array"
+        },
+        "start_page": {
+          "default": 1,
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Start Page",
+          "type": "integer"
+        },
+        "selected_page": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selected Page"
+        },
+        "expand_components": {
+          "default": false,
+          "title": "Expand Components",
+          "type": "boolean"
+        },
+        "acknowledge_summary": {
+          "default": false,
+          "title": "Acknowledge Summary",
+          "type": "boolean"
+        }
+      },
+      "title": "PageOptions",
+      "type": "object"
+    },
+    "Param": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "Param",
+      "type": "object"
+    },
+    "Recipe": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "name_en": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name En"
+        },
+        "lang": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lang"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 4096,
+          "title": "Description",
+          "type": "string"
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "base_servings": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Servings"
+        },
+        "params": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Param"
+          },
+          "title": "Params",
+          "type": "array"
+        },
+        "ingredients": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Ingredient"
+          },
+          "title": "Ingredients",
+          "type": "array"
+        },
+        "steps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "components": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Component"
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "custom_slots": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CustomSlot"
+          },
+          "title": "Custom Slots",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "maxLength": 4096,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "schema_version",
+        "name"
+      ],
+      "title": "Recipe",
+      "type": "object"
+    },
+    "RecipeVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "recipe_id": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Recipe Id",
+          "type": "integer"
+        },
+        "version": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "doc": {
+          "$ref": "#/$defs/Recipe"
+        }
+      },
+      "required": [
+        "recipe_id",
+        "version",
+        "doc"
+      ],
+      "title": "RecipeVersion",
+      "type": "object"
+    },
+    "Slot": {
+      "additionalProperties": false,
+      "properties": {
+        "zh": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Zh",
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "En",
+          "type": "string"
+        },
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "group": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Group",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "quantity",
+            "choice",
+            "bool"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "render_style": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Render Style",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "title": "Priority",
+          "type": "integer"
+        },
+        "scale_mode": {
+          "enum": [
+            "linear",
+            "prep_only",
+            "fixed",
+            "manual"
+          ],
+          "title": "Scale Mode",
+          "type": "string"
+        },
+        "scope": {
+          "default": "document",
+          "enum": [
+            "document",
+            "step",
+            "both"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "zh",
+        "en",
+        "key",
+        "group",
+        "kind",
+        "render_style",
+        "priority",
+        "scale_mode"
+      ],
+      "title": "Slot",
+      "type": "object"
+    },
+    "SnapshotItem": {
+      "additionalProperties": false,
+      "properties": {
+        "recipe_id": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Recipe Id",
+          "type": "integer"
+        },
+        "version": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "servings": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Servings",
+          "type": "integer"
+        },
+        "doc": {
+          "$ref": "#/$defs/Recipe"
+        },
+        "resolved_components": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RecipeVersion"
+          },
+          "title": "Resolved Components",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recipe_id",
+        "version",
+        "servings",
+        "doc"
+      ],
+      "title": "SnapshotItem",
+      "type": "object"
+    },
+    "SnapshotPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "profile": {
+          "$ref": "#/$defs/DeviceProfile"
+        },
+        "language": {
+          "enum": [
+            "zh-CN",
+            "en-US"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "renderer_version": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Renderer Version",
+          "type": "string"
+        },
+        "template_version": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Template Version",
+          "type": "string"
+        },
+        "font_revision": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Font Revision",
+          "type": "string"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/Slot"
+          },
+          "title": "Slots",
+          "type": "array"
+        },
+        "options": {
+          "$ref": "#/$defs/PageOptions"
+        },
+        "pages": {
+          "items": {
+            "$ref": "#/$defs/Page"
+          },
+          "minItems": 1,
+          "title": "Pages",
+          "type": "array"
+        },
+        "manifest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Manifest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "schema_version",
+        "profile",
+        "language",
+        "renderer_version",
+        "template_version",
+        "font_revision",
+        "slots",
+        "options",
+        "pages"
+      ],
+      "title": "SnapshotPlan",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "enum": [
+            "manual",
+            "llm",
+            "public_api",
+            "import"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "web",
+                "knowledge"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "queried_at": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Queried At"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 4096,
+          "title": "Text",
+          "type": "string"
+        },
+        "start_s": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start S"
+        },
+        "pour_duration_s": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pour Duration S"
+        },
+        "drip_finish_s": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drip Finish S"
+        },
+        "water_add_g": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Water Add G"
+        },
+        "water_total_g": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Water Total G"
+        },
+        "params": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Param"
+          },
+          "title": "Params",
+          "type": "array"
+        }
+      },
+      "required": [
+        "seq"
+      ],
+      "title": "Step",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "batch": {
+      "pattern": "^[A-Za-z0-9_-]{1,128}$",
+      "title": "Batch",
+      "type": "string"
+    },
+    "target_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,128}$",
+      "title": "Target Id",
+      "type": "string"
+    },
+    "target_revision": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Target Revision",
+      "type": "integer"
+    },
+    "plan": {
+      "$ref": "#/$defs/SnapshotPlan"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/SnapshotItem"
+      },
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "batch",
+    "target_id",
+    "target_revision",
+    "plan",
+    "items"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

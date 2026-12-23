@@ -1,0 +1,49 @@
+{
+  "doc": {
+    "schema_version": 1,
+    "name": "缺项练习",
+    "params": [
+      {
+        "key": "ice_count",
+        "value": 0
+      },
+      {
+        "key": "chill_glass",
+        "value": false
+      },
+      {
+        "key": "ice_type",
+        "value": null
+      },
+      {
+        "key": "ice_g",
+        "value": "   ",
+        "unit": "g"
+      },
+      {
+        "key": "foam",
+        "value": "无"
+      },
+      {
+        "key": "sweetness",
+        "value": "适量"
+      }
+    ],
+    "ingredients": [
+      {
+        "name": "薄荷"
+      }
+    ]
+  },
+  "expected": {
+    "shown": [
+      "ice_count",
+      "chill_glass",
+      "foam",
+      "sweetness"
+    ],
+    "review": [
+      "1/1"
+    ]
+  }
+}

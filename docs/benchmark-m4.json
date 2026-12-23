@@ -1,0 +1,41 @@
+{
+  "stage": "M4",
+  "production_acceptance": false,
+  "python": "3.12.14",
+  "system": "Linux",
+  "machine": "x86_64",
+  "sqlite": "3.53.1",
+  "scope": "Local TestClient, SQLite and response bodies. Excludes network and physical screens. Each maintenance operation is timed once.",
+  "web_bytes": 187809,
+  "next": {
+    "n": 50,
+    "p50_ms": 4.83,
+    "p95_ms": 10.354,
+    "mean_bytes": 205
+  },
+  "unchanged": {
+    "n": 50,
+    "p50_ms": 3.21,
+    "p95_ms": 24.149,
+    "mean_bytes": 0
+  },
+  "manifest": {
+    "n": 50,
+    "p50_ms": 3.259,
+    "p95_ms": 10.796,
+    "mean_bytes": 4382
+  },
+  "first_page": {
+    "n": 50,
+    "p50_ms": 3.402,
+    "p95_ms": 7.189,
+    "mean_bytes": 7077
+  },
+  "export_ms": 239.392,
+  "archive_bytes": 4706712,
+  "verify_ms": 386.245,
+  "recipes": 1003,
+  "versions": 3003,
+  "pages": 5,
+  "replace_ms": 179.103
+}

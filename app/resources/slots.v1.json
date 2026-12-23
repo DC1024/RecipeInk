@@ -1,0 +1,877 @@
+{
+  "schema_version": 1,
+  "slots": [
+    {
+      "key": "glass",
+      "zh": "杯型",
+      "en": "Glass",
+      "group": "basic",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "yield_ml",
+      "zh": "成品量",
+      "en": "Yield",
+      "group": "basic",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "linear",
+      "scope": "document",
+      "unit": "ml"
+    },
+    {
+      "key": "temperature_c",
+      "zh": "成品温度",
+      "en": "Serving temperature",
+      "group": "basic",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document",
+      "unit": "°C"
+    },
+    {
+      "key": "method",
+      "zh": "制作手法",
+      "en": "Method",
+      "group": "basic",
+      "kind": "choice",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "options": [
+        {
+          "key": "stir",
+          "zh": "搅拌",
+          "en": "Stir"
+        },
+        {
+          "key": "shake",
+          "zh": "摇合",
+          "en": "Shake"
+        },
+        {
+          "key": "build",
+          "zh": "直调",
+          "en": "Build"
+        },
+        {
+          "key": "steep",
+          "zh": "浸泡",
+          "en": "Steep"
+        },
+        {
+          "key": "muddle",
+          "zh": "捣压",
+          "en": "Muddle"
+        },
+        {
+          "key": "pour_over",
+          "zh": "手冲",
+          "en": "Pour over"
+        },
+        {
+          "key": "blend",
+          "zh": "搅打",
+          "en": "Blend"
+        }
+      ]
+    },
+    {
+      "key": "ice_type",
+      "zh": "冰型",
+      "en": "Ice type",
+      "group": "ice",
+      "kind": "choice",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "options": [
+        {
+          "key": "cube",
+          "zh": "方冰",
+          "en": "Cubes"
+        },
+        {
+          "key": "sphere",
+          "zh": "冰球",
+          "en": "Sphere"
+        },
+        {
+          "key": "crushed",
+          "zh": "碎冰",
+          "en": "Crushed"
+        },
+        {
+          "key": "block",
+          "zh": "大冰块",
+          "en": "Block"
+        },
+        {
+          "key": "other",
+          "zh": "其他",
+          "en": "Other"
+        }
+      ]
+    },
+    {
+      "key": "ice_count",
+      "zh": "冰块数量",
+      "en": "Ice count",
+      "group": "ice",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "linear",
+      "scope": "both",
+      "unit": "count"
+    },
+    {
+      "key": "ice_g",
+      "zh": "冰量",
+      "en": "Ice weight",
+      "group": "ice",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "linear",
+      "scope": "both",
+      "unit": "g"
+    },
+    {
+      "key": "ice_when",
+      "zh": "加冰时机",
+      "en": "When to add ice",
+      "group": "ice",
+      "kind": "text",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "chill_glass",
+      "zh": "冷杯",
+      "en": "Chill glass",
+      "group": "ice",
+      "kind": "bool",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "cooling",
+      "zh": "冷却方式",
+      "en": "Cooling method",
+      "group": "ice",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "tare_after_ice",
+      "zh": "加冰后归零",
+      "en": "Tare after adding ice",
+      "group": "ice",
+      "kind": "bool",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "stir_count",
+      "zh": "搅拌圈数",
+      "en": "Stir count",
+      "group": "action",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "count"
+    },
+    {
+      "key": "stir_seconds",
+      "zh": "搅拌时间",
+      "en": "Stir time",
+      "group": "action",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "duration",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "s"
+    },
+    {
+      "key": "shake_count",
+      "zh": "摇合次数",
+      "en": "Shake count",
+      "group": "action",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "count"
+    },
+    {
+      "key": "shake_seconds",
+      "zh": "摇合时间",
+      "en": "Shake time",
+      "group": "action",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "duration",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "s"
+    },
+    {
+      "key": "muddle_count",
+      "zh": "捣压次数",
+      "en": "Muddle count",
+      "group": "action",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "count"
+    },
+    {
+      "key": "steep_s",
+      "zh": "浸泡时间",
+      "en": "Steep time",
+      "group": "action",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "duration",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "s"
+    },
+    {
+      "key": "blend_method",
+      "zh": "搅打方式",
+      "en": "Blending method",
+      "group": "action",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "dose_g",
+      "zh": "咖啡粉量",
+      "en": "Coffee dose",
+      "group": "brew",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "prep_only",
+      "scope": "both",
+      "unit": "g"
+    },
+    {
+      "key": "water_g",
+      "zh": "热水总量",
+      "en": "Hot water",
+      "group": "brew",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "prep_only",
+      "scope": "both",
+      "unit": "g"
+    },
+    {
+      "key": "ratio",
+      "zh": "粉水比",
+      "en": "Brew ratio",
+      "group": "brew",
+      "kind": "text",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "water_c",
+      "zh": "水温",
+      "en": "Water temperature",
+      "group": "brew",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "°C"
+    },
+    {
+      "key": "duration_s",
+      "zh": "总时长",
+      "en": "Total time",
+      "group": "brew",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "duration",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "s"
+    },
+    {
+      "key": "bloom_s",
+      "zh": "闷蒸时间",
+      "en": "Bloom time",
+      "group": "brew",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "duration",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "s"
+    },
+    {
+      "key": "flow_g_s",
+      "zh": "流速",
+      "en": "Flow rate",
+      "group": "brew",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "g/s"
+    },
+    {
+      "key": "pour_method",
+      "zh": "注水手法",
+      "en": "Pouring technique",
+      "group": "brew",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "pause_method",
+      "zh": "断水方式",
+      "en": "Pour pause",
+      "group": "brew",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "dripper",
+      "zh": "滤杯",
+      "en": "Dripper",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "filter_paper",
+      "zh": "滤纸",
+      "en": "Filter",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 3,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "grinder",
+      "zh": "磨豆机",
+      "en": "Grinder",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 3,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "grind_setting",
+      "zh": "研磨刻度",
+      "en": "Grinder setting",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "grind",
+      "zh": "研磨度",
+      "en": "Grind size",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "origin",
+      "zh": "产地",
+      "en": "Origin",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 3,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "variety",
+      "zh": "品种",
+      "en": "Variety",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 3,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "processing",
+      "zh": "处理法",
+      "en": "Processing",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 3,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "roast",
+      "zh": "烘焙度",
+      "en": "Roast",
+      "group": "equipment",
+      "kind": "text",
+      "priority": 3,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "rest_days",
+      "zh": "养豆时间",
+      "en": "Rest time",
+      "group": "equipment",
+      "kind": "quantity",
+      "priority": 3,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document",
+      "unit": "d"
+    },
+    {
+      "key": "shot_g",
+      "zh": "萃取液重",
+      "en": "Espresso yield",
+      "group": "espresso",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "prep_only",
+      "scope": "both",
+      "unit": "g"
+    },
+    {
+      "key": "shot_s",
+      "zh": "萃取时间",
+      "en": "Extraction time",
+      "group": "espresso",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "duration",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "s"
+    },
+    {
+      "key": "pressure_bar",
+      "zh": "压力",
+      "en": "Pressure",
+      "group": "espresso",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "bar"
+    },
+    {
+      "key": "preinfusion_s",
+      "zh": "预浸时间",
+      "en": "Pre-infusion",
+      "group": "espresso",
+      "kind": "quantity",
+      "priority": 2,
+      "render_style": "duration",
+      "scale_mode": "fixed",
+      "scope": "both",
+      "unit": "s"
+    },
+    {
+      "key": "milk_ml",
+      "zh": "奶量",
+      "en": "Milk volume",
+      "group": "espresso",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "linear",
+      "scope": "both",
+      "unit": "ml"
+    },
+    {
+      "key": "milk_type",
+      "zh": "奶型",
+      "en": "Milk type",
+      "group": "espresso",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "foam",
+      "zh": "奶泡",
+      "en": "Foam",
+      "group": "espresso",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "both"
+    },
+    {
+      "key": "tea_type",
+      "zh": "茶种",
+      "en": "Tea type",
+      "group": "tea",
+      "kind": "text",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "tea_g",
+      "zh": "茶量",
+      "en": "Tea dose",
+      "group": "tea",
+      "kind": "quantity",
+      "priority": 1,
+      "render_style": "line",
+      "scale_mode": "prep_only",
+      "scope": "document",
+      "unit": "g"
+    },
+    {
+      "key": "base",
+      "zh": "基底",
+      "en": "Base",
+      "group": "tea",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "juice",
+      "zh": "果汁",
+      "en": "Juice",
+      "group": "tea",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "herbs",
+      "zh": "香草",
+      "en": "Herbs",
+      "group": "tea",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "sweetness",
+      "zh": "糖度",
+      "en": "Sweetness",
+      "group": "tea",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    },
+    {
+      "key": "toppings",
+      "zh": "配料",
+      "en": "Toppings",
+      "group": "tea",
+      "kind": "text",
+      "priority": 2,
+      "render_style": "line",
+      "scale_mode": "fixed",
+      "scope": "document"
+    }
+  ],
+  "tags": [
+    {
+      "key": "cocktail",
+      "zh": "鸡尾酒",
+      "en": "Cocktail"
+    },
+    {
+      "key": "coffee",
+      "zh": "咖啡",
+      "en": "Coffee"
+    },
+    {
+      "key": "tea",
+      "zh": "茶饮",
+      "en": "Tea"
+    },
+    {
+      "key": "other",
+      "zh": "特调",
+      "en": "Specialty"
+    },
+    {
+      "key": "iced",
+      "zh": "加冰",
+      "en": "Iced"
+    },
+    {
+      "key": "hot",
+      "zh": "热饮",
+      "en": "Hot"
+    },
+    {
+      "key": "stir",
+      "zh": "搅拌",
+      "en": "Stir"
+    },
+    {
+      "key": "shake",
+      "zh": "摇合",
+      "en": "Shake"
+    },
+    {
+      "key": "build",
+      "zh": "直调",
+      "en": "Build"
+    },
+    {
+      "key": "steep",
+      "zh": "浸泡",
+      "en": "Steep"
+    },
+    {
+      "key": "muddle",
+      "zh": "捣压",
+      "en": "Muddle"
+    },
+    {
+      "key": "pour_over",
+      "zh": "手冲",
+      "en": "Pour over"
+    },
+    {
+      "key": "espresso",
+      "zh": "意式",
+      "en": "Espresso"
+    },
+    {
+      "key": "milk",
+      "zh": "奶咖",
+      "en": "Milk coffee"
+    },
+    {
+      "key": "blend",
+      "zh": "搅打",
+      "en": "Blend"
+    }
+  ],
+  "rules": [
+    {
+      "all_of": [
+        "cocktail"
+      ],
+      "suggest": [
+        "method"
+      ]
+    },
+    {
+      "all_of": [
+        "cocktail",
+        "iced"
+      ],
+      "suggest": [
+        "ice_type",
+        "ice_count"
+      ]
+    },
+    {
+      "all_of": [
+        "stir"
+      ],
+      "suggest": [
+        "stir_count",
+        "stir_seconds"
+      ]
+    },
+    {
+      "all_of": [
+        "shake"
+      ],
+      "suggest": [
+        "shake_count",
+        "shake_seconds"
+      ]
+    },
+    {
+      "all_of": [
+        "muddle"
+      ],
+      "suggest": [
+        "muddle_count"
+      ]
+    },
+    {
+      "all_of": [
+        "steep"
+      ],
+      "suggest": [
+        "steep_s"
+      ]
+    },
+    {
+      "all_of": [
+        "blend"
+      ],
+      "suggest": [
+        "blend_method"
+      ]
+    },
+    {
+      "all_of": [
+        "pour_over"
+      ],
+      "suggest": [
+        "dose_g",
+        "water_g",
+        "ratio",
+        "water_c",
+        "duration_s",
+        "bloom_s",
+        "grind",
+        "dripper",
+        "filter_paper",
+        "grinder",
+        "grind_setting"
+      ]
+    },
+    {
+      "all_of": [
+        "pour_over",
+        "iced"
+      ],
+      "suggest": [
+        "ice_type",
+        "ice_g",
+        "ice_when"
+      ]
+    },
+    {
+      "all_of": [
+        "espresso"
+      ],
+      "suggest": [
+        "dose_g",
+        "shot_g",
+        "shot_s",
+        "pressure_bar",
+        "preinfusion_s",
+        "grind"
+      ]
+    },
+    {
+      "all_of": [
+        "milk"
+      ],
+      "suggest": [
+        "milk_type",
+        "milk_ml",
+        "foam"
+      ]
+    },
+    {
+      "all_of": [
+        "tea"
+      ],
+      "suggest": [
+        "tea_type",
+        "tea_g",
+        "water_c",
+        "steep_s",
+        "sweetness"
+      ]
+    },
+    {
+      "all_of": [
+        "tea",
+        "iced"
+      ],
+      "suggest": [
+        "ice_type",
+        "ice_g",
+        "ice_when"
+      ]
+    },
+    {
+      "all_of": [
+        "milk",
+        "iced"
+      ],
+      "suggest": [
+        "ice_type",
+        "ice_g"
+      ]
+    }
+  ]
+}
