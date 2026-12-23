@@ -8,6 +8,9 @@ const sections = {
   details: t('详情', 'Details'),
 }
 const layouts = {
+  together: t('多饮品同屏', 'Drinks together'),
+  minimal: t('极简同屏', 'Minimal overview'),
+  full: t('完整配方', 'Full recipes'),
   auto: t('自动排版', 'Auto'),
   single: t('单栏', 'Single'),
   double: t('双栏', 'Double'),
@@ -31,6 +34,8 @@ let recipes,
   devices,
   items = [],
   options = blank(),
+  layoutChosen = false,
+  pagesChosen = false,
   group,
   device,
   preview,
@@ -44,6 +49,30 @@ const choice = (id, options, value) =>
     .map(([k, v]) => opt(k, v, value))
     .join('')}</select>`
 const disabled = (when) => (when ? 'disabled' : '')
+const together = (layout) => ['together', 'minimal'].includes(layout)
+function singlePageTarget() {
+  const p = device?.profile
+  if (!p) return false
+  if (p.transport === 'browser') return p.input === 'none'
+  if (p.transport === 'pull')
+    return !(p.interactive_controls && ['touch', 'pointer'].includes(p.input)) &&
+      !(p.input === 'short_long' && p.atomic_batch && p.local_pages > 1)
+  return p.local_pages === 1
+}
+function defaultsFor(count) {
+  const layout = layoutChosen ? options.layout : count > 1 ? 'together' : 'auto'
+  let pages = options.pages
+  if (!pagesChosen) {
+    if (together(layout) && singlePageTarget()) pages = ['overview']
+    else if (layout === 'full') pages = ['details']
+    else pages = Object.keys(sections)
+  }
+  // A compact overview can omit only steps and notes. Do not carry that
+  // permission over to the different summary rules for a single recipe.
+  const acknowledge_summary = layout === options.layout && options.acknowledge_summary
+  return { layout, pages, acknowledge_summary }
+}
+const drinkCount = () => new Set(items.map((item) => item.recipe_id)).size
 const button = (name, ico, label, off = false) =>
   `<button type="button" class="square quiet" title="${label}" aria-label="${label}" data-do="${name}" ${disabled(off)}>${icon(ico)}</button>`
 
@@ -125,6 +154,7 @@ function groupPicker() {
           version: recipe(x.recipe_id).version,
         }))
         options = structuredClone(g.options)
+        layoutChosen = pagesChosen = true
         $('#changes').textContent = changed.length
           ? t('已使用新版 · ', 'Updated to latest · ') +
             changed
@@ -135,6 +165,7 @@ function groupPicker() {
         group = null
         items = []
         options = blank()
+        layoutChosen = pagesChosen = false
         $('#changes').textContent = ''
       }
       groupPicker()
@@ -254,13 +285,26 @@ function selection() {
   }
 }
 function settings() {
+  Object.assign(options, defaultsFor(drinkCount()))
   const order = [...options.pages, ...Object.keys(sections).filter((k) => !options.pages.includes(k))]
+  const compact = together(options.layout)
+  const minimal = options.layout === 'minimal'
+  const hint = !options.pages.includes('overview') && compact
+    ? t('勾选「总览」后可同屏显示多款饮品。', 'Enable Overview to show drinks together.')
+    : minimal
+      ? t('总览保留原料、用量和参数，标明省略的步骤和备注。详情页保留全文。', 'Keep ingredients, amounts and parameters. Label omitted steps and notes. Details remain complete.')
+      : options.layout === 'together'
+        ? t('总览优先同屏显示，最多 4 款。空间不足时分页。', 'Show up to four drinks together on the overview. Split only when needed.')
+        : options.layout === 'full'
+          ? t('每款饮品单独展示，保留全部步骤，长配方自动分页。', 'One recipe at a time, with all steps. Long recipes continue on the next page.')
+          : ''
   $('#options').innerHTML = `<h2>${t('页面与排版', 'Page layout')}</h2>
  <div class="grid">
  <label>${t('用量', 'Amounts')}${choice('amount', { per_serving: t('每杯', 'Per cup'), total: t('合计', 'Total') }, options.quantity_view)}</label>
  <label>${t('版式', 'Layout')}${choice('layout', layouts, options.layout)}</label>
  ${items.length > 1 ? `<label class="full">${t('主杯', 'Primary drink')}<select id="primary">${items.map((x, i) => opt(i + 1, i + 1 + ' · ' + title(x), options.primary_position)).join('')}</select></label>` : ''}
  </div>
+ ${hint ? `<small id="layoutHint">${hint}</small>` : ''}
  <div id="sections">${order
    .map(
      (
@@ -272,7 +316,7 @@ function settings() {
    .join('')}</div>
  <details id="advanced"><summary>${t('备料与内容缩减', 'Prep and overflow')}</summary><div class="stack tight">
  <label class="row"><input id="expand" type="checkbox" ${options.expand_components ? 'checked' : ''}>${t('按份展开预制组件', 'Expand linked components by serving')}</label>
- <label class="row"><input id="summary" type="checkbox" ${options.acknowledge_summary ? 'checked' : ''}>${t('允许摘要，标记省略内容', 'Allow labeled summaries')}</label>
+ ${minimal || options.layout === 'full' ? '' : `<label class="row"><input id="summary" type="checkbox" ${options.acknowledge_summary ? 'checked' : ''}>${compact ? t('同屏放不下时，允许总览省略步骤与备注并标记', 'Allow labeled step and note omissions if needed to fit') : t('允许摘要，标记省略内容', 'Allow labeled summaries')}</label>`}
  <button id="alias">${t('确认原料别名', 'Confirm an ingredient alias')}</button></div></details>`
   for (const [id, key] of Object.entries({
     amount: 'quantity_view',
@@ -284,6 +328,19 @@ function settings() {
     on(
       '#' + id,
       (e) => {
+        if (id === 'layout') {
+          const next = e.target.value
+          if (next === 'minimal' && !confirm(t(
+            '极简同屏会在总览中省略步骤和备注，并标出省略数量。配方原文不变。继续吗？',
+            'Omit steps and notes from the overview and show their counts? Original recipes are unchanged.',
+          ))) {
+            e.target.value = options.layout
+            return
+          }
+          layoutChosen = true
+          options.acknowledge_summary = next === 'minimal'
+          if (together(next) && !options.pages.includes('overview')) options.pages.unshift('overview')
+        }
         options[key] =
           e.target.type === 'checkbox'
             ? e.target.checked
@@ -291,6 +348,7 @@ function settings() {
               ? +e.target.value
               : e.target.value
         window.riDirty = items.length > 0
+        if (id === 'layout') settings()
         invalidate()
       },
       'change',
@@ -304,6 +362,7 @@ function settings() {
     } else if (e.target.type === 'checkbox')
       options.pages = all('#sections input:checked').map((el) => el.value)
     else return
+    pagesChosen = true
     settings()
     window.riDirty = items.length > 0
     invalidate()
@@ -327,6 +386,10 @@ function settings() {
 }
 
 function reset(clear = true) {
+  if (!items.length) {
+    layoutChosen = pagesChosen = false
+    options = blank()
+  }
   window.riDirty = clear && items.length > 0
   selection()
   settings()
@@ -392,6 +455,7 @@ async function targetArea() {
     'change',
   )
   $('#saved').replaceChildren()
+  settings()
   invalidate()
   await refreshSaved()
 }
@@ -409,7 +473,7 @@ function randomize() {
         target_id: device.id,
         count: +f.count,
         category: f.category || null,
-        options: { ...options, primary_position: 1, selected_page: null, start_page: 1 },
+        options: { ...options, ...defaultsFor(+f.count), primary_position: 1, selected_page: null, start_page: 1 },
         language: t('zh-CN', 'en-US'),
       })
       recipes = await list('/recipes')
@@ -460,6 +524,8 @@ function canvas() {
       : t('按所选尺寸生成黑白制作卡。', 'Render a black-and-white card at the selected size.')
   const revert = options.selected_page || options.start_page !== 1
   const warnings = preview?.notices || []
+  const overview = current?.kind === 'overview' && together(options.layout)
+  const overviewNames = (p) => p.item_positions.map((n) => title(items[n - 1])).join('、')
   root.innerHTML = `${
     current
       ? `<div class="frame"><a target="_blank" rel="noreferrer" href="/api/display/preview/${preview.preview_id}/frame?page=${page}" title="${t('查看原图', 'Open full size')}"><img id="ink" alt="${sections[current.kind]} · ${page}" src="/api/display/preview/${preview.preview_id}/frame?page=${page}"></a></div>
@@ -468,6 +534,7 @@ function canvas() {
  <select id="page" aria-label="${t('选择页面', 'Select page')}">${preview.pages.map((p) => opt(p.page, `${p.page} / ${count} · ${sections[p.kind]}${options.start_page === p.page ? ' ✦' : ''}`, page)).join('')}</select>
  <button class="square" id="nextFrame" aria-label="${t('下一页', 'Next')}" ${disabled(page === count)}>${icon('next')}</button>
  </div><small>${current.width} × ${current.height} · ${layouts[current.layout]}</small></div>
+ ${overview ? `<small id="overviewInfo">${t('本页', 'On this page')} · ${esc(overviewNames(current))}</small>` : ''}
  ${
    count > 1
      ? `<div class="actions">

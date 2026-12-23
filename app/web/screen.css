@@ -133,3 +133,68 @@ footer[hidden] {
     position: static;
   }
 }
+
+/* Match the overview on a landscape reader, including 800 × 480. */
+body.together {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: clamp(8px, 1.5vw, 28px);
+  font-size: clamp(17px, 3.3vw, 32px);
+  line-height: 1.28;
+}
+.together header {
+  padding-bottom: 0.35em;
+}
+.together main {
+  flex: 1;
+  margin: 0.5em 0;
+  gap: 0.65em;
+}
+.together section + section {
+  padding: 0.5em 0 0;
+}
+.together h1 {
+  font-size: 1.23em;
+  margin-bottom: 0.25em;
+}
+.together h1 button {
+  min-height: 1.45em;
+}
+.together p {
+  margin: 0.12em 0;
+}
+.together footer {
+  padding: 0.35em 0 max(0.35em, env(safe-area-inset-bottom));
+}
+@media (orientation: landscape) and (min-width: 600px) {
+  .together main {
+    grid-template-columns: repeat(var(--drinks), minmax(0, 1fr));
+  }
+  .together main.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .together section + section {
+    border-top: none;
+    border-left: 1px solid;
+    padding: 0 0 0 0.65em;
+  }
+}
+@media (orientation: portrait) and (min-width: 360px) {
+  body.together {
+    font-size: clamp(17px, 5vw, 30px);
+  }
+  .together main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .together section + section {
+    border-left: none;
+    border-top: 1px solid;
+  }
+  .together.flat p {
+    display: inline;
+  }
+  .together.flat p + p::before {
+    content: ' · ';
+  }
+}

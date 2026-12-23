@@ -3241,6 +3241,11 @@
             "default": "",
             "title": "Title",
             "type": "string"
+          },
+          "together": {
+            "default": false,
+            "title": "Together",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3648,6 +3653,9 @@
             "default": "auto",
             "enum": [
               "auto",
+              "together",
+              "minimal",
+              "full",
               "single",
               "double",
               "primary",
@@ -4770,6 +4778,9 @@
             "default": "auto",
             "enum": [
               "auto",
+              "together",
+              "minimal",
+              "full",
               "single",
               "double",
               "primary",
@@ -4821,6 +4832,9 @@
             "default": "auto",
             "enum": [
               "auto",
+              "together",
+              "minimal",
+              "full",
               "single",
               "double",
               "primary",
@@ -4979,6 +4993,9 @@
             "default": "auto",
             "enum": [
               "auto",
+              "together",
+              "minimal",
+              "full",
               "single",
               "double",
               "primary",

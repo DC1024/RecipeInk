@@ -207,6 +207,29 @@ class Content:
             lines.append(self.t("无可汇总的原料", "No ingredients to total"))
         return tuple(lines)
 
+    def overview(self, card, *, brief=False):
+        """Consolidate generated reminders. Only a consented summary drops user rows."""
+        doc = self.items[card.position - 1].doc
+        kept, omitted = [], []
+        for row in card.rows:
+            if row.kind == "instruction":
+                # The title already says "original" and the phone retains the yield warning.
+                if not doc.base_servings or (brief and row.path.endswith("/steps")):
+                    continue
+            if brief and row.kind in ("step", "note"):
+                omitted.append(row)
+            else:
+                kept.append(row)
+        if omitted:
+            steps = sum(r.kind == "step" for r in omitted)
+            notes = len(omitted) - steps
+            labels = [self.t(f"{steps} 步骤", f"{steps} steps")] if steps else []
+            if notes:
+                labels.append(self.t(f"{notes} 备注", f"{notes} notes"))
+            kept.append(Row("summary", self.t("摘要 · 另有 ", "Summary · More ") +
+                            " / ".join(labels), f"/items/{card.position-1}/summary"))
+        return Card(card.position, card.title, tuple(kept)), tuple(omitted)
+
     def card(self, selected, position):
         t = self.t
         doc = selected.doc

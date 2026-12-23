@@ -226,6 +226,7 @@ class BrowserPage(Contract):
     positions: tuple[Positive, ...] = ()
     sections: tuple[tuple[str, ...], ...] = ()
     title: str = ""
+    together: StrictBool = False
 
 
 class Screen(Contract):

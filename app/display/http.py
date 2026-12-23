@@ -191,7 +191,8 @@ def install(app, bind, DB, transaction):
             items = [Selection(recipe_id=r[0], version=r[1], servings=1) for r in rows]
             if len(items) != body.count or body.options.primary_position > len(items):
                 raise Problem(422, "not_enough_recipes")
-            plan = PlanRequest(target_id=body.target_id, language=body.language, items=items, **body.options.model_dump())
+            plan = PlanRequest(target_id=body.target_id, language=body.language, items=items,
+                               **body.options.model_dump(exclude_unset=True))
             source = service.resolve(lib, plan)
         return m.RandomResult(plan=plan, preview=drafts.generate(source, lib.actor))
 

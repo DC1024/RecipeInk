@@ -74,6 +74,9 @@
           "default": "auto",
           "enum": [
             "auto",
+            "together",
+            "minimal",
+            "full",
             "single",
             "double",
             "primary",

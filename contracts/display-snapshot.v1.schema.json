@@ -519,6 +519,9 @@
           "default": "auto",
           "enum": [
             "auto",
+            "together",
+            "minimal",
+            "full",
             "single",
             "double",
             "primary",
@@ -950,6 +953,9 @@
           "default": "auto",
           "enum": [
             "auto",
+            "together",
+            "minimal",
+            "full",
             "single",
             "double",
             "primary",
@@ -1001,6 +1007,9 @@
           "default": "auto",
           "enum": [
             "auto",
+            "together",
+            "minimal",
+            "full",
             "single",
             "double",
             "primary",

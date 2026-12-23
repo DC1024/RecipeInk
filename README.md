@@ -4,7 +4,13 @@
 
 [使用手册](docs/guide.md) · [安装、升级与回退](docs/install.md) · [M5 验收记录](docs/m5.md) · [当前接口](contracts/openapi.m5.json) · [项目架构](docs/architecture.md) · [需求基线 v2.0](docs/baseline-v2.0.md)
 
-在制作台选择多款饮品，保存后按屏幕能力刷新或导入图片。没有墨水屏也可以用浏览器模拟触摸、单键和无键取图。设备需要能运行兼容客户端，当前只完成协议模拟。
+在制作台加入第二款饮品，默认启用「多饮品同屏」。一页最多放四款，优先保留全部配方内容。只能显示一页的目标默认仅选总览。确认预览后点「保存展示」，按屏幕能力刷新或导入图片。
+
+![金汤力、莫吉托和教父在 800×480 网页阅读页同屏显示](docs/screens/together-landscape.png)
+
+[同屏制作台](docs/screens/together-workbench.png) · [竖屏效果](docs/screens/together-portrait.png) · [使用说明](docs/guide.md)
+
+没有墨水屏也可以用浏览器模拟触摸、单键和无键取图。设备需要能运行兼容客户端，当前只完成协议模拟。
 
 ![三款饮品共四杯的触摸屏模拟，含五页制作卡](docs/screens/m4-touch.png)
 

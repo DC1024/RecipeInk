@@ -45,6 +45,32 @@ async function keepAwake() {
 function updateWake() {
   if ($('#wake')) $('#wake').textContent = wake ? t('允许锁屏', 'Allow sleep') : t('常亮', 'Stay awake')
 }
+// Fonts and controls differ by reader. Fit to the actual viewport, then allow
+// scrolling rather than clipping text or shrinking below a legible size.
+function fitOverview() {
+  const body = document.body
+  body.style.removeProperty('font-size')
+  body.classList.remove('flat')
+  if (!body.classList.contains('together')) return
+  const max = Math.floor(parseFloat(getComputedStyle(body).fontSize))
+  const fits = () => body.scrollHeight <= innerHeight + 1
+  if (fits()) return
+  let low = 17, high = max
+  body.style.fontSize = low + 'px'
+  if (!fits() && innerHeight >= innerWidth) body.classList.add('flat')
+  while (low < high) {
+    const px = Math.ceil((low + high) / 2)
+    body.style.fontSize = px + 'px'
+    if (fits()) low = px
+    else high = px - 1
+  }
+  body.style.fontSize = low + 'px'
+}
+let resizeFrame
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(resizeFrame)
+  resizeFrame = requestAnimationFrame(fitOverview)
+})
 function render() {
   const { pages, interactive } = display,
     page = pages[index]
@@ -52,6 +78,8 @@ function render() {
   $('#heading').textContent = page.title
   $('#index').textContent = `${index + 1} / ${pages.length}`
   main.className = page.sections.length === 4 ? 'four' : ''
+  document.body.classList.toggle('together', Boolean(page.together))
+  main.style.setProperty('--drinks', page.sections.length)
   main.replaceChildren()
   actions.replaceChildren()
   actions.hidden = !interactive
@@ -82,6 +110,7 @@ function render() {
     button('', keepAwake).id = 'wake'
     updateWake()
   }
+  fitOverview()
   schedule()
 }
 function denied() {
@@ -91,6 +120,8 @@ function denied() {
   clearInterval(timer)
   wake?.release()
   display = null
+  document.body.classList.remove('together')
+  fitOverview()
   main.replaceChildren()
   actions.hidden = true
   $('#heading').textContent = $('#index').textContent = ''

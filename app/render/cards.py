@@ -115,19 +115,36 @@ def rotated(png, profile):
         return stream.getvalue()
 
 
-def row_marks(row, x, y, px, available):
-    pitch = (px * 13 + 9) // 10
+def row_marks(row, x, y, px, available, dense=False):
+    pitch = (px * (12 if dense else 13) + 9) // 10
     marks = []
     for line in wrap(row.text, px, available):
         marks.append(Mark(x, y, px, line))
         y += pitch
-    return marks, y + max(2, px // 4)
+    return marks, y + (1 if dense else max(2, px // 4))
+
+
+def packed_rows(rows, px, available):
+    """Share a line between short entries without splitting a measured amount."""
+    pending = None
+    for row in rows:
+        if pending:
+            if row.kind in ("ingredient", "parameter") and pending.kind == row.kind:
+                text = pending.text + "  ·  " + row.text
+                if "\n" not in text and len(text) <= 120 and width(text, px) <= available:
+                    pending = Row(row.kind, text, pending.path)
+                    continue
+            yield pending
+        pending = row
+    if pending:
+        yield pending
 
 
 class Layout:
     def __init__(self, content, profile):
         self.content, self.profile = content, profile
         self.options = content.options
+        self.together = self.options.layout in ("together", "minimal")
         self.t = content.t
         self.w, self.h = profile.reading_size
         top, right, bottom, left = profile.safe_margin_px
@@ -149,6 +166,7 @@ class Layout:
         self.full = (self.x, self.top, self.available, self.height)
         self.sheets = []
         self.context = ""
+        self.overviews = {}
 
     def heading(self, kind):
         t = self.t
@@ -177,19 +195,20 @@ class Layout:
             raise Overflow
         return marks, y
 
-    def panel(self, card, rect, px):
+    def panel(self, card, rect, px, dense=False):
         x, y, w, h = rect
         marks, cursor = self.head(card, rect, px)
-        for row in card.rows:
-            extra, cursor = row_marks(row, x, cursor, px, w)
-            if cursor - max(2, px // 4) > y + h:
+        rows = packed_rows(card.rows, px, w) if dense and w > h else card.rows
+        for row in rows:
+            extra, cursor = row_marks(row, x, cursor, px, w, dense)
+            if cursor - (1 if dense else max(2, px // 4)) > y + h:
                 raise Overflow
             marks.extend(extra)
         return Panel(card, marks, list(card.rows))
 
-    def rectangles(self, n, style):
+    def rectangles(self, n, style, dense=False):
         x, y, w, h = self.full
-        gap = max(8, self.pad)
+        gap = max(4, self.pad // 2) if dense else max(8, self.pad)
         columns = 2 if n == 4 else (n if self.w >= self.h else 1)
         rows = (n + columns - 1) // columns
         if style == "primary" and n == 3 and self.w >= self.h:
@@ -205,18 +224,52 @@ class Layout:
         rules += [(x, ry-gap, x+w, ry-gap) for _, ry, _, _ in rects[columns::columns]]
         return rects, rules
 
+    def overview_panel(self, card, rect, px, dense, allow_brief):
+        if not self.together:
+            return self.panel(card, rect, px)
+
+        def variant(brief):
+            key = card.position, brief
+            if key not in self.overviews:
+                self.overviews[key] = self.content.overview(card, brief=brief)
+            return self.overviews[key]
+
+        if self.options.layout != "minimal":
+            complete, _ = variant(False)
+            try:
+                return self.panel(complete, rect, px, dense)
+            except Overflow:
+                if not allow_brief:
+                    raise
+        short, omitted = variant(True)
+        panel = self.panel(short, rect, px, dense)
+        panel.omitted = omitted
+        return panel
+
     def multi(self, cards):
         count = len(cards)
         styles = {2: ["double"], 3: ["primary", "columns", "rows"], 4: ["grid"]}[count]
-        for px in self.sizes(False):
+        sizes = self.sizes(False)
+        trials = [(px, False, False) for px in sizes]
+        if self.together:
+            if count == 3:
+                styles = ["columns", "primary", "rows"] if self.w >= self.h else ["rows"]
+            # Compress whitespace before reducing the type. An explicit minimum is binding.
+            floor = max(self.profile.reading_font_px or 0, min(self.minimum, 18))
+            compact = sorted({*sizes, floor, (self.minimum + floor) // 2}, reverse=True)
+            trials = [(px, dense, False) for px in compact for dense in (False, True)
+                      if dense or px >= self.minimum]
+            if self.options.layout == "together" and self.options.acknowledge_summary:
+                trials.extend((px, True, True) for px in compact)
+        for px, dense, brief in trials:
             for style in styles:
                 group = list(cards)
                 if style == "primary":
                     idx = next((j for j, c in enumerate(group) if c.position == self.options.primary_position), 0)
                     group.insert(0, group.pop(idx))
-                rects, rules = self.rectangles(count, style)
+                rects, rules = self.rectangles(count, style, dense)
                 try:
-                    panels = [self.panel(c, r, px) for c, r in zip(group, rects)]
+                    panels = [self.overview_panel(c, r, px, dense, brief) for c, r in zip(group, rects)]
                     return Sheet("overview", style if style in ("double", "primary", "grid") else "grid", panels, rules)
                 except Overflow:
                     continue
@@ -248,6 +301,15 @@ class Layout:
 
     def single(self, card, kind):
         self.context = card.title
+        if self.options.layout == "minimal" and kind == "overview":
+            for px in self.sizes(True):
+                try:
+                    panel = self.overview_panel(card, self.full, px, True, True)
+                    self.sheets.append(Sheet(kind, "single", [panel], []))
+                    return
+                except Overflow:
+                    pass
+            # If even the disclosure cannot fit, keep the full paginated original.
         timed = card.position and any(s.start_s is not None or s.water_add_g is not None
                                       or s.water_total_g is not None
                                       for s in self.content.items[card.position-1].doc.steps)
@@ -274,7 +336,8 @@ class Layout:
         pitch = (px * 13 + 9) // 10
         if base + pitch > self.bottom:
             raise Overflow
-        if self.options.acknowledge_summary and kind != "prep":
+        if (self.options.acknowledge_summary and kind != "prep" and not self.together
+                and self.options.layout != "full"):
             # A summary can only omit complete records and must disclose the loss on the image.
             for length in range(min(len(card.rows) - 1, (self.bottom-base)//pitch), 0, -1):
                 omitted = card.rows[length:]
@@ -335,7 +398,7 @@ class Layout:
                 for card in cards:
                     self.single(card, kind)
             else:
-                limit = {"single": 1, "timeline": 1, "double": 2, "primary": 3}.get(self.options.layout, 4)
+                limit = {"single": 1, "full": 1, "timeline": 1, "double": 2, "primary": 3}.get(self.options.layout, 4)
                 left = list(cards)
                 if self.options.layout == "primary":
                     left.insert(0, left.pop(self.options.primary_position - 1))
@@ -350,8 +413,19 @@ class Layout:
                     if k == 1:
                         self.single(left[0], kind)
                     del left[:k]
-                if len([s for s in self.sheets if s.kind == kind]) > 1 and len(cards) > 1:
-                    self.content.warn(self.t("总览已拆页，请检查各杯内容。", "Overview split. Check every drink."))
+                overview = [s for s in self.sheets if s.kind == kind]
+                for sheet in overview:
+                    for panel in sheet.panels:
+                        if panel.omitted:
+                            self.content.warn(panel.card.title + self.t(" · 摘要省略 ", " · Omitted ") +
+                                              str(len(panel.omitted)))
+                if len(overview) > 1 and len(cards) > 1 and self.options.layout != "full":
+                    if self.together:
+                        self.content.warn(self.t(
+                            f"总览已拆为 {len(overview)} 页。每页最多 4 款，内容放不下时会分页。请逐页核对。",
+                            f"Overview split into {len(overview)} pages. Up to four drinks fit per page, space permitting."))
+                    else:
+                        self.content.warn(self.t("总览已拆页，请检查各杯内容。", "Overview split. Check every drink."))
             if len(self.sheets) > MAX_PAGES:
                 raise Problem(422, "plan_too_large")
         return self.sheets
@@ -429,6 +503,7 @@ class Layout:
         page = Page(page=number, kind=sheet.kind, item_positions=positions, width=self.w, height=self.h,
                     layout=sheet.layout, summary=bool(omitted), omitted=omitted, content_paths=paths)
         browser = BrowserPage(page=number, kind=sheet.kind, positions=positions, title=header,
+                              together=self.together and len(sections) > 1,
                               sections=sections, lines=tuple(line for group in sections for line in group))
         buffer = io.BytesIO()
         img.point([0]*128+[255]*128, "1").save(buffer, "PNG")

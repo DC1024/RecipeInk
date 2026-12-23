@@ -7,7 +7,7 @@ from .recipe import Contract, Index, Issue, Name, Positive, RecipeRef, Ref
 
 Angle = Literal[0, 90, 180, 270]
 PageKind = Literal["overview", "prep", "details"]
-Layout = Literal["auto", "single", "double", "primary", "grid", "timeline"]
+Layout = Literal["auto", "together", "minimal", "full", "single", "double", "primary", "grid", "timeline"]
 Dimension = Annotated[Positive, Field(le=8192)]
 
 
@@ -91,6 +91,8 @@ class PageOptions(Contract):
     def unique_sections(self):
         if len(set(self.pages)) != len(self.pages):
             raise ValueError("duplicate sections")
+        if self.layout == "minimal" and not self.acknowledge_summary:
+            raise ValueError("minimal overview requires permission to omit steps and notes")
         if self.selected_page is not None and self.start_page != 1:
             raise ValueError("single-page output starts at 1")
         return self
@@ -100,6 +102,19 @@ class PlanRequest(PageOptions):
     target_id: Ref
     language: Literal["zh-CN", "en-US"] = "zh-CN"
     items: Annotated[tuple[Selection, ...], Field(min_length=1, max_length=100)]
+
+    @model_validator(mode="before")
+    @classmethod
+    def default_overview(cls, data):
+        # Explicit layouts, including saved auto layouts, always win.
+        if isinstance(data, dict) and "layout" not in data:
+            items = data.get("items")
+            if isinstance(items, (tuple, list)) and len(items) > 1:
+                ids = [i.get("recipe_id") if isinstance(i, dict) else getattr(i, "recipe_id", None)
+                       for i in items]
+                if any(rid != ids[0] for rid in ids[1:]):
+                    return {**data, "layout": "together"}
+        return data
 
     @model_validator(mode="after")
     def valid_primary(self):
