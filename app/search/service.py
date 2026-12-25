@@ -9,6 +9,8 @@ from app.api import models as m
 from app.domain.catalog import builtin_catalog
 from app.domain.recipe import RecipeRef
 from app.errors import Problem
+from .drinks import PROJECTS, entries
+from .multisource import PUBLIC_CODES, indexed
 from .providers import CATEGORIES, METHODS, ChatModel, CocktailDB, classify, warning
 
 
@@ -17,9 +19,11 @@ class SearchService:
         self.remote = remote
         self.settings = settings
         self.catalog = builtin_catalog()
+        self.index = tuple(entries(self.catalog))
         self.pending = OrderedDict()
         self.lock = threading.Lock()
         self.limit = Limit()
+        self.offline_limit = Limit(60, "local_search_limit")
         self.connections = Limit(10, "probe_limit")
 
     def model(self, config, encrypted):
@@ -32,21 +36,38 @@ class SearchService:
                 or query.method and query.method not in METHODS):
             raise Problem(422, "invalid")
         web = query.allow_web and (not config or config.web_enabled)
-        query = query.model_copy(update={"category": classify(query), "allow_web": web})
+        selected = query.provider
+        query = query.model_copy(update={"allow_web": web})
         notices = []
-        if web and query.category == "cocktail":
+        if not web and (selected in PROJECTS or selected == "cocktaildb"):
+            return m.SearchResult(candidates=(), warnings=[warning("web_disabled")])
+        if selected == "cocktaildb" and query.category not in (None, "cocktail"):
+            return m.SearchResult(candidates=(), warnings=[warning("category_mismatch")])
+        if selected in ("auto", "house") or selected in PROJECTS:
+            result = await indexed(query, self.index, self.remote, self.catalog)
+            if result.candidates:
+                return result
+            notices.extend(result.warnings)
+            if selected != "auto" or not web:
+                return m.SearchResult(candidates=(), warnings=notices or [warning("index_empty")])
+
+        # The original lookup and model fallback also support pre-M7 API requests.
+        category = "cocktail" if selected == "cocktaildb" else classify(query)
+        query = query.model_copy(update={"category": category})
+        if web and category == "cocktail" and selected != "model":
             try:
                 result = await CocktailDB(self.remote).lookup(query, self.catalog)
                 if result.candidates:
-                    return result
+                    return result.model_copy(update={"warnings": (*notices, *result.warnings)})
                 notices.append(warning("public_empty"))
             except Problem as exc:
-                code = {"remote_timeout": "public_timeout", "remote_limit": "public_limit"}.get(
-                    exc.code, "public_unavailable")
-                if not config:
+                code = PUBLIC_CODES.get(exc.code, "public_unavailable")
+                if selected == "cocktaildb" or not config and not selected:
                     raise Problem(exc.status, code) from None
                 notices.append(warning(code))
 
+        if selected == "cocktaildb":
+            return m.SearchResult(candidates=(), warnings=notices)
         if not config or not config.model:
             return m.SearchResult(candidates=(), warnings=[*notices, warning("model_missing")])
         result = await self.model(config, encrypted).lookup(query, self.catalog)

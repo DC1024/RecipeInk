@@ -68,6 +68,7 @@ const errors = {
     '获取模型和测试连接每分钟合计最多 10 次。',
     'Limit of ten model lists or tests per minute.',
   ),
+  local_search_limit: t('内置检索每分钟最多 60 次。', 'Up to 60 built-in searches per minute.'),
   search_limit: t(
     '请求过于频繁，请稍后再试。检索每分钟最多 5 次。',
     'Slow down. Limit of five searches per minute.',
@@ -253,12 +254,22 @@ export async function cleanup(rid, keep, permanent, done) {
   )
 }
 
+export const providerNames = {
+  auto: t('自动 · 中文公制优先', 'Auto · Chinese & metric first'),
+  house: t('RecipeInk · 内置配方', 'RecipeInk · built-in'),
+  howtodrink: 'HowToDrink',
+  howtocook: 'HowToCook',
+  twobrew: '2brew',
+  cocktaildb: 'TheCocktailDB',
+  model: t('已配置的模型', 'Configured model'),
+}
 export function sourceLabel(source) {
+  if (source?.origin === 'builtin') return providerNames.house
   if (source?.origin === 'import') return t('导入', 'Imported')
   if (!source || source.origin === 'manual') return t('手动录入', 'Manual')
   const parts = [
     source.origin === 'public_api'
-      ? t('公开接口 · TheCocktailDB', 'Public API · TheCocktailDB')
+      ? t('公开源 · ', 'Public source · ') + (providerNames[source.provider] || 'TheCocktailDB')
       : source.mode === 'web'
         ? t('模型联网检索', 'Model web lookup')
         : t('模型知识', 'Model knowledge'),

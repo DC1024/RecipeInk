@@ -36,6 +36,7 @@ def run(out):
                 page.screenshot(path=out / (name + ".png"))
 
         page.goto(url + "/search")
+        page.select_option("#provider", "cocktaildb")
         page.fill("#drink", "教父")
         page.click("#find")
         expect(field).to_have_value("45")
@@ -86,6 +87,7 @@ def run(out):
         mode.select_option("imperial")
         page.goto(url + "/search")
         expect(mode).to_have_value("imperial")
+        page.select_option("#provider", "cocktaildb")
         page.fill("#drink", "教父")
         page.click("#find")
         expect(field).to_have_value("42.6")

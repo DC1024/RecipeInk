@@ -1,0 +1,146 @@
+"""Search the bundled Chinese recipes and the fixed directory of public drink resources."""
+from dataclasses import dataclass
+from importlib.resources import files
+import json
+from pathlib import PurePosixPath
+import re
+from unicodedata import normalize
+from urllib.parse import quote
+
+from app.domain.recipe import Ingredient, Param, Recipe, Source, Step
+from .providers import ALIASES, candidate, now, parameter_units, validate_values
+
+PROJECTS = {
+    "howtodrink": ("MoYuM/HowToDrink", "drink/"),
+    "howtocook": ("Anduin2017/HowToCook", "dishes/drink/"),
+    "twobrew": ("2brew/2brew.github.io", "public/"),
+}
+NAMES = {
+    "v_60": ("V60", "手冲", "手冲咖啡", "滤杯", "pour over", "三段式", "粕谷哲", "Tetsu Kasuya"),
+    "aeropress": ("爱乐压", "AeroPress", "爱乐压咖啡"),
+    "moka": ("摩卡壶", "Moka pot", "摩卡壶咖啡"),
+}
+SYNONYMS = {
+    "尼格罗尼": "内格罗尼", "代基里": "黛绮丽", "浓缩咖啡马天尼": "咖啡马天尼",
+    "古典鸡尾酒": "古典", "黑俄罗斯": "黑色俄罗斯", "莫吉托": "Mojito莫吉托",
+    "大都会": "柯梦波丹", "印度奶茶": "masala chai", "奶茶": "milk tea",
+    "长岛冰茶": "long island", "红茶": "black tea", "乌龙茶": "oolong tea",
+    "菠萝咖啡特调": "pineapple coffee", "柠檬水": "lemonade",
+}
+CATEGORIES_ZH = {"coffee": "咖啡", "tea": "茶饮", "cocktail": "鸡尾酒", "other": "其他饮品"}
+
+
+def key(text):
+    return re.sub(r"[\s·’'&+_-]", "", normalize("NFKC", text).casefold())
+
+
+def aliases():
+    groups = {}
+    for a, b in (*ALIASES.items(), *SYNONYMS.items()):
+        group = groups.get(key(a), set()) | groups.get(key(b), set()) | {key(a), key(b)}
+        for name in group:
+            groups[name] = group
+    return groups
+
+
+GROUPS = aliases()
+
+
+def read(name):
+    return json.loads(files("app.resources").joinpath(name).read_bytes())
+
+
+@dataclass(frozen=True)
+class Entry:
+    provider: str
+    category: str
+    title: str
+    path: str
+    terms: tuple[str, ...]
+    doc: Recipe | None = None
+
+    def url(self, raw=False):
+        project, prefix = PROJECTS[self.provider]
+        path = quote(prefix + self.path)
+        if raw:
+            return f"https://raw.githubusercontent.com/{project}/master/{path}"
+        return f"https://github.com/{project}/blob/master/{path}"
+
+
+def house_doc(category, row, catalog):
+    params = dict(row.get("params", {}))
+    methods = [tag for tag in row["tags"] if tag in {"stir", "build", "muddle", "shake", "pour_over", "steep", "blend"}]
+    if len(methods) == 1:
+        params["method"] = methods[0]
+    contents = []
+    for name, amount, unit in row["ingredients"]:
+        link = None
+        if category == "coffee" and name.endswith("咖啡粉") and unit == "g":
+            link = "dose_g"
+        elif name == "水" and unit == "g":
+            link = "water_g"
+        if link:
+            params[link] = amount
+            contents.append(Ingredient(name=name, param_key=link))
+        else:
+            contents.append(Ingredient(name=name, amount=amount, unit=unit))
+    steps = [Step(seq=i, text=text) for i, text in enumerate(row["steps"], 1)]
+    doc = Recipe(schema_version=1, name=row["name"], name_en=row["name_en"], category=category,
+                 lang="zh-CN", tags=row["tags"], base_servings=1, ingredients=contents,
+                 params=[Param(key=k, value=v) for k, v in params.items()], steps=steps,
+                 source=Source(origin="builtin", provider="house"))
+    validate_values(doc, catalog)
+    return parameter_units(doc, catalog)
+
+
+def entries(catalog):
+    for category, rows in read("house-drinks.json").items():
+        for row in rows:
+            doc = house_doc(category, row, catalog)
+            yield Entry("house", category, doc.name, "", (doc.name, doc.name_en, *row["aliases"]), doc)
+    for project, groups in read("drink-index.json").items():
+        provider = project.lower()
+        for category, paths in groups.items():
+            for path in paths:
+                title = PurePosixPath(path).stem
+                yield Entry(provider, category, title, path, (title,))
+    for stem, terms in NAMES.items():
+        yield Entry("twobrew", "coffee", terms[0], stem + ".json", terms)
+
+
+def relevance(query, entry):
+    if query.category and query.category != entry.category:
+        return None
+    if query.method and entry.doc and query.method not in entry.doc.tags:
+        return None
+    text = key(query.query)
+    if not text:
+        return None
+    terms = [key(t) for t in entry.terms]
+    if text == terms[0]:
+        return 0
+    if text in terms or GROUPS.get(text, set()).intersection(terms):
+        return 1
+    if text in (entry.category, CATEGORIES_ZH[entry.category]):
+        return 3
+    if any(text in term for term in terms):
+        return 2
+    if entry.doc and any(text in key(i.name) for i in entry.doc.ingredients):
+        return 4
+    return None
+
+
+def matches(query, index):
+    found = []
+    for entry in index:
+        if query.provider not in ("auto", entry.provider):
+            continue
+        score = relevance(query, entry)
+        if score is not None:
+            found.append((score, entry))
+    return sorted(found, key=lambda item: item[0])
+
+
+def house_candidate(entry, catalog):
+    source = entry.doc.source.model_copy(update={"queried_at": now()})
+    return candidate(entry.doc.model_copy(update={"source": source}), "RecipeInk", catalog)

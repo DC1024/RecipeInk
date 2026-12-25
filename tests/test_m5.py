@@ -151,8 +151,9 @@ class Queries(unittest.TestCase):
 
     def test_runtime_and_predecessor_api(self):
         live = self.c.get("/openapi.json").json()
-        self.assertEqual(live, json.loads(Path("contracts/openapi.m6.json").read_text()))
-        self.assertEqual(live["info"]["version"], "2.1.0-m6")
+        self.assertEqual(live, json.loads(Path("contracts/openapi.m7.json").read_text()))
+        self.assertEqual(live["paths"], json.loads(Path("contracts/openapi.m6.json").read_text())["paths"])
+        self.assertEqual(live["info"]["version"], "2.1.0-m7")
         current = json.loads(Path("contracts/openapi.m5.json").read_text())
         self.assertEqual(set(live["paths"]) - set(current["paths"]), {"/api/localize"})
         previous = json.loads(Path("contracts/openapi.m4.json").read_text())

@@ -103,6 +103,10 @@ def measure(row, field, liquid, options, warn):
     if numbers[0] < 0 and raw.casefold() not in {"°f", "℉", "fahrenheit", "f", "°c", "℃"}:
         warn("review_measure")
         return
+    if unit in {"片", "枝", "块", "个", "颗", "枚", "包", "罐", "粒", "小段", "小块", "杯", "勺", "吧勺", "小匙", "大勺"}:
+        if len(numbers) == 2:
+            warn("range_measure")
+        return
     if not options.metric and not (options.translate and raw.casefold().rstrip(".") in SPOONS):
         return
     # Preserve precision and spelling for existing decimal measurements, including zero.

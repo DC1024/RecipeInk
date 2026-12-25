@@ -33,7 +33,22 @@ class Remote:
         self.transport = transport
 
     async def request(self, url, *, timeout, token=None, params=None, body=None):
-        headers = {"Accept": "application/json", "Accept-Encoding": "identity"}
+        data = strict_json(await self._read(url, timeout, "application/json", token, params, body))
+        if not isinstance(data, dict):
+            raise Problem(422, "remote_format")
+        if token:
+            payload = json.dumps(data, ensure_ascii=False)
+            if ((len(token) > 7 and token in payload) or json.dumps(token) in payload
+                    or "Bearer " + token in payload):
+                raise Problem(422, "remote_format")
+        return data
+
+    async def public_text(self, url):
+        # These are fixed resource paths from the shipped index. No query or credentials.
+        return await self._read(url, 4, "text/plain, application/json", limit=64 * 1024)
+
+    async def _read(self, url, timeout, accept, token=None, params=None, body=None, limit=MAX_RESPONSE):
+        headers = {"Accept": accept, "Accept-Encoding": "identity"}
         if token:
             headers["Authorization"] = "Bearer " + token
         try:
@@ -56,23 +71,14 @@ class Remote:
                     if response.headers.get("content-encoding", "identity").lower() != "identity":
                         raise Problem(422, "remote_format")
                     length = response.headers.get("content-length")
-                    if length and (not length.isdecimal() or len(length) > 9 or int(length) > MAX_RESPONSE):
+                    if length and (not length.isdecimal() or len(length) > 9 or int(length) > limit):
                         raise Problem(422, "remote_size")
                     raw = bytearray()
                     async for chunk in response.aiter_bytes():
-                        if len(raw) + len(chunk) > MAX_RESPONSE:
+                        if len(raw) + len(chunk) > limit:
                             raise Problem(422, "remote_size")
                         raw.extend(chunk)
-                    data = strict_json(raw.decode("utf-8-sig"))
-                    if not isinstance(data, dict):
-                        raise Problem(422, "remote_format")
-                    # A misconfigured endpoint may echo request headers.
-                    if token:
-                        payload = json.dumps(data, ensure_ascii=False)
-                        if ((len(token) > 7 and token in payload) or json.dumps(token) in payload
-                                or "Bearer " + token in payload):
-                            raise Problem(422, "remote_format")
-                    return data
+                    return raw.decode("utf-8-sig")
         except (TimeoutError, httpx.TimeoutException):
             raise Problem(504, "remote_timeout") from None
         except (httpx.HTTPError, httpx.InvalidURL, OSError):

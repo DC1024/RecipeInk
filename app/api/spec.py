@@ -38,7 +38,7 @@ def parameter(name, loc, path):
             "offset": {"type": "integer", "minimum": 0, "default": 0},
             "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25},
             "favorite": {"type": "boolean"},
-            "origin": {"type": "string", "enum": ["manual", "llm", "public_api", "import"]},
+            "origin": {"type": "string", "enum": ["manual", "llm", "public_api", "import", "builtin"]},
             "If-None-Match": {"type": "string"},
         }[key]
     data = {"name": key, "in": loc, "required": required, "schema": schema}
@@ -55,8 +55,8 @@ def openapi(ops=None, *, release=None):
         ops = catalogue()
     stages = (("localize", "M6"), ("backup", "M4"), ("search", "M3"), ("publish", "M2"))
     names = {op.name for op in ops}
-    milestone = release or next((stage for name, stage in stages if name in names), "M1")
-    version = "2.1.0" if milestone == "M6" else "2.0.0"
+    milestone = release or ("M7" if complete else None) or next((stage for name, stage in stages if name in names), "M1")
+    version = "2.1.0" if milestone in {"M6", "M7"} else "2.0.0"
     models = dict.fromkeys([Error] + [m for op in ops for m in [op.body, op.result]
                                       if isinstance(m, type)])
     refs, defs = models_json_schema([(m, "validation") for m in models],

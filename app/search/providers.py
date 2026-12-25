@@ -127,7 +127,7 @@ def cocktail(record, query, catalog):
     name = original if ALIASES.get(original, "").casefold() == title.casefold() else title
     doc = Recipe(schema_version=1, name=name, name_en=title, category="cocktail", tags=tags,
                  ingredients=rows, params=params, steps=[Step(seq=1, text=instructions)] if instructions else [],
-                 source=Source(origin="public_api", mode="web", queried_at=now(),
+                 source=Source(origin="public_api", provider="cocktaildb", mode="web", queried_at=now(),
                                url="https://www.thecocktaildb.com/drink/" + identifier))
     return candidate(doc, title, catalog)
 
@@ -264,7 +264,7 @@ from the requested style, category or dictionary. Include explicitly stated tags
 Dictionary format: key -> [kind, unit, scope, allowed choices]. """
     return [{"role": "system", "content": system + json.dumps(
                 {"tags": [t.key for t in catalog.tags], "parameters": slot_types}, separators=(",", ":"))},
-            {"role": "user", "content": query.model_dump_json(exclude={"allow_web", "localization"}, exclude_none=True)}]
+            {"role": "user", "content": query.model_dump_json(exclude={"allow_web", "localization", "provider"}, exclude_none=True)}]
 
 
 def web_parameters(config, allowed):

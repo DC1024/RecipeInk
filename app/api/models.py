@@ -145,6 +145,8 @@ class Localized(Contract):
 
 
 class Search(Contract):
+    # Omission preserves M6 routing for existing API clients.
+    provider: Literal["auto", "house", "howtodrink", "howtocook", "twobrew", "cocktaildb", "model"] | None = None
     localization: LocalizeOptions | None = None
     query: Name
     category: Key | None = None

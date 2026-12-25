@@ -74,7 +74,8 @@ class Step(Contract):
 
 
 class Source(Contract):
-    origin: Literal["manual", "llm", "public_api", "import"]
+    origin: Literal["manual", "llm", "public_api", "import", "builtin"]
+    provider: Literal["howtodrink", "howtocook", "twobrew", "cocktaildb", "house"] | None = None
     mode: Literal["web", "knowledge"] | None = None
     model: Name | None = None
     queried_at: Text | None = None

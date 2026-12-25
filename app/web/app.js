@@ -166,7 +166,7 @@ async function home() {
    .filter((x) => !cats.includes(x.key))
    .map((x) => opt(x.key, x[lang()]))
    .join('')}</select>
- <select id="origin" aria-label="${t('来源', 'Source')}">${opt('', t('全部来源', 'All sources'))}${opt('manual', t('手动录入', 'Manual'))}${opt('import', t('导入', 'Imported'))}${opt('public_api', t('公开接口', 'Public API'))}${opt('llm', t('模型检索', 'Model'))}</select></div>
+ <select id="origin" aria-label="${t('来源', 'Source')}">${opt('', t('全部来源', 'All sources'))}${opt('manual', t('手动录入', 'Manual'))}${opt('import', t('导入', 'Imported'))}${opt('builtin', t('内置配方', 'Built-in'))}${opt('public_api', t('公开源', 'Public source'))}${opt('llm', t('模型检索', 'Model'))}</select></div>
  <div class="tabs">${['', ...cats].map((c) => `<button class="chip" data-cat="${c}">${c ? label(c) : t('全部', 'All')}</button>`).join('')}</div>
  <div id="results" class="stack" aria-live="polite"></div>`
   on('#import', () => $('#file').click())

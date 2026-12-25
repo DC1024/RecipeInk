@@ -1,4 +1,4 @@
-"""RecipeInk M6 HTTP application factory. Importing this module never touches data."""
+"""RecipeInk M7 HTTP application factory. Importing this module never touches data."""
 import hmac
 import json
 import os
@@ -49,7 +49,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
         configured = conn.execute("SELECT credential_hash IS NOT NULL FROM settings").fetchone()[0]
     initial_token = auth.setup_digest(directory, configured)
     attempts = auth.Attempts()
-    app = FastAPI(title="RecipeInk M6", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="RecipeInk M7", docs_url=None, redoc_url=None, openapi_url=None)
     catalog = {op.name: op for op in m6_catalogue()}
     enabled = []
     app.state.keywords = Keywords()
@@ -203,7 +203,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
     @bind("listRecipes")
     def recipes(lib: DB, offset: Offset = 0, limit: Limit = 25, q: Annotated[str, Query(max_length=200)] = "",
                 category: KeyQuery = None, tag: KeyQuery = None,
-                origin: Literal["manual", "import", "public_api", "llm"] | None = None,
+                origin: Literal["manual", "import", "public_api", "llm", "builtin"] | None = None,
                 favorite: bool | None = None):
         return lib.find(offset, limit, q, category, tag, origin, favorite, keywords=app.state.keywords)
 
@@ -327,7 +327,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
 
     @app.get("/openapi.json", include_in_schema=False)
     def specification():
-        return openapi(m6_catalogue(), release="M6")
+        return openapi(m6_catalogue(), release="M7")
 
     app.mount("/assets", StaticFiles(directory=WEB), name="web")
 

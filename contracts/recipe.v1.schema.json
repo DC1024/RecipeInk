@@ -474,10 +474,30 @@
             "manual",
             "llm",
             "public_api",
-            "import"
+            "import",
+            "builtin"
           ],
           "title": "Origin",
           "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "enum": [
+                "howtodrink",
+                "howtocook",
+                "twobrew",
+                "cocktaildb",
+                "house"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider"
         },
         "mode": {
           "anyOf": [

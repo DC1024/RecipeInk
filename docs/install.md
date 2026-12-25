@@ -1,6 +1,6 @@
-# RecipeInk 2.1.0-m6 · 本机安装、升级和回退
+# RecipeInk 2.1.0-m7 · 本机安装、升级和回退
 
-[项目说明](../README.md) · [使用手册](guide.md) · [M6 本地化](m6.md) · [M5 性能基线](m5.md) · [备份格式和恢复细节](m4.md)
+[项目说明](../README.md) · [使用手册](guide.md) · [M7 多源检索](m7.md) · [M6 本地化](m6.md) · [M5 性能基线](m5.md) · [备份格式和恢复细节](m4.md)
 
 本文用于本机试用或在副本上演练。默认只监听 `127.0.0.1:8100`。外网访问、局域网共享、域名和证书均未配置。本阶段没有在个人服务器启动服务。
 
@@ -20,10 +20,10 @@
 
 ```sh
 sha256sum --check SHA256SUMS
-unzip RecipeInk-M6.zip
+unzip RecipeInk-M7.zip
 cd recipeink
-docker load -i ../RecipeInk-M6-linux-amd64.tar.gz
-docker image inspect recipeink:m6 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}'
+docker load -i ../RecipeInk-M7-linux-amd64.tar.gz
+docker image inspect recipeink:m7 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}'
 docker compose config --quiet
 docker compose up -d --no-build --pull never
 ```
@@ -85,9 +85,9 @@ Python 版在另一个终端执行 `cat data/setup-token`。访问 [本机配方
 
 ## 4. 升级前先在副本演练
 
-M6 沿用 M4、M5 的 SQLite 修订 5，新增本地化预览接口，共 69 项操作。升级不会批量改写旧配方。已保存的原文对照使用新字段 `original_lines`，早期程序无法识别，回退时请使用升级前的备份。M3 是修订 4，升级时自动生成 `recipeink.v4-随机编号.db`，再迁移到修订 5。M1、M2 也保留原有逐级迁移路径。M6 完整备份接受格式 1、修订 5 的 ZIP。旧数据库迁移和 ZIP 恢复分开处理。
+M7 沿用 SQLite 修订 5 和 M6 的 69 项接口，检索新增可选来源。新增的内置配方来源与 `source.provider` 字段需要新版程序。升级不会批量改写旧配方。已保存的原文对照使用新字段 `original_lines`，早期程序无法识别，回退时请使用升级前的备份。M3 是修订 4，升级时自动生成 `recipeink.v4-随机编号.db`，再迁移到修订 5。M1、M2 也保留原有逐级迁移路径。M7 完整备份接受格式 1、修订 5 的 ZIP。旧数据库迁移和 ZIP 恢复分开处理。
 
-**建议原样保留旧项目与原卷，先用独立副本启动 M6。** 下面的例子适用于旧版 Compose 使用默认的 `recipeink` 服务及 `/data`、`/keys` 挂载点。命令仅供获准操作时使用。先在旧项目核对端口与挂载，确保新版离线镜像已载入。本节所有文件复制均在停服后进行。
+**建议原样保留旧项目与原卷，先用独立副本启动 M7。** 下面的例子适用于旧版 Compose 使用默认的 `recipeink` 服务及 `/data`、`/keys` 挂载点。命令仅供获准操作时使用。先在旧项目核对端口与挂载，确保新版离线镜像已载入。本节所有文件复制均在停服后进行。
 
 1. 记录原项目名称、旧镜像标识、配方数、历史版本数、展示目标和首屏。M4 可先从设置下载并验证完整 ZIP。将原有数据和密钥卷分别备份到独立位置。旧版无完整 ZIP 功能时，需保留整份停服数据和匹配的密钥目录。
 2. 在旧项目目录获取容器标识，停服后再复制。原容器应继续存在。先确认输出只有当前目标容器。
@@ -98,10 +98,10 @@ docker inspect "$old_id" --format '{{.Image}} {{range .Mounts}}{{.Name}} {{.Dest
 docker compose stop recipeink
 ```
 
-3. 在**同一终端**进入另行解压的 M6 项目。为此副本选一个从未使用过的项目名，例子采用 `recipeink-m6-trial`。创建容器但先不启动。下面的临时复制进程只读挂载旧卷，目标卷必须为空。若旧安装使用其他路径或绑定挂载，请根据实际挂载调整。
+3. 在**同一终端**进入另行解压的 M7 项目。为此副本选一个从未使用过的项目名，例子采用 `recipeink-m7-trial`。创建容器但先不启动。下面的临时复制进程只读挂载旧卷，目标卷必须为空。若旧安装使用其他路径或绑定挂载，请根据实际挂载调整。
 
 ```sh
-trial=recipeink-m6-trial
+trial=recipeink-m7-trial
 docker compose -p "$trial" create --no-build --pull never recipeink
 new_id=$(docker compose -p "$trial" ps -a -q recipeink)
 docker inspect "$new_id" --format '{{range .Mounts}}{{.Name}} {{.Destination}} {{end}}'
@@ -115,7 +115,7 @@ keys_vol=$(docker inspect "$new_id" --format '{{range .Mounts}}{{if eq .Destinat
 docker run --rm -i --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --volumes-from "$old_id":ro \
   --mount "type=volume,src=$data_vol,dst=/copy-data" \
-  --mount "type=volume,src=$keys_vol,dst=/copy-keys" recipeink:m6 python - <<'PY'
+  --mount "type=volume,src=$keys_vol,dst=/copy-keys" recipeink:m7 python - <<'PY'
 from pathlib import Path
 from shutil import copytree
 pairs = [(Path('/data'), Path('/copy-data')), (Path('/keys'), Path('/copy-keys'))]

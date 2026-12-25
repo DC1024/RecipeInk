@@ -1570,3 +1570,33 @@ textarea {
     gap: 0 12px;
   }
 }
+
+.sources {
+  display: flex;
+  gap: 12px 22px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.sources > label {
+  flex: 1 1 215px;
+  max-width: 320px;
+}
+.sources .local-options {
+  flex: 2 1 390px;
+}
+#examples:empty {
+  display: none;
+}
+#examples .chip {
+  font-size: 14px;
+  min-height: 34px;
+}
+@media (max-width: 530px) {
+  .sources > label,
+  .sources .local-options > label:first-child {
+    max-width: none;
+  }
+  .sources .local-options {
+    gap: 2px 12px;
+  }
+}

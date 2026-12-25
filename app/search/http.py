@@ -35,7 +35,9 @@ def install(app, bind, DB, transaction, directory, transport):
 
     @bind("search")
     async def search(request: Request, body: m.Search):
-        actor, config, encrypted = await asyncio.to_thread(context, request, service.limit)
+        offline = body.provider == "house" or (body.provider == "auto" and not body.allow_web)
+        limit = service.offline_limit if offline else service.limit
+        actor, config, encrypted = await asyncio.to_thread(context, request, limit)
         result = await service.candidates(body, config, encrypted)
         if body.localization:
             candidates = []

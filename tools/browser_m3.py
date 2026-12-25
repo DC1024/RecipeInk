@@ -49,6 +49,7 @@ def run(captures):
             expect(page.locator("#find")).to_be_visible()
             shot("m3-search")
             shot("m3-search-mobile",390,844)
+            page.select_option("#provider", "cocktaildb")
             assert find("教父").ok
             expect(page.locator("#missing")).to_contain_text("可补充 4 项")
             expect(page.locator("#review")).to_contain_text("TheCocktailDB")
@@ -112,6 +113,7 @@ def run(captures):
             expect(page.locator("#modelTest")).to_be_disabled()
             page.goto(url+"/search")
             expect(page.locator("#allowWeb")).to_be_checked()
+            page.select_option("#provider", "model")
             page.uncheck("#allowWeb")
             expect(page.locator("#privacy")).to_contain_text("配置的模型")
             assert find("冰拿铁").ok

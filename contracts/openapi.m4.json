@@ -381,7 +381,8 @@
                 "manual",
                 "llm",
                 "public_api",
-                "import"
+                "import",
+                "builtin"
               ]
             }
           },
@@ -7712,6 +7713,27 @@
       "Search": {
         "additionalProperties": false,
         "properties": {
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "auto",
+                  "house",
+                  "howtodrink",
+                  "howtocook",
+                  "twobrew",
+                  "cocktaildb",
+                  "model"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provider"
+          },
           "localization": {
             "anyOf": [
               {
@@ -8002,10 +8024,30 @@
               "manual",
               "llm",
               "public_api",
-              "import"
+              "import",
+              "builtin"
             ],
             "title": "Origin",
             "type": "string"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "howtodrink",
+                  "howtocook",
+                  "twobrew",
+                  "cocktaildb",
+                  "house"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provider"
           },
           "mode": {
             "anyOf": [

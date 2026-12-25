@@ -1,8 +1,11 @@
 import { controls, options, originals, cautions } from './localize.js'
-import { $, all, api, cats, esc, icon, main, on, opt, sourceLabel, state, t, lang, title } from './ui.js'
+import { $, all, api, cats, esc, icon, main, on, opt, providerNames, sourceLabel, state, t, lang, title } from './ui.js'
 import { editor, empty } from './editor.js'
 
 const notices = {
+  web_disabled: t('当前未允许联网，请选择内置配方或启用联网。', 'Web lookup is off. Choose built-in recipes or enable it.'),
+  category_mismatch: t('此来源只提供鸡尾酒。', 'This source only covers cocktails.'),
+  index_empty: t('当前来源中没有匹配项，试试别名或取消品类和手法限制。', 'Try another name or clear the category and method filters.'),
   public_timeout: t('公开源超时。', 'Public lookup timed out.'),
   public_unavailable: t('公开源暂时不可用。', 'Public provider unavailable.'),
   public_empty: t('公开源没有匹配的配方。', 'No matching public recipe.'),
@@ -45,9 +48,12 @@ export async function searchPage() {
  <label>${t('品类', 'Category')}<select name="category">${opt('', t('自动识别', 'Auto'))}${cats.map((k) => opt(k, state.tags.get(k)?.[lang()] || k)).join('')}</select></label>
  <label>${t('制作手法', 'Method')}<select name="method">${opt('', t('不限', 'Any'))}${tags()}</select></label>
  <button class="primary" type="submit" id="find">${icon('search')}${t('检索', 'Search')}</button></div>
- ${controls()}
+ <div class="sources"><label>${t('检索来源', 'Recipe source')}<select name="provider" id="provider">
+ ${Object.entries(providerNames).map(([k, v]) => opt(k, v)).join('')}</select></label>
+ ${controls()}</div>
+ <div class="wrap" id="examples"></div>
  <details><summary>${t('补充描述', 'Additional details')}</summary>
- <textarea name="description" maxlength="800" aria-label="${t('补充描述', 'Additional details')}" placeholder="${t('例如，用冷萃代替浓缩。只填写本次检索需要的信息。', 'For example, use cold brew instead of espresso.')}" rows="2"></textarea></details>
+ <textarea name="description" maxlength="800" aria-label="${t('补充描述', 'Additional details')}" placeholder="${t('仅在调用模型时发送。例如，用冷萃代替浓缩。', 'Used only by the model. For example, use cold brew instead of espresso.')}" rows="2"></textarea></details>
  <div class="spread"><label class="row"><input type="checkbox" name="allow_web" id="allowWeb" ${!config || config.web_enabled ? 'checked' : ''}>${t('允许联网检索', 'Allow web lookup')}</label>
  <button class="quiet" type="button" id="manual">${icon('edit')}${t('改为手填', 'Enter manually')}</button></div>
  <p class="muted" id="privacy"></p>
@@ -58,32 +64,44 @@ export async function searchPage() {
  <section id="choices" aria-live="polite"></section>
  <div id="conversion"></div>
  <div id="review"></div>`
+  const ideas = {
+    auto: ['金汤力', 'V60', '印度奶茶', '冰拿铁', '桂花乌龙'],
+    house: ['教父', '冰手冲', '生椰拿铁', '龙井', '冰抹茶拿铁'],
+    howtodrink: ['尼格罗尼', '莫吉托', '金菲士', '长岛冰茶'],
+    howtocook: ['印度奶茶', '菠萝咖啡特调', '泰国手标红茶', '柠檬水'],
+    twobrew: ['V60', '爱乐压', '摩卡壶'],
+    cocktaildb: ['教父', '金汤力', '玛格丽特'],
+    model: [],
+  }
   function privacy() {
     const allowed = !config || config.web_enabled
-    $('#allowWeb').disabled = !allowed
+    const provider = $('#provider').value
+    $('#allowWeb').disabled = !allowed || provider === 'house'
+    $('#allowWeb').parentElement.hidden = provider === 'house'
     if (!allowed) $('#allowWeb').checked = false
-    const web = $('#allowWeb').checked
-    $('#privacy').textContent =
-      (!allowed ? t('设置中已关闭自动联网。', 'Automatic web lookup is off in settings. ') : '') +
-      (web
-        ? t(
-            '鸡尾酒优先按名称查询 TheCocktailDB。',
-            'Cocktails are looked up by name on TheCocktailDB first. ',
-          )
-        : '') +
-      (config?.model
-        ? (web
-            ? t('需要模型时会发送本次检索条件。', 'Only this query is sent when a model is needed.')
-            : t(
-                '关闭联网仍会将本次输入发送给配置的模型。只在本机操作请选手填。',
-                'With web lookup off, your configured model still receives the query. Use manual entry for local-only work.',
-              )) +
-          ' · ' +
-          config.model
-        : t(
-            '未配置模型，可检索公开鸡尾酒配方或手填。',
-            'Without a model you can look up public cocktails or enter a recipe manually.',
-          ))
+    const web = $('#allowWeb').checked && provider !== 'house'
+    const hints = {
+      house: t('只查 48 份内置中文配方，不向外部发送请求。', 'Search 48 built-in Chinese recipes without external requests.'),
+      auto: web
+        ? t('先查内置配方和中文公开源。未命中时，鸡尾酒可查 TheCocktailDB，最后按需调用已配置的模型。',
+            'Search built-in and public recipes. Fallbacks include TheCocktailDB for cocktails, then your configured model.')
+        : t('已关闭联网，仅查内置配方，不调用模型。', 'Web lookup is off. Built-in recipes only, no model calls.'),
+      howtodrink: t('中文鸡尾酒、茶饮和特调，按名称查询。', 'Chinese cocktails, teas and more by name.'),
+      howtocook: t('中文茶饮、果饮及家常特调，按名称查询。', 'Chinese teas, fruit drinks and home recipes by name.'),
+      twobrew: t('按器具查咖啡配方，查看分段计时和注水量。', 'Coffee recipes by brewer with timed steps and water volumes.'),
+      cocktaildb: t('按饮品名查询 TheCocktailDB，结果可用词典和公制换算。', 'Look up cocktails by name, then review translations and units.'),
+      model: config?.model ? t('将检索条件发送给配置的模型。', 'Sends search criteria to your configured model. ') + config.model
+        : notices.model_missing,
+    }
+    const blocked = !web && !['model', 'auto', 'house'].includes(provider)
+    $('#privacy').textContent = blocked ? notices.web_disabled : hints[provider]
+    const list = provider === 'auto' && !web ? ideas.house : ideas[provider]
+    $('#examples').innerHTML = list.map((name) =>
+      `<button class="chip" type="button" data-example="${esc(name)}">${esc(name)}</button>`).join('')
+    all('[data-example]').forEach((b) => (b.onclick = () => {
+      $('#drink').value = b.dataset.example
+      $('#drink').focus()
+    }))
   }
   function banner() {
     return `<div class="panel search-intro"><div class="stack tight">
@@ -109,7 +127,7 @@ export async function searchPage() {
         ? t('已收录', 'Saved')
         : d.manual
           ? t('手动录入', 'Manual')
-          : d.variant_label
+          : doc.source?.provider === 'cocktaildb' ? 'TheCocktailDB' : d.variant_label
       return `<button data-variant="${i}" class="variant" aria-pressed="${i === active}"><span class="spread"><small>${d.manual ? t('手填', 'Manual') : t('候选 ', 'Option ') + (i + 1)}</small>
     <strong>${esc(caption)}</strong></span><b>${title(doc) || t('未命名', 'Untitled')}</b>
     <span class="muted">${doc.ingredients.length} ${t('项原料', 'ingredients')} · ${doc.steps.length} ${t('步', 'steps')}${d.dirty ? t(' · 已编辑', ' · Edited') : ''}</span>
@@ -200,6 +218,7 @@ export async function searchPage() {
     const f = Object.fromEntries(new FormData($('#lookup')))
     return {
       query: f.query.trim(),
+      provider: f.provider,
       description: f.description.trim(),
       method: f.method || null,
       category: f.category || null,
@@ -219,6 +238,7 @@ export async function searchPage() {
     $('#choices').scrollIntoView()
   })
   on('#allowWeb', privacy, 'change')
+  on('#provider', privacy, 'change')
   on(
     '#lookup',
     async (e) => {
@@ -250,7 +270,10 @@ export async function searchPage() {
           return
         }
         const result = await api('/search', 'POST', body)
-        const notes = result.warnings.map((w) => notices[w.code]).filter(Boolean)
+        const notes = result.warnings.map((w) => {
+          const source = Object.hasOwn(providerNames, w.path) && providerNames[w.path]
+          return notices[w.code] && (source ? source + ' · ' : '') + notices[w.code]
+        }).filter(Boolean)
         if (!result.candidates.length) {
           message.textContent = [
             t('没有找到可收录的配方。', 'No usable recipes found.'),
@@ -275,6 +298,9 @@ export async function searchPage() {
         active = 0
         updateDirty()
         draw()
+        if (matchMedia('(max-width: 760px)').matches) {
+          (notes.length ? message : $('#choices')).scrollIntoView({ block: 'start' })
+        }
       } catch (err) {
         problem.textContent =
           err.message +
