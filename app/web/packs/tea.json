@@ -1,0 +1,211 @@
+{
+  "format": "RecipeInk.pack",
+  "schema_version": 1,
+  "pack_id": "ri_tea",
+  "version": 1,
+  "name": "花果茶饮",
+  "description": "以放凉的无糖茶汤为底，适合加冰直调。",
+  "recipes": [
+    {
+      "aliases": [
+        "桃桃茉莉"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "白桃茉莉",
+        "name_en": "White Peach Jasmine Tea",
+        "category": "tea",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "茉莉花茶汤",
+            "amount": 160,
+            "unit": "ml"
+          },
+          {
+            "name": "白桃汁",
+            "amount": 65,
+            "unit": "ml"
+          },
+          {
+            "name": "柠檬汁",
+            "amount": 5,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 80,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "白桃汁与柠檬汁入杯搅匀。"
+          },
+          {
+            "seq": 2,
+            "text": "加冰，倒入放凉的茉莉花茶汤，轻搅。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "荔枝茶"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "荔枝乌龙",
+        "name_en": "Lychee Oolong",
+        "category": "tea",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "乌龙茶汤",
+            "amount": 150,
+            "unit": "ml"
+          },
+          {
+            "name": "荔枝汁",
+            "amount": 70,
+            "unit": "ml"
+          },
+          {
+            "name": "青柠汁",
+            "amount": 5,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "荔枝汁和青柠汁混合。"
+          },
+          {
+            "seq": 2,
+            "text": "加入冰块和放凉的乌龙茶汤。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "雪梨红茶"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "桂花雪梨红茶",
+        "name_en": "Osmanthus Pear Black Tea",
+        "category": "tea",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "红茶汤",
+            "amount": 150,
+            "unit": "ml"
+          },
+          {
+            "name": "梨汁",
+            "amount": 70,
+            "unit": "ml"
+          },
+          {
+            "name": "桂花糖浆",
+            "amount": 8,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 80,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "桂花糖浆倒入红茶汤搅匀。"
+          },
+          {
+            "seq": 2,
+            "text": "杯中放冰，倒入梨汁和茶汤。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "百香果绿茶"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "百香绿茶苏打",
+        "name_en": "Passion Fruit Green Tea Soda",
+        "category": "tea",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "绿茶汤",
+            "amount": 120,
+            "unit": "ml"
+          },
+          {
+            "name": "百香果果肉",
+            "amount": 25,
+            "unit": "g"
+          },
+          {
+            "name": "蜂蜜糖浆",
+            "amount": 10,
+            "unit": "ml"
+          },
+          {
+            "name": "气泡水",
+            "amount": 60,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "百香果果肉、糖浆和绿茶汤混匀。"
+          },
+          {
+            "seq": 2,
+            "text": "加入冰块和气泡水，轻搅。"
+          }
+        ]
+      }
+    }
+  ]
+}

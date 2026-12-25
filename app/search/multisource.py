@@ -24,7 +24,8 @@ def distinct(scored):
     seen, result = set(), []
     for _, item in sorted(scored, key=lambda pair: rank(*pair)):
         doc = item.doc
-        signature = (key(doc.name), doc.category, doc.ingredients, doc.params, doc.steps, doc.base_servings)
+        signature = (key(doc.name), doc.category, doc.ingredients, doc.components, doc.params, doc.custom_slots,
+                     doc.steps, doc.base_servings)
         if signature in seen:
             continue
         seen.add(signature)
@@ -39,8 +40,7 @@ async def indexed(query, index, remote, catalog):
     scored, online = [], []
     for score, entry in found:
         if entry.doc:
-            if len(scored) < 3:
-                scored.append((score, house_candidate(entry, catalog)))
+            scored.append((score, house_candidate(entry, catalog)))
         elif query.allow_web and len(online) < 3:
             online.append((score, entry))
 

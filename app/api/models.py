@@ -146,7 +146,8 @@ class Localized(Contract):
 
 class Search(Contract):
     # Omission preserves M6 routing for existing API clients.
-    provider: Literal["auto", "house", "howtodrink", "howtocook", "twobrew", "cocktaildb", "model"] | None = None
+    provider: Literal["auto", "house", "pack", "howtodrink", "howtocook", "twobrew", "cocktaildb", "model"] | None = None
+    pack_id: Key | None = None
     localization: LocalizeOptions | None = None
     query: Name
     category: Key | None = None
@@ -334,6 +335,10 @@ class Models(Contract):
 
 
 class RestorePlan(Contract):
+    terms: Index
+    packs: Index
+    current_terms: Index
+    current_packs: Index
     versions: Index
     displays: Index
     current_recipes: Index

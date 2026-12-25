@@ -51,6 +51,11 @@ const paths = {
 export const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 const errors = {
+  offline_stale: t('内容已在另一处更改，请刷新页面后重试。', 'Data changed. Reload this page and retry.'),
+  pack_version: t('已有同名标识的相同或更高版本。如需升级，请提高版本号。', 'This pack ID already has the same or a newer version.'),
+  pack_recipe: t('请检查配方是否重复、缺少内容，或使用了不支持的全局参数、标签或数值。', 'Check for duplicate or empty recipes, unsupported global fields, tags or values.'),
+  pack_capacity: t('最多安装 20 个包、共 500 份配方。请先卸载不需要的包。', 'Limit of 20 packs and 500 recipes. Remove unused packs first.'),
+  dictionary_full: t('词典最多可保存 500 条。', 'The dictionary holds up to 500 entries.'),
   restore_expired: t('预览已过期，请重新选择备份。', 'Preview expired. Select the backup again.'),
   restore_changed: t(
     '预览后数据发生变化。请重新选择备份并核对。',
@@ -256,6 +261,7 @@ export async function cleanup(rid, keep, permanent, done) {
 
 export const providerNames = {
   auto: t('自动 · 中文公制优先', 'Auto · Chinese & metric first'),
+  pack: t('离线配方包', 'Offline packs'),
   house: t('RecipeInk · 内置配方', 'RecipeInk · built-in'),
   howtodrink: 'HowToDrink',
   howtocook: 'HowToCook',
@@ -264,6 +270,8 @@ export const providerNames = {
   model: t('已配置的模型', 'Configured model'),
 }
 export function sourceLabel(source) {
+  if (source?.origin === 'pack')
+    return [providerNames.pack, esc(source.pack_name), source.pack_version && 'v' + source.pack_version].filter(Boolean).join(' · ')
   if (source?.origin === 'builtin') return providerNames.house
   if (source?.origin === 'import') return t('导入', 'Imported')
   if (!source || source.origin === 'manual') return t('手动录入', 'Manual')

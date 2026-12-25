@@ -31,7 +31,9 @@ class SearchService:
             raise Problem(422, "model_missing")
         return ChatModel(self.remote, config, self.settings.decrypt(config, encrypted))
 
-    async def candidates(self, query, config, encrypted):
+    async def candidates(self, query, config, encrypted, index=None):
+        if query.pack_id and query.provider != "pack":
+            raise Problem(422, "invalid")
         if (query.category and query.category not in CATEGORIES
                 or query.method and query.method not in METHODS):
             raise Problem(422, "invalid")
@@ -43,8 +45,8 @@ class SearchService:
             return m.SearchResult(candidates=(), warnings=[warning("web_disabled")])
         if selected == "cocktaildb" and query.category not in (None, "cocktail"):
             return m.SearchResult(candidates=(), warnings=[warning("category_mismatch")])
-        if selected in ("auto", "house") or selected in PROJECTS:
-            result = await indexed(query, self.index, self.remote, self.catalog)
+        if selected in ("auto", "house", "pack") or selected in PROJECTS:
+            result = await indexed(query, self.index if index is None else index, self.remote, self.catalog)
             if result.candidates:
                 return result
             notices.extend(result.warnings)

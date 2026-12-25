@@ -1,5 +1,5 @@
 """Search the bundled Chinese recipes and the fixed directory of public drink resources."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.resources import files
 import json
 from pathlib import PurePosixPath
@@ -7,6 +7,8 @@ import re
 from unicodedata import normalize
 from urllib.parse import quote
 
+from app.domain.offline import Pack, word_key
+from app.offline import pack_source
 from app.domain.recipe import Ingredient, Param, Recipe, Source, Step
 from .providers import ALIASES, candidate, now, parameter_units, validate_values
 
@@ -58,6 +60,7 @@ class Entry:
     path: str
     terms: tuple[str, ...]
     doc: Recipe | None = None
+    materials: tuple[str, ...] = ()
 
     def url(self, raw=False):
         project, prefix = PROJECTS[self.provider]
@@ -108,10 +111,46 @@ def entries(catalog):
         yield Entry("twobrew", "coffee", terms[0], stem + ".json", terms)
 
 
+def local_index(db, query, index, glossary):
+    """Expand only local names. Never use user dictionaries to form remote queries."""
+    if query.provider not in ("auto", "pack", "house"):
+        return index
+    synonyms = {}
+    for rule in glossary.terms:
+        if rule.enabled and rule.scope in ("ingredient", "drink"):
+            synonyms.setdefault(rule.identity(), []).append(rule.target)
+            synonyms.setdefault((rule.scope, word_key(rule.target)), []).append(rule.source)
+
+    def expand(entry):
+        if not entry.doc or not synonyms:
+            return entry
+        names = tuple(alias for term in entry.terms
+                      for alias in synonyms.get(("drink", word_key(term)), ()))
+        materials = tuple(alias for row in (*entry.doc.ingredients, *entry.doc.components)
+                          for alias in synonyms.get(("ingredient", word_key(row.name)), ()))
+        return replace(entry, terms=entry.terms + names, materials=materials)
+
+    result = []
+    if query.provider != "house":
+        rows = db.execute("""SELECT body FROM offline_packs WHERE enabled=1
+                          AND (? IS NULL OR pack_id=?) ORDER BY rowid""", (query.pack_id, query.pack_id))
+        for (raw,) in rows:
+            pack = Pack.model_validate_json(raw)
+            source = pack_source(pack)
+            for item in pack.recipes:
+                doc = item.doc.model_copy(update={"source": source})
+                terms = (doc.name, doc.name_en or "", *item.aliases)
+                result.append(expand(Entry("pack", doc.category or "other", doc.name, "", terms, doc)))
+    if query.provider != "pack":
+        result.extend(expand(entry) for entry in index)
+    return result
+
+
 def relevance(query, entry):
     if query.category and query.category != entry.category:
         return None
-    if query.method and entry.doc and query.method not in entry.doc.tags:
+    if (query.method and entry.doc and query.method not in entry.doc.tags and
+            not any(p.key == "method" and p.value == query.method for p in entry.doc.params)):
         return None
     text = key(query.query)
     if not text:
@@ -125,7 +164,8 @@ def relevance(query, entry):
         return 3
     if any(text in term for term in terms):
         return 2
-    if entry.doc and any(text in key(i.name) for i in entry.doc.ingredients):
+    if entry.doc and (any(text in key(i.name) for i in (*entry.doc.ingredients, *entry.doc.components))
+                      or any(text in key(term) for term in entry.materials)):
         return 4
     return None
 
@@ -143,4 +183,4 @@ def matches(query, index):
 
 def house_candidate(entry, catalog):
     source = entry.doc.source.model_copy(update={"queried_at": now()})
-    return candidate(entry.doc.model_copy(update={"source": source}), "RecipeInk", catalog)
+    return candidate(entry.doc.model_copy(update={"source": source}), source.pack_name or "RecipeInk", catalog)

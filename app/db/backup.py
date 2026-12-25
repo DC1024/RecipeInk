@@ -13,6 +13,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from app import offline
 from app.api import models as m
 from app.db.library import Library
 from app.db.schema import connect
@@ -20,11 +21,13 @@ from app.display.http import collection, supported
 from app.display.service import target
 from app.display.snapshot import Snapshot, SnapshotPlan
 from app.domain.catalog import Slot, builtin_catalog
+from app.domain.offline import Glossary
 from app.domain.recipe import Recipe
 from app.errors import Problem
 from app.search.settings import endpoint, stored
 
-REVISION = 5
+REVISION = 6
+NEW_TABLES = ("custom_dictionary", "offline_packs")
 MAX_DB = 256 * 1024**2
 MAX_UPLOAD = MAX_DB + 65536
 DATABASE = "recipeink.db"
@@ -59,7 +62,12 @@ COUNTS = dict(
 
 
 def counts(db):
-    return {k: db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for k, table in COUNTS.items()}
+    result = {k: db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for k, table in COUNTS.items()}
+    result.update(terms=0, packs=0)
+    if db.execute("PRAGMA user_version").fetchone()[0] == REVISION:
+        result.update(terms=len(offline.dictionary(db).glossary.terms),
+                      packs=db.execute("SELECT count(*) FROM offline_packs").fetchone()[0])
+    return result
 
 
 def require(ok):
@@ -145,7 +153,7 @@ def unpack(archive, dest):
             and index["format"] == "RecipeInk"
             and type(index["version"]) is int
             and index["version"] == 1
-            and index["revision"] == REVISION
+            and type(index["revision"]) is int and index["revision"] in (5, REVISION)
             and len(index["files"]) == 1
         )
         record = index["files"][0]
@@ -154,6 +162,9 @@ def unpack(archive, dest):
             while buf := src.read(128 * 1024):
                 require(out.tell() + len(buf) <= dbsize)
                 out.write(buf)
+        with dest.open("rb") as file:
+            file.seek(60)
+            require(int.from_bytes(file.read(4), "big") == index["revision"])
         checksum = digest(dest)
         require(dest.stat().st_size == dbsize and record["sha256"] == checksum)
         return checksum
@@ -244,13 +255,15 @@ def inspect_copy(path, current, keys):
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("PRAGMA query_only=ON")
         db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 16 * 1024**2)
-        require(db.execute("PRAGMA user_version").fetchone()[0] == REVISION)
-        require(schema(db) == schema(current) and size(db) == path.stat().st_size)
+        rev = db.execute("PRAGMA user_version").fetchone()[0]
+        require(rev in (5, REVISION))
+        expected = tuple(row for row in schema(current) if rev == REVISION or row[2] not in NEW_TABLES)
+        require(schema(db) == expected and size(db) == path.stat().st_size)
         require(db.execute("PRAGMA integrity_check(1)").fetchone()[0] == "ok")
         require(not db.execute("PRAGMA foreign_key_check").fetchone())
         require(
             [r[0] for r in db.execute("SELECT revision FROM schema_migrations ORDER BY revision")]
-            == list(range(1, REVISION + 1))
+            == list(range(1, rev + 1))
         )
         for table in EPHEMERAL:
             require(not db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone())
@@ -273,6 +286,8 @@ def inspect_copy(path, current, keys):
         for table in ("tags", "tag_slots"):
             query = f"SELECT * FROM {table} ORDER BY 1,2"
             require(list(map(tuple, db.execute(query))) == list(map(tuple, current.execute(query))))
+        if rev == REVISION:
+            offline.check_backup(db)
         for row in db.execute("SELECT * FROM ingredient_aliases"):
             m.Alias(**dict(row))
         lib = Library(db, None)
@@ -330,6 +345,14 @@ def replace_rows(db):
         db.execute(f"DELETE FROM main.{name}")
     db.execute("""UPDATE main.settings SET (history_limit,cache_limit_bytes,llm_config,llm_secret_ciphertext)=
                (SELECT history_limit,cache_limit_bytes,llm_config,llm_secret_ciphertext FROM incoming.settings)""")
+    db.execute("DELETE FROM main.offline_packs")
+    db.execute("DELETE FROM main.custom_dictionary")
+    if db.execute("PRAGMA incoming.user_version").fetchone()[0] == REVISION:
+        for name in NEW_TABLES:
+            db.execute(f"INSERT INTO main.{name} SELECT * FROM incoming.{name} ORDER BY rowid")
+    else:
+        db.execute("INSERT INTO main.custom_dictionary VALUES(1,0,?)",
+                   (Glossary(schema_version=1, terms=()).model_dump_json(),))
     for name in TABLES:
         db.execute(f"INSERT INTO main.{name} SELECT * FROM incoming.{name} ORDER BY rowid")
     for name in ("recipes", "collections"):

@@ -382,7 +382,8 @@
                 "llm",
                 "public_api",
                 "import",
-                "builtin"
+                "builtin",
+                "pack"
               ]
             }
           },
@@ -1534,6 +1535,567 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Alias"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/dictionary": {
+      "get": {
+        "operationId": "readDictionary",
+        "summary": "读取自定义词典",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "读取自定义词典",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setDictionary",
+        "summary": "保存自定义词典",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "保存自定义词典",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DictionaryState"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/dictionary/preview": {
+      "post": {
+        "operationId": "mergeDictionary",
+        "summary": "预览合并词典",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "预览合并词典",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergePreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Glossary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/packs": {
+      "get": {
+        "operationId": "listPacks",
+        "summary": "列出离线配方包",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "列出离线配方包",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "installPack",
+        "summary": "安装或升级配方包",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "安装或升级配方包"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Install"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/packs/build": {
+      "post": {
+        "operationId": "buildPack",
+        "summary": "用已收录配方制作配方包",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "用已收录配方制作配方包",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pack"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildPack"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/packs/preview": {
+      "post": {
+        "operationId": "previewPack",
+        "summary": "预览离线配方包",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "预览离线配方包",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackPreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pack"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/packs/{pack_id}": {
+      "get": {
+        "operationId": "getPack",
+        "summary": "导出离线配方包",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "导出离线配方包",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pack"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "put": {
+        "operationId": "togglePack",
+        "summary": "启用或停用配方包",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "启用或停用配方包"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Toggle"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removePack",
+        "summary": "卸载配方包",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "卸载配方包"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Remove"
               }
             }
           }
@@ -4205,6 +4767,52 @@
         "title": "BrowserPage",
         "type": "object"
       },
+      "BuildPack": {
+        "additionalProperties": false,
+        "properties": {
+          "pack_id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4096,
+            "title": "Description",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeRef"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pack_id",
+          "name",
+          "version",
+          "items"
+        ],
+        "title": "BuildPack",
+        "type": "object"
+      },
       "Candidate": {
         "additionalProperties": false,
         "properties": {
@@ -5171,6 +5779,26 @@
         "title": "DeviceProfile",
         "type": "object"
       },
+      "DictionaryState": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "glossary": {
+            "$ref": "#/components/schemas/Glossary"
+          }
+        },
+        "required": [
+          "revision",
+          "glossary"
+        ],
+        "title": "DictionaryState",
+        "type": "object"
+      },
       "Edit": {
         "additionalProperties": false,
         "properties": {
@@ -5449,6 +6077,30 @@
           "sha256"
         ],
         "title": "Frame",
+        "type": "object"
+      },
+      "Glossary": {
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/Term"
+            },
+            "maxItems": 500,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schema_version",
+          "terms"
+        ],
+        "title": "Glossary",
         "type": "object"
       },
       "Grant": {
@@ -5783,6 +6435,32 @@
           "gray4"
         ],
         "title": "InkPhoto",
+        "type": "object"
+      },
+      "Install": {
+        "additionalProperties": false,
+        "properties": {
+          "pack": {
+            "$ref": "#/components/schemas/Pack"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Revision"
+          }
+        },
+        "required": [
+          "pack"
+        ],
+        "title": "Install",
         "type": "object"
       },
       "Issue": {
@@ -6145,6 +6823,34 @@
         "title": "Manifest",
         "type": "object"
       },
+      "MergePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "glossary": {
+            "$ref": "#/components/schemas/Glossary"
+          },
+          "replaced": {
+            "items": {
+              "$ref": "#/components/schemas/Term"
+            },
+            "title": "Replaced",
+            "type": "array"
+          }
+        },
+        "required": [
+          "revision",
+          "glossary",
+          "replaced"
+        ],
+        "title": "MergePreview",
+        "type": "object"
+      },
       "Mode": {
         "additionalProperties": false,
         "properties": {
@@ -6467,6 +7173,245 @@
           "manifest_url"
         ],
         "title": "NextFrame",
+        "type": "object"
+      },
+      "Pack": {
+        "additionalProperties": false,
+        "properties": {
+          "pack_id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4096,
+            "title": "Description",
+            "type": "string"
+          },
+          "format": {
+            "const": "RecipeInk.pack",
+            "title": "Format",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/PackItem"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Recipes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pack_id",
+          "name",
+          "version",
+          "format",
+          "schema_version",
+          "recipes"
+        ],
+        "title": "Pack",
+        "type": "object"
+      },
+      "PackItem": {
+        "additionalProperties": false,
+        "properties": {
+          "doc": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "aliases": {
+            "default": [],
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Aliases",
+            "type": "array"
+          }
+        },
+        "required": [
+          "doc"
+        ],
+        "title": "PackItem",
+        "type": "object"
+      },
+      "PackList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PackSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PackList",
+        "type": "object"
+      },
+      "PackPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "pack_id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4096,
+            "title": "Description",
+            "type": "string"
+          },
+          "titles": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "array"
+          },
+          "previous_version": {
+            "anyOf": [
+              {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Previous Version"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Revision"
+          }
+        },
+        "required": [
+          "pack_id",
+          "name",
+          "version",
+          "titles"
+        ],
+        "title": "PackPreview",
+        "type": "object"
+      },
+      "PackSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "pack_id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4096,
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "revision": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Revision",
+            "type": "string"
+          },
+          "count": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Count",
+            "type": "integer"
+          },
+          "titles": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pack_id",
+          "name",
+          "version",
+          "enabled",
+          "revision",
+          "count",
+          "titles"
+        ],
+        "title": "PackSummary",
         "type": "object"
       },
       "Page": {
@@ -7388,6 +8333,21 @@
         "title": "RecipeVersion",
         "type": "object"
       },
+      "Remove": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Expected Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "Remove",
+        "type": "object"
+      },
       "Restore": {
         "additionalProperties": false,
         "properties": {
@@ -7412,6 +8372,30 @@
       "RestorePlan": {
         "additionalProperties": false,
         "properties": {
+          "terms": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Terms",
+            "type": "integer"
+          },
+          "packs": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Packs",
+            "type": "integer"
+          },
+          "current_terms": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Current Terms",
+            "type": "integer"
+          },
+          "current_packs": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Current Packs",
+            "type": "integer"
+          },
           "versions": {
             "maximum": 9223372036854775807,
             "minimum": 0,
@@ -7492,6 +8476,10 @@
           }
         },
         "required": [
+          "terms",
+          "packs",
+          "current_terms",
+          "current_packs",
           "versions",
           "displays",
           "current_recipes",
@@ -7833,6 +8821,7 @@
                 "enum": [
                   "auto",
                   "house",
+                  "pack",
                   "howtodrink",
                   "howtocook",
                   "twobrew",
@@ -7847,6 +8836,19 @@
             ],
             "default": null,
             "title": "Provider"
+          },
+          "pack_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Id"
           },
           "localization": {
             "anyOf": [
@@ -8139,7 +9141,8 @@
               "llm",
               "public_api",
               "import",
-              "builtin"
+              "builtin",
+              "pack"
             ],
             "title": "Origin",
             "type": "string"
@@ -8152,7 +9155,8 @@
                   "howtocook",
                   "twobrew",
                   "cocktaildb",
-                  "house"
+                  "house",
+                  "pack"
                 ],
                 "type": "string"
               },
@@ -8162,6 +9166,48 @@
             ],
             "default": null,
             "title": "Provider"
+          },
+          "pack_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Id"
+          },
+          "pack_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Name"
+          },
+          "pack_version": {
+            "anyOf": [
+              {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Version"
           },
           "mode": {
             "anyOf": [
@@ -8392,6 +9438,77 @@
           "profile"
         ],
         "title": "Target",
+        "type": "object"
+      },
+      "Term": {
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "enum": [
+              "drink",
+              "ingredient",
+              "term",
+              "phrase"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Target",
+            "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "measure": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "liquid",
+              "keep"
+            ],
+            "title": "Measure",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "source",
+          "target"
+        ],
+        "title": "Term",
+        "type": "object"
+      },
+      "Toggle": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Expected Revision",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "enabled"
+        ],
+        "title": "Toggle",
         "type": "object"
       },
       "UpdateTarget": {

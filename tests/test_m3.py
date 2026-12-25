@@ -318,7 +318,7 @@ class M3(unittest.TestCase):
                 self.assertEqual(client.get(LIB+"/1").json()["doc"]["name"], "M2")
         backups = list(old.glob("recipeink.v3-*.db"))
         self.assertEqual(len(backups), 1)
-        for p, rev in ((backups[0], 3), (path, 5)):
+        for p, rev in ((backups[0], 3), (path, 6)):
             with closing(sqlite3.connect(p)) as db:
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], rev)
                 self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")

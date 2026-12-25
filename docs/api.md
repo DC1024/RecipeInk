@@ -1,7 +1,7 @@
 # RecipeInk 全阶段接口索引
 
 由 `python -m tools.export_contracts` 生成。权限、确认流程与状态码见[设计说明](architecture.md)。
-这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)，多源检索见 [M7 记录](m7.md)。
+这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)，多源检索见 [M7 记录](m7.md)，词典与离线包见 [M8 记录](m8.md)。
 
 | 操作 | 路径 | 权限 | 请求体 | 成功结果 |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,16 @@
 | M1 · 读取标签与推荐规则 | `GET /api/tags` | public | — | TagMap |
 | M1 · 新增全局参数定义 | `POST /api/slots` | admin | Slot | Slot |
 | M1 · 确认单个原料别名 | `PUT /api/ingredient-aliases` | admin | Alias | 204 |
+| M8 · 读取自定义词典 | `GET /api/settings/dictionary` | admin | — | DictionaryState |
+| M8 · 保存自定义词典 | `PUT /api/settings/dictionary` | admin | DictionaryState | DictionaryState |
+| M8 · 预览合并词典 | `POST /api/settings/dictionary/preview` | admin | Glossary | MergePreview |
+| M8 · 列出离线配方包 | `GET /api/packs` | admin | — | PackList |
+| M8 · 用已收录配方制作配方包 | `POST /api/packs/build` | admin | BuildPack | Pack |
+| M8 · 预览离线配方包 | `POST /api/packs/preview` | admin | Pack | PackPreview |
+| M8 · 安装或升级配方包 | `POST /api/packs` | admin | Install | 204 |
+| M8 · 导出离线配方包 | `GET /api/packs/{pack_id}` | admin | — | Pack |
+| M8 · 启用或停用配方包 | `PUT /api/packs/{pack_id}` | admin | Toggle | 204 |
+| M8 · 卸载配方包 | `DELETE /api/packs/{pack_id}` | admin | Remove | 204 |
 | M6 · 预览配方本地化 | `POST /api/localize` | admin | LocalizeRequest | Localized |
 | M3 · 查找临时候选 | `POST /api/search` | admin | Search | SearchResult |
 | M3 · 幂等收录编辑后的候选 | `POST /api/recipes/capture` | admin | Capture | RecipeRef |

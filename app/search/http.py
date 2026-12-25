@@ -2,7 +2,8 @@
 import asyncio
 
 from fastapi import Request
-from app import auth
+from app import auth, offline as local
+from .drinks import local_index
 from app.api import models as m
 from app.errors import Problem
 from app.localization import localize
@@ -16,12 +17,16 @@ def install(app, bind, DB, transaction, directory, transport):
     service = SearchService(Remote(transport), settings)
     app.state.search = service
 
-    def context(request, limit):
+    def context(request, limit, query=None):
         with transaction(False) as db:
             actor = auth.session_actor(db, request)
             if not actor:
                 raise Problem(401, "login_required")
             limit.check(request.client.host)
+            if query is not None:
+                glossary = local.dictionary(db).glossary
+                index = local_index(db, query, service.index, glossary)
+                return actor, *stored(db), glossary, index
             return actor, *stored(db)
 
     def recheck(request, actor):
@@ -31,18 +36,18 @@ def install(app, bind, DB, transaction, directory, transport):
 
     @bind("localize")
     def preview(lib: DB, body: m.LocalizeRequest):
-        return localize(body.doc, body.options)
+        return localize(body.doc, body.options, local.dictionary(lib.db).glossary)
 
     @bind("search")
     async def search(request: Request, body: m.Search):
-        offline = body.provider == "house" or (body.provider == "auto" and not body.allow_web)
+        offline = body.provider in ("house", "pack") or (body.provider == "auto" and not body.allow_web)
         limit = service.offline_limit if offline else service.limit
-        actor, config, encrypted = await asyncio.to_thread(context, request, limit)
-        result = await service.candidates(body, config, encrypted)
+        actor, config, encrypted, glossary, index = await asyncio.to_thread(context, request, limit, body)
+        result = await service.candidates(body, config, encrypted, index)
         if body.localization:
             candidates = []
             for item in result.candidates:
-                review = localize(item.doc, body.localization)
+                review = localize(item.doc, body.localization, glossary)
                 candidates.append(item.model_copy(update={
                     "doc": review.doc, "original_doc": item.doc if review.changes else None,
                     "warnings": item.warnings + review.warnings,

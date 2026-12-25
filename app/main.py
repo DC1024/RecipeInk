@@ -1,4 +1,4 @@
-"""RecipeInk M7 HTTP application factory. Importing this module never touches data."""
+"""RecipeInk M8 HTTP application factory. Importing this module never touches data."""
 import hmac
 import json
 import os
@@ -15,7 +15,8 @@ from starlette.exceptions import HTTPException
 
 from app import auth
 from app.api import models as m
-from app.api.routes import M6_OPERATIONS, m6_catalogue
+from app import offline
+from app.api.routes import M8_OPERATIONS, m8_catalogue
 from app.api.spec import openapi
 from app.db.library import Library
 from app.db.keywords import Keywords
@@ -49,8 +50,8 @@ def create_app(directory: Path | None = None, *, search_transport=None):
         configured = conn.execute("SELECT credential_hash IS NOT NULL FROM settings").fetchone()[0]
     initial_token = auth.setup_digest(directory, configured)
     attempts = auth.Attempts()
-    app = FastAPI(title="RecipeInk M7", docs_url=None, redoc_url=None, openapi_url=None)
-    catalog = {op.name: op for op in m6_catalogue()}
+    app = FastAPI(title="RecipeInk M8", docs_url=None, redoc_url=None, openapi_url=None)
+    catalog = {op.name: op for op in m8_catalogue()}
     enabled = []
     app.state.keywords = Keywords()
 
@@ -107,7 +108,8 @@ def create_app(directory: Path | None = None, *, search_transport=None):
 
     def library(request: Request):
         operation = catalog[request.scope["route"].operation_id]
-        write = operation.method != "GET" and operation.name != "localize"
+        write = operation.method != "GET" and operation.name not in {
+            "localize", "mergeDictionary", "previewPack", "buildPack"}
         with transaction(write or operation.name == "deleteImpact") as db:
             actor = auth.session_actor(db, request)
             if operation.access == "admin" and not actor:
@@ -121,6 +123,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
         enabled.append(op)
         return app.api_route(op.path, methods=[op.method], operation_id=name,
                              status_code=201 if op.created else 200 if op.result else 204,
+                             response_model_exclude_defaults=name in {"buildPack", "getPack"},
                              response_model=None if isinstance(op.result, str) else op.result)
 
     @bind("health")
@@ -203,7 +206,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
     @bind("listRecipes")
     def recipes(lib: DB, offset: Offset = 0, limit: Limit = 25, q: Annotated[str, Query(max_length=200)] = "",
                 category: KeyQuery = None, tag: KeyQuery = None,
-                origin: Literal["manual", "import", "public_api", "llm", "builtin"] | None = None,
+                origin: Literal["manual", "import", "public_api", "llm", "builtin", "pack"] | None = None,
                 favorite: bool | None = None):
         return lib.find(offset, limit, q, category, tag, origin, favorite, keywords=app.state.keywords)
 
@@ -317,17 +320,18 @@ def create_app(directory: Path | None = None, *, search_transport=None):
                        db_bytes=lib.scalar("PRAGMA page_count") * lib.scalar("PRAGMA page_size"),
                        cache_bytes=app.state.previews.usage())
 
+    offline.install(bind, DB)
     display.install(app, bind, DB, transaction)
     pull.install(app, bind, DB)
     maintenance.install(app, bind, DB, transaction, directory, usage)
     search.install(app, bind, DB, transaction, directory, search_transport)
 
-    if {op.name for op in enabled} != M6_OPERATIONS:
-        raise RuntimeError("Mismatch between M6 operation catalogue and application")
+    if {op.name for op in enabled} != M8_OPERATIONS:
+        raise RuntimeError("Mismatch between M8 operation catalogue and application")
 
     @app.get("/openapi.json", include_in_schema=False)
     def specification():
-        return openapi(m6_catalogue(), release="M7")
+        return openapi(m8_catalogue(), release="M8")
 
     app.mount("/assets", StaticFiles(directory=WEB), name="web")
 

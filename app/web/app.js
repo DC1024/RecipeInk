@@ -155,7 +155,7 @@ function card(item) {
  <span class="grow"></span>${icon('next')}</div></a>`
 }
 async function home() {
-  const lookup = `<a class="btn soft" href="/search">${icon('search')}${t('联网检索', 'Find recipes')}</a>`
+  const lookup = `<a class="btn soft" href="/search">${icon('search')}${t('配方检索', 'Find recipes')}</a>`
   const create = `<a class="btn primary" href="/new">${icon('plus')}${t('新建配方', 'New recipe')}</a>`
   main.innerHTML = `<div class="spread titleline"><div class="row"><h1>${starred ? t('我的收藏', 'Favorites') : t('配方库', 'Library')}</h1><span id="count" class="count">0</span></div>
  ${state.admin ? `<div class="actions"><input hidden type="file" id="file" accept=".json,application/json"><button id="import">${icon('import')}${t('导入', 'Import')}</button>${lookup}${create}</div>` : ''}</div>
@@ -166,7 +166,7 @@ async function home() {
    .filter((x) => !cats.includes(x.key))
    .map((x) => opt(x.key, x[lang()]))
    .join('')}</select>
- <select id="origin" aria-label="${t('来源', 'Source')}">${opt('', t('全部来源', 'All sources'))}${opt('manual', t('手动录入', 'Manual'))}${opt('import', t('导入', 'Imported'))}${opt('builtin', t('内置配方', 'Built-in'))}${opt('public_api', t('公开源', 'Public source'))}${opt('llm', t('模型检索', 'Model'))}</select></div>
+ <select id="origin" aria-label="${t('来源', 'Source')}">${opt('', t('全部来源', 'All sources'))}${opt('manual', t('手动录入', 'Manual'))}${opt('import', t('导入', 'Imported'))}${opt('builtin', t('内置配方', 'Built-in'))}${opt('pack', t('离线配方包', 'Offline pack'))}${opt('public_api', t('公开源', 'Public source'))}${opt('llm', t('模型检索', 'Model'))}</select></div>
  <div class="tabs">${['', ...cats].map((c) => `<button class="chip" data-cat="${c}">${c ? label(c) : t('全部', 'All')}</button>`).join('')}</div>
  <div id="results" class="stack" aria-live="polite"></div>`
   on('#import', () => $('#file').click())
@@ -273,9 +273,11 @@ async function settings() {
  <section class="panel stack" id="historySettings"></section>
  <section class="panel stack" id="localDefaults"><h2>${t('配方本地化', 'Recipe localization')}</h2>
  ${controls()}<small>${t('自动保存在此浏览器，用于下次检索和本地化预览。已保存的配方保持不变。', 'Saved automatically in this browser for searches and previews. Existing recipes stay unchanged.')}</small></section>
+ <section class="panel stack" id="glossary"></section>
  <section class="panel stack" id="model"></section>
  <section class="panel stack"><h2>${t('全局参数', 'Parameter dictionary')}</h2><p class="muted">${t('内置与自定义参数可在每份配方的编辑页选用。', 'Built-in and custom parameters are available in every editor.')}</p><div><button id="addSlot">${icon('plus')}${t('新增全局参数', 'New parameter')}</button></div></section>
  </div><div class="stack">
+ <section class="panel stack" id="packs"></section>
  <section class="panel stack" id="maintenance"></section>
  <section class="panel stack"><h2>${t('界面语言', 'Interface language')}</h2><select id="locale" aria-label="Language">${[
    ['', t('跟随浏览器', 'Browser default')],
@@ -332,6 +334,8 @@ async function settings() {
   await historySettings()
   const { maintenance } = await import('./maintenance.js')
   maintenance(historySettings)
+  const { offlineSettings } = await import('./offline.js')
+  await offlineSettings()
   try {
     await (await import('./model.js')).modelSettings()
   } catch (error) {

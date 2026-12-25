@@ -1,0 +1,221 @@
+{
+  "format": "RecipeInk.pack",
+  "schema_version": 1,
+  "pack_id": "ri_cocktail",
+  "version": 1,
+  "name": "清爽调酒",
+  "description": "四款加冰直调的长饮，均含酒精。",
+  "recipes": [
+    {
+      "aliases": [
+        "柚子金苏打"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "迷迭香柚子金苏打",
+        "name_en": "Rosemary Yuzu Gin Soda",
+        "category": "cocktail",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "金酒",
+            "amount": 35,
+            "unit": "ml"
+          },
+          {
+            "name": "柚子汁",
+            "amount": 15,
+            "unit": "ml"
+          },
+          {
+            "name": "迷迭香糖浆",
+            "amount": 10,
+            "unit": "ml"
+          },
+          {
+            "name": "苏打水",
+            "amount": 120,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 110,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "金酒、柚子汁与糖浆入杯搅匀。"
+          },
+          {
+            "seq": 2,
+            "text": "加冰，缓缓补入苏打水。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "乌梅高球"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "乌梅威士忌高球",
+        "name_en": "Plum Whisky Highball",
+        "category": "cocktail",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "威士忌",
+            "amount": 40,
+            "unit": "ml"
+          },
+          {
+            "name": "酸梅汤",
+            "amount": 70,
+            "unit": "ml"
+          },
+          {
+            "name": "苏打水",
+            "amount": 90,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 120,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "将威士忌和酸梅汤倒入装冰的杯中。"
+          },
+          {
+            "seq": 2,
+            "text": "倒入苏打水，轻轻提搅。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "菠萝朗姆"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "凤梨青柠朗姆",
+        "name_en": "Pineapple Lime Rum Cooler",
+        "category": "cocktail",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "白朗姆酒",
+            "amount": 40,
+            "unit": "ml"
+          },
+          {
+            "name": "菠萝汁",
+            "amount": 80,
+            "unit": "ml"
+          },
+          {
+            "name": "青柠汁",
+            "amount": 15,
+            "unit": "ml"
+          },
+          {
+            "name": "苏打水",
+            "amount": 60,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "朗姆酒和两种果汁入杯搅匀。"
+          },
+          {
+            "seq": 2,
+            "text": "加冰，再沿杯壁倒入苏打水。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "白桃气泡酒"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "白桃苦橙气泡酒",
+        "name_en": "Peach Orange Spritz",
+        "category": "cocktail",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "苦橙利口酒",
+            "amount": 25,
+            "unit": "ml"
+          },
+          {
+            "name": "白桃汁",
+            "amount": 50,
+            "unit": "ml"
+          },
+          {
+            "name": "干型起泡酒",
+            "amount": 95,
+            "unit": "ml"
+          },
+          {
+            "name": "苏打水",
+            "amount": 35,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "冰块、白桃汁和利口酒入杯。"
+          },
+          {
+            "seq": 2,
+            "text": "倒入起泡酒，最后加入苏打水。"
+          }
+        ]
+      }
+    }
+  ]
+}

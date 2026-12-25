@@ -741,7 +741,8 @@
             "llm",
             "public_api",
             "import",
-            "builtin"
+            "builtin",
+            "pack"
           ],
           "title": "Origin",
           "type": "string"
@@ -754,7 +755,8 @@
                 "howtocook",
                 "twobrew",
                 "cocktaildb",
-                "house"
+                "house",
+                "pack"
               ],
               "type": "string"
             },
@@ -764,6 +766,48 @@
           ],
           "default": null,
           "title": "Provider"
+        },
+        "pack_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pack Id"
+        },
+        "pack_name": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pack Name"
+        },
+        "pack_version": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pack Version"
         },
         "mode": {
           "anyOf": [

@@ -39,6 +39,7 @@ PATTERNS = (
     "app/web/ink/catalog.json",
     "tools/ink/*.svg",
     "app/web/*.js",
+    "app/web/packs/*.json",
     "app/web/*.html",
     "contracts/*.json",
     "docs/*.md",

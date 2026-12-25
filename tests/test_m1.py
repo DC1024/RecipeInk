@@ -12,7 +12,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
-from app.api.routes import M6_OPERATIONS
+from app.api.routes import M8_OPERATIONS
 from app.db.schema import initialize_empty
 from app.main import create_app
 from tests.test_examples import fixture
@@ -75,7 +75,7 @@ class M1(unittest.TestCase):
         self.assertEqual(real, documented)
         self.assertIn("/api/search", spec["paths"])
         self.assertIn("/api/backup", spec["paths"])
-        self.assertEqual({op[0] for op in real}, M6_OPERATIONS)
+        self.assertEqual({op[0] for op in real}, M8_OPERATIONS)
         for path, response in [(ROOT, client.get(ROOT)), ("/api/slots", client.get("/api/slots")),
                                ("/api/tags", client.get("/api/tags"))]:
             schema = spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
@@ -247,7 +247,7 @@ class Upgrade(unittest.TestCase):
             create_app(Path(d))
             backups = list(path.parent.glob("recipeink.v1-*.db"))
             self.assertEqual(len(backups), 1)
-            for filename, rev in [(path, 5), (backups[0], 1)]:
+            for filename, rev in [(path, 6), (backups[0], 1)]:
                 with closing(sqlite3.connect(filename)) as db:
                     self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], rev)
                     self.assertEqual(db.execute("SELECT name FROM recipes").fetchone()[0], "original")

@@ -1,0 +1,216 @@
+{
+  "format": "RecipeInk.pack",
+  "schema_version": 1,
+  "pack_id": "ri_coffee",
+  "version": 1,
+  "name": "果香咖啡",
+  "description": "用浓缩或即饮冷萃搭配果汁，每份一杯。",
+  "recipes": [
+    {
+      "aliases": [
+        "青橙美式"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "青橙气泡美式",
+        "name_en": "Lime Orange Espresso",
+        "category": "coffee",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "浓缩咖啡",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "name": "橙汁",
+            "amount": 60,
+            "unit": "ml"
+          },
+          {
+            "name": "青柠汁",
+            "amount": 5,
+            "unit": "ml"
+          },
+          {
+            "name": "气泡水",
+            "amount": 90,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "杯中放冰，加入橙汁与青柠汁。"
+          },
+          {
+            "seq": 2,
+            "text": "沿杯壁注入气泡水，最后淋上浓缩咖啡。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "椰子冷萃"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "椰青冷萃",
+        "name_en": "Coconut Water Cold Brew",
+        "category": "coffee",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "即饮冷萃咖啡",
+            "amount": 90,
+            "unit": "ml"
+          },
+          {
+            "name": "椰子水",
+            "amount": 120,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 80,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "冰块和椰子水入杯。"
+          },
+          {
+            "seq": 2,
+            "text": "缓缓倒入冷萃，轻搅。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "苹果咖啡"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "苹果肉桂冰咖啡",
+        "name_en": "Apple Cinnamon Iced Coffee",
+        "category": "coffee",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "苹果汁",
+            "amount": 100,
+            "unit": "ml"
+          },
+          {
+            "name": "肉桂糖浆",
+            "amount": 5,
+            "unit": "ml"
+          },
+          {
+            "name": "浓缩咖啡",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "name": "水",
+            "amount": 40,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "用浓缩咖啡搅匀肉桂糖浆。"
+          },
+          {
+            "seq": 2,
+            "text": "杯中加冰、苹果汁和水，再倒入咖啡。"
+          }
+        ]
+      }
+    },
+    {
+      "aliases": [
+        "葡萄柚冷萃"
+      ],
+      "doc": {
+        "schema_version": 1,
+        "name": "西柚冷萃苏打",
+        "name_en": "Grapefruit Cold Brew Soda",
+        "category": "coffee",
+        "lang": "zh-CN",
+        "tags": [
+          "iced",
+          "build"
+        ],
+        "base_servings": 1,
+        "ingredients": [
+          {
+            "name": "即饮冷萃咖啡",
+            "amount": 80,
+            "unit": "ml"
+          },
+          {
+            "name": "西柚汁",
+            "amount": 60,
+            "unit": "ml"
+          },
+          {
+            "name": "苏打水",
+            "amount": 80,
+            "unit": "ml"
+          },
+          {
+            "name": "蜂蜜糖浆",
+            "amount": 8,
+            "unit": "ml"
+          },
+          {
+            "name": "冰块",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "seq": 1,
+            "text": "西柚汁和糖浆搅匀后加冰。"
+          },
+          {
+            "seq": 2,
+            "text": "倒入冷萃，再轻轻注入苏打水。"
+          }
+        ]
+      }
+    }
+  ]
+}

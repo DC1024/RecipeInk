@@ -33,14 +33,17 @@ function tags() {
   return list.map((k) => opt(k, state.tags.get(k)?.[lang()] || k)).join('')
 }
 export async function searchPage() {
-  document.title = t('联网检索', 'Find recipes') + ' · RecipeInk'
-  let config = (await api('/settings/llm')).config
+  document.title = t('配方检索', 'Find recipes') + ' · RecipeInk'
+  const [settings, installed] = await Promise.all([api('/settings/llm'), api('/packs')])
+  let config = settings.config
+  const packs = installed.items.filter((p) => p.enabled)
   let drafts = [],
     active = 0,
     last = '',
     manual = null
-  main.innerHTML = `<div class="spread titleline"><h1>${t('联网检索', 'Find recipes')}</h1>
- <a class="btn quiet" href="/settings#model" target="_blank" rel="noopener">${icon('settings')}${t('模型设置', 'Model settings')}</a></div>
+  main.innerHTML = `<div class="spread titleline"><h1>${t('配方检索', 'Find recipes')}</h1>
+ <div class="actions"><a class="btn quiet" href="/settings#packs">${icon('book')}${t('管理离线包', 'Manage packs')}</a>
+ <a class="btn quiet" href="/settings#model" target="_blank" rel="noopener">${icon('settings')}${t('模型设置', 'Model settings')}</a></div></div>
  <section class="panel stack tight lookup">
  <form id="lookup" class="stack tight">
  <div class="lookup-row">
@@ -51,8 +54,10 @@ export async function searchPage() {
  <div class="sources"><label>${t('检索来源', 'Recipe source')}<select name="provider" id="provider">
  ${Object.entries(providerNames).map(([k, v]) => opt(k, v)).join('')}</select></label>
  ${controls()}</div>
+ <label id="packFilter" hidden>${t('范围', 'Scope')}<select name="pack_id" id="packChoice">
+ ${opt('', t('全部已启用的包', 'All active packs'))}${packs.map(p => opt(p.pack_id, p.name + ' · v' + p.version)).join('')}</select></label>
  <div class="wrap" id="examples"></div>
- <details><summary>${t('补充描述', 'Additional details')}</summary>
+ <details id="queryDetails"><summary>${t('补充描述', 'Additional details')}</summary>
  <textarea name="description" maxlength="800" aria-label="${t('补充描述', 'Additional details')}" placeholder="${t('仅在调用模型时发送。例如，用冷萃代替浓缩。', 'Used only by the model. For example, use cold brew instead of espresso.')}" rows="2"></textarea></details>
  <div class="spread"><label class="row"><input type="checkbox" name="allow_web" id="allowWeb" ${!config || config.web_enabled ? 'checked' : ''}>${t('允许联网检索', 'Allow web lookup')}</label>
  <button class="quiet" type="button" id="manual">${icon('edit')}${t('改为手填', 'Enter manually')}</button></div>
@@ -73,19 +78,31 @@ export async function searchPage() {
     cocktaildb: ['教父', '金汤力', '玛格丽特'],
     model: [],
   }
+  const requested = new URLSearchParams(location.search).get('pack')
+  if (requested !== null) {
+    $('#provider').value = 'pack'
+    $('#packChoice').value = packs.some(p => p.pack_id === requested) ? requested : ''
+  }
   function privacy() {
     const allowed = !config || config.web_enabled
     const provider = $('#provider').value
-    $('#allowWeb').disabled = !allowed || provider === 'house'
-    $('#allowWeb').parentElement.hidden = provider === 'house'
+    const local = ['house', 'pack'].includes(provider)
+    $('#queryDetails').hidden = local
+    $('#packFilter').hidden = provider !== 'pack' || !packs.length
+    const id = $('#packChoice').value
+    ideas.pack = packs.filter(p => !id || p.pack_id === id).flatMap(p => p.titles).slice(0, id ? 100 : 8)
+    $('#allowWeb').disabled = !allowed || local
+    $('#allowWeb').parentElement.hidden = local
     if (!allowed) $('#allowWeb').checked = false
-    const web = $('#allowWeb').checked && provider !== 'house'
+    const web = $('#allowWeb').checked && !local
     const hints = {
+      pack: packs.length ? t('只查已启用的离线配方包，不联网。支持名称、别名和原料。', 'Search enabled packs by name, alias or ingredient without external requests.')
+        : t('还没有可用的包。点击「管理离线包」安装示例或导入文件。', 'Open Manage packs to install a sample or import a file.'),
       house: t('只查 48 份内置中文配方，不向外部发送请求。', 'Search 48 built-in Chinese recipes without external requests.'),
       auto: web
-        ? t('先查内置配方和中文公开源。未命中时，鸡尾酒可查 TheCocktailDB，最后按需调用已配置的模型。',
-            'Search built-in and public recipes. Fallbacks include TheCocktailDB for cocktails, then your configured model.')
-        : t('已关闭联网，仅查内置配方，不调用模型。', 'Web lookup is off. Built-in recipes only, no model calls.'),
+        ? t('先查离线包、内置配方和中文公开源。未命中时，鸡尾酒可查 TheCocktailDB，最后按需调用已配置的模型。',
+            'Search packs, built-in and public recipes. Fallbacks include TheCocktailDB for cocktails, then your configured model.')
+        : t('已关闭联网，仅查离线包和内置配方，不调用模型。', 'Web lookup is off. Packs and built-in recipes only, no model calls.'),
       howtodrink: t('中文鸡尾酒、茶饮和特调，按名称查询。', 'Chinese cocktails, teas and more by name.'),
       howtocook: t('中文茶饮、果饮及家常特调，按名称查询。', 'Chinese teas, fruit drinks and home recipes by name.'),
       twobrew: t('按器具查咖啡配方，查看分段计时和注水量。', 'Coffee recipes by brewer with timed steps and water volumes.'),
@@ -93,7 +110,7 @@ export async function searchPage() {
       model: config?.model ? t('将检索条件发送给配置的模型。', 'Sends search criteria to your configured model. ') + config.model
         : notices.model_missing,
     }
-    const blocked = !web && !['model', 'auto', 'house'].includes(provider)
+    const blocked = !web && !['model', 'auto', 'house', 'pack'].includes(provider)
     $('#privacy').textContent = blocked ? notices.web_disabled : hints[provider]
     const list = provider === 'auto' && !web ? ideas.house : ideas[provider]
     $('#examples').innerHTML = list.map((name) =>
@@ -219,10 +236,11 @@ export async function searchPage() {
     return {
       query: f.query.trim(),
       provider: f.provider,
+      pack_id: f.provider === 'pack' && f.pack_id ? f.pack_id : null,
       description: f.description.trim(),
       method: f.method || null,
       category: f.category || null,
-      allow_web: $('#allowWeb').checked,
+      allow_web: !$('#allowWeb').disabled && $('#allowWeb').checked,
       localization: options($('#lookup')),
     }
   }
@@ -239,6 +257,7 @@ export async function searchPage() {
   })
   on('#allowWeb', privacy, 'change')
   on('#provider', privacy, 'change')
+  on('#packChoice', privacy, 'change')
   on(
     '#lookup',
     async (e) => {

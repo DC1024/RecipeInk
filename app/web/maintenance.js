@@ -3,7 +3,7 @@ import { $, api, modal, on, t, toast } from './ui.js'
 export function maintenance(refreshUsage) {
   const area = $('#maintenance')
   area.innerHTML = `<h2>${t('备份与恢复', 'Backup & restore')}</h2>
-  <p class="muted">${t('完整备份包含配方历史、个人记录、组合、设备设置和保存的展示。请私下保存 ZIP，并另行保管密钥保护文件。', 'Includes history, personal notes, collections, devices and saved displays. Keep the ZIP private and store the key file separately.')}</p>
+  <p class="muted">${t('完整备份包含配方历史、个人记录、词典、离线包、组合、设备设置和保存的展示。请私下保存 ZIP，并另行保管密钥保护文件。', 'Includes history, personal notes, dictionaries, packs, collections, devices and saved displays. Keep the ZIP private and store the key file separately.')}</p>
   <div class="actions"><button class="primary" id="backup">${t('下载完整备份', 'Download backup')}</button>
   <button id="chooseBackup">${t('从备份恢复', 'Restore from ZIP')}</button></div>
   <input type="file" accept=".zip,application/zip" id="restoreFile" hidden>
@@ -94,6 +94,8 @@ export function maintenance(refreshUsage) {
         )
         const labels = {
           recipes: t('配方', 'Recipes'),
+          terms: t('自定义词条', 'Custom terms'),
+          packs: t('离线配方包', 'Offline packs'),
           versions: t('保留版本', 'Versions'),
           collections: t('常用组合', 'Collections'),
           targets: t('目标', 'Targets'),

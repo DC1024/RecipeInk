@@ -382,7 +382,8 @@
                 "llm",
                 "public_api",
                 "import",
-                "builtin"
+                "builtin",
+                "pack"
               ]
             }
           },
@@ -7298,6 +7299,30 @@
       "RestorePlan": {
         "additionalProperties": false,
         "properties": {
+          "terms": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Terms",
+            "type": "integer"
+          },
+          "packs": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Packs",
+            "type": "integer"
+          },
+          "current_terms": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Current Terms",
+            "type": "integer"
+          },
+          "current_packs": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Current Packs",
+            "type": "integer"
+          },
           "versions": {
             "maximum": 9223372036854775807,
             "minimum": 0,
@@ -7378,6 +7403,10 @@
           }
         },
         "required": [
+          "terms",
+          "packs",
+          "current_terms",
+          "current_packs",
           "versions",
           "displays",
           "current_recipes",
@@ -7719,6 +7748,7 @@
                 "enum": [
                   "auto",
                   "house",
+                  "pack",
                   "howtodrink",
                   "howtocook",
                   "twobrew",
@@ -7733,6 +7763,19 @@
             ],
             "default": null,
             "title": "Provider"
+          },
+          "pack_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Id"
           },
           "localization": {
             "anyOf": [
@@ -8025,7 +8068,8 @@
               "llm",
               "public_api",
               "import",
-              "builtin"
+              "builtin",
+              "pack"
             ],
             "title": "Origin",
             "type": "string"
@@ -8038,7 +8082,8 @@
                   "howtocook",
                   "twobrew",
                   "cocktaildb",
-                  "house"
+                  "house",
+                  "pack"
                 ],
                 "type": "string"
               },
@@ -8048,6 +8093,48 @@
             ],
             "default": null,
             "title": "Provider"
+          },
+          "pack_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Id"
+          },
+          "pack_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Name"
+          },
+          "pack_version": {
+            "anyOf": [
+              {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pack Version"
           },
           "mode": {
             "anyOf": [

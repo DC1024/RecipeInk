@@ -391,5 +391,5 @@ class Workflows(unittest.TestCase):
             create_app(root)
         self.assertEqual(len(list(root.glob("recipeink.v4-*.db"))), 1)
         with closing(sqlite3.connect(path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
             self.assertEqual(db.execute("SELECT history_limit FROM settings").fetchone()[0], 9)

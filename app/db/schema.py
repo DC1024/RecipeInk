@@ -41,7 +41,7 @@ def connect(path: Path) -> sqlite3.Connection:
 
 
 def migrate(path: Path) -> None:
-    """Open only a fresh or recognized RecipeInk database. Back up existing revisions 1–4."""
+    """Open only a fresh or recognized RecipeInk database. Back up existing revisions 1–5."""
     from contextlib import closing
     from uuid import uuid4
 
@@ -51,16 +51,17 @@ def migrate(path: Path) -> None:
         if fresh:
             initialize_empty(db)
             rev = 1
-        if rev not in (1, 2, 3, 4, 5):
+        if rev not in (1, 2, 3, 4, 5, 6):
             raise RuntimeError("Unsupported database revision")
         recorded = [row[0] for row in db.execute("SELECT revision FROM schema_migrations ORDER BY revision")]
         if recorded != list(range(1, rev + 1)):
             raise RuntimeError("Inconsistent migration record")
-        if rev < 5:
+        if rev < 6:
             if not fresh:
                 with closing(sqlite3.connect(path.with_suffix(f".v{rev}-{uuid4().hex}.db"))) as backup:
                     db.backup(backup)
-            scripts = ("002_confirmations.sql", "003_display.sql", "004_capture.sql", "005_pull.sql")[rev - 1:]
+            scripts = ("002_confirmations.sql", "003_display.sql", "004_capture.sql", "005_pull.sql",
+                       "006_offline.sql")[rev - 1:]
             ddl = "\n".join(Path(__file__).with_name("migrations").joinpath(f).read_text()
                             for f in scripts)
             db.executescript("BEGIN IMMEDIATE;\n" + ddl + "\nCOMMIT;")

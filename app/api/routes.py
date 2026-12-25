@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 from app.api import models as m
+from app.domain import offline as o
 from app.domain.catalog import Slot
 from app.domain.display import Confirm, Manifest, NextFrame, PlanRequest, Preview, Publication
 from app.domain.recipe import Recipe, RecipeRef, RecipeVersion
@@ -66,6 +67,19 @@ def catalogue() -> list[Operation]:
     add("GET", "/api/tags", "tags", "读取标签与推荐规则", out=m.TagMap, access="public")
     add("POST", "/api/slots", "addSlot", "新增全局参数定义", body=Slot, out=Slot, created=True)
     add("PUT", "/api/ingredient-aliases", "setAlias", "确认单个原料别名", body=m.Alias)
+    dictionary = s + "/dictionary"
+    packs = "/api/packs"
+    pack = packs + "/{pack_id}"
+    add("GET", dictionary, "readDictionary", "读取自定义词典", out=o.DictionaryState)
+    add("PUT", dictionary, "setDictionary", "保存自定义词典", body=o.DictionaryState, out=o.DictionaryState)
+    add("POST", dictionary + "/preview", "mergeDictionary", "预览合并词典", body=o.Glossary, out=o.MergePreview)
+    add("GET", packs, "listPacks", "列出离线配方包", out=o.PackList)
+    add("POST", packs + "/build", "buildPack", "用已收录配方制作配方包", body=o.BuildPack, out=o.Pack)
+    add("POST", packs + "/preview", "previewPack", "预览离线配方包", body=o.Pack, out=o.PackPreview)
+    add("POST", packs, "installPack", "安装或升级配方包", body=o.Install)
+    add("GET", pack, "getPack", "导出离线配方包", out=o.Pack)
+    add("PUT", pack, "togglePack", "启用或停用配方包", body=o.Toggle)
+    add("DELETE", pack, "removePack", "卸载配方包", body=o.Remove)
     add("POST", "/api/localize", "localize", "预览配方本地化", body=m.LocalizeRequest, out=m.Localized)
     add("POST", "/api/search", "search", "查找临时候选", body=m.Search, out=m.SearchResult)
     add("POST", r + "/capture", "capture", "幂等收录编辑后的候选", body=m.Capture, out=RecipeRef, created=True)
@@ -158,3 +172,13 @@ M6_OPERATIONS = M4_OPERATIONS | {"localize"}
 
 def m6_catalogue():
     return [op for op in catalogue() if op.name in M6_OPERATIONS]
+
+
+M8_OPERATIONS = M6_OPERATIONS | frozenset("""
+    readDictionary setDictionary mergeDictionary listPacks buildPack previewPack
+    installPack getPack togglePack removePack
+""".split())
+
+
+def m8_catalogue():
+    return [op for op in catalogue() if op.name in M8_OPERATIONS]

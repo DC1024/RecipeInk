@@ -264,7 +264,7 @@ from the requested style, category or dictionary. Include explicitly stated tags
 Dictionary format: key -> [kind, unit, scope, allowed choices]. """
     return [{"role": "system", "content": system + json.dumps(
                 {"tags": [t.key for t in catalog.tags], "parameters": slot_types}, separators=(",", ":"))},
-            {"role": "user", "content": query.model_dump_json(exclude={"allow_web", "localization", "provider"}, exclude_none=True)}]
+            {"role": "user", "content": query.model_dump_json(exclude={"allow_web", "localization", "provider", "pack_id"}, exclude_none=True)}]
 
 
 def web_parameters(config, allowed):

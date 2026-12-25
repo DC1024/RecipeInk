@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:recipeink:dictionary:v1",
+  "$defs": {
+    "Term": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "drink",
+            "ingredient",
+            "term",
+            "phrase"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Target",
+          "type": "string"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "measure": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "liquid",
+            "keep"
+          ],
+          "title": "Measure",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "source",
+        "target"
+      ],
+      "title": "Term",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "terms": {
+      "items": {
+        "$ref": "#/$defs/Term"
+      },
+      "maxItems": 500,
+      "title": "Terms",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "terms"
+  ],
+  "title": "Glossary",
+  "type": "object"
+}
