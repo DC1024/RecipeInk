@@ -2556,6 +2556,23 @@
         "title": "Ingredient",
         "type": "object"
       },
+      "InkPhoto": {
+        "additionalProperties": false,
+        "description": "256 square, two 4-bit gray samples per byte, high nibble first.",
+        "properties": {
+          "gray4": {
+            "maxLength": 43692,
+            "minLength": 43692,
+            "title": "Gray4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gray4"
+        ],
+        "title": "InkPhoto",
+        "type": "object"
+      },
       "Listing_HistoryEntry_": {
         "additionalProperties": false,
         "properties": {
@@ -2914,6 +2931,30 @@
               }
             ],
             "default": null
+          },
+          "illustration": {
+            "anyOf": [
+              {
+                "enum": [
+                  "none",
+                  "latte",
+                  "coffee",
+                  "tea",
+                  "cocktail",
+                  "tall",
+                  "rocks"
+                ],
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/InkPhoto"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Illustration"
           }
         },
         "required": [

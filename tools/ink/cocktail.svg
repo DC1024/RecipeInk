@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+<defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+    <path stroke="black" stroke-width="1.6" d="M0 0V5"/>
+  </pattern>
+</defs>
+<g fill="white" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path stroke-width="2" d="M30 208h176m-189 6h52m66 1h86m-156 5h102"/>
+  <ellipse cx="119" cy="199" rx="52" ry="10" fill="url(#hatch)"/>
+  <path d="M28 60h182l-86 73v53q0 6 31 12-34 6-72 0 31-5 31-12v-53Z"/>
+  <path d="M48 70h142l-71 61Z" fill="url(#hatch)"/>
+  <ellipse cx="119" cy="60" rx="91" ry="10"/>
+  <ellipse cx="119" cy="63" rx="78" ry="5" stroke-width="1.5" fill="#111"/>
+  <path d="M64 80l51 43m14-12 35-31" stroke-width="4"/>
+  <path d="M110 95l66-79" stroke-width="4"/>
+  <g transform="translate(130 72) rotate(35)"><ellipse rx="18" ry="12"/><ellipse cx="8" rx="6" ry="9" fill="#111"/></g>
+  <g transform="translate(153 44) rotate(35)"><ellipse rx="18" ry="12"/><ellipse cx="8" rx="6" ry="9" fill="#111"/></g>
+</g>
+</svg>

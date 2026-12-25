@@ -1,3 +1,4 @@
+import { artwork } from './ink.js'
 import {
   $,
   all,
@@ -153,8 +154,8 @@ export function read(doc, heading = true) {
   const section = (k, v) => (v ? `<div><h3>${k}</h3>${v}</div>` : '')
   return `<div class="read stack roomy">
  ${heading ? `<h2>${title(doc) || t('未命名配方', 'Untitled')}</h2>` : ''}
- <div class="wrap">${category(doc.category)}${doc.tags.map((k) => `<span class="tag">${label(k)}</span>`).join('')}
- ${doc.base_servings ? `<span class="pill">${doc.base_servings} ${t('份', 'servings')}</span>` : ''}</div>
+ <div class="spread read-ink"><div class="wrap">${category(doc.category)}${doc.tags.map((k) => `<span class="tag">${label(k)}</span>`).join('')}
+ ${doc.base_servings ? `<span class="pill">${doc.base_servings} ${t('份', 'servings')}</span>` : ''}</div>${artwork(doc)}</div>
  ${filled(doc.description) ? `<p>${esc(doc.description)}</p>` : ''}
  ${section(t('原料', 'Ingredients'), ingredients)}${section(t('预制组件', 'Components'), components)}
  ${section(t('制作参数', 'Parameters'), properties)}${ratioNote(doc) ? `<div class="warn">${ratioNote(doc)}</div>` : ''}${section(t('制作步骤', 'Steps'), steps)}
@@ -255,6 +256,7 @@ function differences(doc, now) {
     name: t('名称', 'Name'),
     name_en: t('英文名', 'English name'),
     category: t('类别', 'Category'),
+    illustration: t('饮品插画', 'Drink illustration'),
     base_servings: t('份数', 'Servings'),
     description: t('描述', 'Description'),
     tags: t('标签', 'Tags'),
@@ -287,9 +289,13 @@ export async function historyPage(item, offset = 0) {
    )
    .join('')}
  ${pageButtons(list, 12)}</section></div>`
+  // The initial version can arrive after a later click, especially with photos.
+  let request = 0
   async function choose(v) {
+    const chosen = ++request
     const version = await api(base + '/' + v),
       current = v === item.version
+    if (chosen !== request) return
     all('[data-version]').forEach((b) => b.classList.toggle('active', Number(b.dataset.version) === v))
     $('#selected').innerHTML = `<div class="actions"><strong>V${v}</strong>
      ${current ? '' : `<button class="primary" id="restore">${t('恢复此版', 'Restore')}</button>`}

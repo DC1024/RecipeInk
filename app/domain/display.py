@@ -84,6 +84,7 @@ class PageOptions(Contract):
     pages: Annotated[tuple[PageKind, ...], Field(min_length=1, max_length=3)] = ("overview",)
     start_page: Positive = 1
     selected_page: Positive | None = None
+    show_illustrations: StrictBool = True
     expand_components: StrictBool = False
     acknowledge_summary: StrictBool = False
 

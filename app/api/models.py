@@ -227,6 +227,9 @@ class BrowserPage(Contract):
     sections: tuple[tuple[str, ...], ...] = ()
     title: str = ""
     together: StrictBool = False
+    # Frozen one-bit PNG thumbnails, aligned with sections. Never a user-supplied URL.
+    illustrations: Annotated[tuple[Annotated[str, Field(max_length=65536, pattern=r"^[A-Za-z0-9+/]+=*$")] | None, ...],
+                             Field(max_length=4)] = ()
 
 
 class Screen(Contract):

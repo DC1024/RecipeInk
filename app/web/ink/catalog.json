@@ -1,0 +1,8 @@
+[
+  {"key":"latte","zh":"冰拿铁","en":"Iced latte","file":"latte.webp","names":["冰拿铁","冰牛奶咖啡","iced latte","iced coffee","iced caffè latte","冰咖啡","冰美式","冷萃","cold brew","冰燕麦拿铁"]},
+  {"key":"tea","zh":"茶杯","en":"Tea","file":"tea.png","names":["茶","抹茶","乌龙","oolong","matcha","tea","chai"],"category":"tea"},
+  {"key":"coffee","zh":"咖啡杯","en":"Coffee","file":"coffee.png","names":["咖啡","手冲","浓缩","拿铁","卡布奇诺","美式","澳白","coffee","latte","espresso","cappuccino","flat white","americano","pour over"],"category":"coffee"},
+  {"key":"tall","zh":"高球杯","en":"Highball","file":"tall.png","names":["莫吉托","金汤力","高球","苏打","柠檬水","mojito","gin & tonic","gin and tonic","highball","lemonade","soda"]},
+  {"key":"rocks","zh":"古典杯","en":"Rocks","file":"rocks.png","names":["教父","威士忌","古典","尼格罗尼","godfather","whisky","whiskey","old fashioned","old-fashioned","negroni"]},
+  {"key":"cocktail","zh":"鸡尾酒杯","en":"Cocktail","file":"cocktail.png","names":["鸡尾酒","马丁尼","玛格丽特","martini","margarita","cocktail"],"category":"cocktail"}
+]

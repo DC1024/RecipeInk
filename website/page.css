@@ -62,12 +62,7 @@ h1 {font-size: clamp(56px, 5.05vw, 76px); color: #123f34; letter-spacing: .01em;
 .ghost {color: var(--brand); border-color: #7d9687}
 .scene {position: absolute; z-index: -1; top: 50%; right: 0; transform: translateY(-50%); width: max(59.4vw, 780px); aspect-ratio: 3 / 2; mask-image: linear-gradient(to right, transparent, #0002 5%, black 18%)}
 .photo {display: block; width: 100%; height: auto}
-.ink {position: absolute; width: 60.55%; height: 52%; left: 14.65%; top: 27.68%; transform: rotate(-.1deg); mix-blend-mode: multiply; stroke: none; filter: grayscale(1)}
-.ink-text {fill: #20221f; font: 500 39px system-ui, sans-serif}
-.ink-title {font: 700 75px var(--serif); letter-spacing: 4px}
-.ink-en {font: 600 24px Georgia, serif; letter-spacing: 5px}
-.ink .rule, .ink .dots {stroke: #292b28; stroke-width: 2}
-.ink .dots {stroke-dasharray: 2 9; stroke-width: 3}
+.ink {position: absolute; width: 60.55%; height: 52%; left: 14.65%; top: 27.68%; object-fit: contain; transform: rotate(-.1deg); mix-blend-mode: multiply}
 .features {background: #fffef9; border-block: 1px solid var(--line)}
 .trio {display: grid; grid-template-columns: repeat(3, 1fr); padding: 42px 0}
 .trio article {display: flex; align-items: flex-start; justify-content: center; gap: clamp(12px, 1.35vw, 24px)}

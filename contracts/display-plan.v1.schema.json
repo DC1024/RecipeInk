@@ -105,6 +105,11 @@
       "default": null,
       "title": "Selected Page"
     },
+    "show_illustrations": {
+      "default": true,
+      "title": "Show Illustrations",
+      "type": "boolean"
+    },
     "expand_components": {
       "default": false,
       "title": "Expand Components",

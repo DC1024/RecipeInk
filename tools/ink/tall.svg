@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+<defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+    <path stroke="black" stroke-width="1.6" d="M0 0V5"/>
+  </pattern>
+</defs>
+<g fill="white" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path stroke-width="2" d="M30 208h176m-189 6h52m66 1h86m-156 5h102"/>
+  <path d="M65 49h110l-12 150q-4 16-86 0Z"/>
+  <path d="M73 74h94l-10 115q-39 12-74 0Z" fill="url(#hatch)"/>
+  <ellipse cx="120" cy="49" rx="55" ry="10"/>
+  <ellipse cx="120" cy="75" rx="47" ry="9" stroke-width="2"/>
+  <path d="M105 180 149 13h33v7h-27l-44 161Z"/>
+  <circle cx="78" cy="56" r="35"/><circle cx="78" cy="56" r="29" fill="url(#hatch)"/>
+  <path stroke="#111" d="M78 28v56M50 56h56m-47-20 38 40M59 76l38-40"/>
+  <g transform="rotate(-14 125 120)">
+  <rect x="111" y="114" width="39" height="39" rx="7"/>
+  <path d="M117 133v-12h14m13 18v8h-15" fill="none"/>
+  </g>
+  <rect x="93" y="85" width="35" height="32" rx="7" transform="rotate(22 112 99)"/>
+  <path d="M82 107l5 64m68-76-2 18m-4 50-1 14" stroke-width="4"/>
+  <circle cx="98" cy="139" r="4"/><circle cx="129" cy="173" r="5"/><circle cx="146" cy="91" r="3"/>
+</g>
+</svg>

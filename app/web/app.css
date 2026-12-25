@@ -1466,3 +1466,29 @@ textarea {
     padding: 12px;
   }
 }
+
+/* Local monochrome illustrations */
+.ink-choice {
+  display: grid;
+  grid-template-columns: min(28%, 108px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+#inkSample {
+  aspect-ratio: 1;
+  background: #faf9f3;
+  border: 1px solid #e5e4db;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  text-align: center;
+}
+.drink-ink {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.read-ink .drink-ink {width: min(32%, 132px); flex: none}
+.read-ink .wrap {flex: 1}
+#artError:empty {display: none}

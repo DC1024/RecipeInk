@@ -7,15 +7,16 @@ import sys
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
-SCREENS = ("library", "together-workbench", "together-landscape", "together-portrait")
+SCREENS = ("library", "ink-latte", "ink-workbench", "together-workbench", "together-landscape", "together-portrait")
 FILES = {
     "index.html": SITE / "index.html",
     "page.css": SITE / "page.css",
     "page.js": SITE / "page.js",
     "assets/mark.svg": ROOT / "app/web/mark.svg",
+    "assets/latte.webp": ROOT / "app/web/ink/latte.webp",
     **{f"assets/{name}.png": ROOT / f"docs/screens/{name}.png" for name in SCREENS},
     **{f"assets/{name}": SITE / "assets" / name
-       for name in ("table.webp", "latte.webp", "serif.woff2", "FONT-LICENSE.txt")},
+       for name in ("table.webp", "serif.woff2", "FONT-LICENSE.txt")},
 }
 
 

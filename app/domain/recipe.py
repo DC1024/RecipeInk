@@ -1,4 +1,5 @@
 """Canonical recipe documents. Missing facts are never synthesized here."""
+from base64 import b64decode, b64encode
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator, model_validator
@@ -80,6 +81,19 @@ class Source(Contract):
     url: Text | None = None
 
 
+class InkPhoto(Contract):
+    """256 square, two 4-bit gray samples per byte, high nibble first."""
+    gray4: Annotated[str, Field(min_length=43692, max_length=43692)]
+
+    @field_validator("gray4")
+    @classmethod
+    def fixed_raster(cls, value):
+        raw = b64decode(value, validate=True)
+        if len(raw) != 256 * 256 // 2 or b64encode(raw).decode() != value:
+            raise ValueError("invalid gray4 image")
+        return value
+
+
 class Recipe(Contract):
     schema_version: Literal[1]
     name: Name
@@ -96,6 +110,8 @@ class Recipe(Contract):
     custom_slots: tuple[CustomSlot, ...] = ()
     notes: Text = ""
     source: Source | None = None
+    # Missing on older documents. Null selects a local illustration automatically.
+    illustration: Literal["none", "latte", "coffee", "tea", "cocktail", "tall", "rocks"] | InkPhoto | None = None
 
     @model_validator(mode="after")
     def unambiguous(self):

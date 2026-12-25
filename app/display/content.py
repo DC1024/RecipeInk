@@ -13,6 +13,7 @@ class Row:
     kind: str
     text: str
     path: str
+    amount: str = ""
 
 
 @dataclass(frozen=True)
@@ -243,9 +244,9 @@ class Content:
         used = set()
         by_stage = False
 
-        def add(kind, text, path):
+        def add(kind, text, path, amount=""):
             if present(text):
-                rows.append(Row(kind, text.strip(), prefix + path))
+                rows.append(Row(kind, text.strip(), prefix + path, amount))
 
         for obj, path, kind in self.ingredients(doc):
             self.collect(obj, factor, position, prefix + path, name, refs, {selected.recipe_id})
@@ -259,7 +260,8 @@ class Content:
             if amount is None and each not in (None, 1) and obj.scale_mode in ("manual", "linear") and display:
                 display += t("（原量待核）", " (check original)")
             title = join(obj.name, obj.spec, obj.prep)
-            add("ingredient", join(f"{title}  {display}".strip(), obj.note, getattr(obj, "detail", None)), path)
+            text = join(f"{title}  {display}".strip(), obj.note, getattr(obj, "detail", None))
+            add("ingredient", text, path, display if display and text == f"{title}  {display}" else "")
         for j, p in enumerate(doc.params):
             if not present(p.value) or p.key in used:
                 continue

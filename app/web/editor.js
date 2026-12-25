@@ -1,3 +1,4 @@
+import { artwork, bindInk, inkEditor } from './ink.js'
 import {
   $,
   all,
@@ -185,6 +186,7 @@ export function editor(item, review = null) {
           'Add any parameter. Empty values stay off the card.',
         )
     $('#draft').innerHTML = read(clean())
+    $('#inkSample').innerHTML = artwork(doc) || '<span>' + t('无配图', 'No image') + '</span>'
     $('#ratio-hint').textContent = ratioNote(doc)
     timeline(doc).forEach((r, i) => {
       const text = [
@@ -265,7 +267,8 @@ export function editor(item, review = null) {
          `<button type="button" data-tag="${esc(k)}" class="chip ${doc.tags.includes(k) ? 'active' : ''}" aria-pressed="${doc.tags.includes(k)}">${label(k)}</button>`,
      )
      .join('')}</div></div>
-   ${area('description', t('描述', 'Description'))}</section>
+   ${area('description', t('描述', 'Description'))}
+   ${inkEditor(doc)}</section>
    ${collection('ingredients', t('原料', 'Ingredients'), t('添加原料', 'Add ingredient'), doc.ingredients, (r, k) => ingredient(doc, r, k))}
    ${review && !review.manual ? '' : parametersPanel}
    ${collection('steps', t('制作步骤', 'Steps'), t('添加步骤', 'Add step'), doc.steps, (r, k, i) => step(doc, r, k, i))}
@@ -377,6 +380,11 @@ export function editor(item, review = null) {
       },
       true,
     )
+    bindInk(doc, () => {
+      changed()
+      draw()
+      $('#artChoice').focus({ preventScroll: true })
+    })
     on('#editor', save, 'submit')
     preview()
     scrollTo(0, y)

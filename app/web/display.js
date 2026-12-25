@@ -25,6 +25,7 @@ const blank = () => ({
   quantity_view: 'per_serving',
   start_page: 1,
   selected_page: null,
+  show_illustrations: true,
   expand_components: false,
   acknowledge_summary: false,
 })
@@ -304,6 +305,8 @@ function settings() {
  <label>${t('版式', 'Layout')}${choice('layout', layouts, options.layout)}</label>
  ${items.length > 1 ? `<label class="full">${t('主杯', 'Primary drink')}<select id="primary">${items.map((x, i) => opt(i + 1, i + 1 + ' · ' + title(x), options.primary_position)).join('')}</select></label>` : ''}
  </div>
+ <label class="row"><input id="artEnabled" type="checkbox" ${options.show_illustrations !== false ? 'checked' : ''}>${t('显示饮品插画', 'Show drink illustrations')}</label>
+ <small>${t('文字优先。空间不足、备料页和极简总览不配图。', 'Text comes first. Images hide on tight pages, prep lists and minimal overviews.')}</small>
  ${hint ? `<small id="layoutHint">${hint}</small>` : ''}
  <div id="sections">${order
    .map(
@@ -322,6 +325,7 @@ function settings() {
     amount: 'quantity_view',
     layout: 'layout',
     primary: 'primary_position',
+    artEnabled: 'show_illustrations',
     expand: 'expand_components',
     summary: 'acknowledge_summary',
   })) {

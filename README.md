@@ -6,15 +6,16 @@ RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上�
 
 - **配方留在本地**　SQLite 保存配方、历史版本和私人记录。手动录入、本地搜索和制卡都无需模型密钥。
 - **多饮品同屏**　添加第二款饮品后默认同屏，每页最多四款。可按杯数汇总备料，未填的参数自动隐藏。
+- **饮品插画**　按名称或类别匹配六款内置插画，也可以上传照片。文字优先，放不下时自动隐藏。
 - **多种屏幕**　支持横竖屏网页阅读、黑白 PNG 导出和兼容客户端取图。实体墨水屏需按型号验证，可先用浏览器模拟。
 
 ## 功能截图
 
-| 三款饮品同屏 · 800×480 | 触摸屏模拟器 · 翻页与刷新 |
+| 三款饮品同屏 · 800×480 | 冰拿铁插画 · 800×480 |
 | --- | --- |
-| [![金汤力、莫吉托和教父的单页总览](docs/screens/together-landscape.png)](docs/screens/together-landscape.png) | [![三款饮品共四杯的触摸屏模拟](docs/screens/m4-touch.png)](docs/screens/m4-touch.png) |
+| [![金汤力、莫吉托和教父的单页总览](docs/screens/ink-together.png)](docs/screens/ink-together.png) | [![示例冰拿铁的黑白制作卡](docs/screens/ink-latte.png)](docs/screens/ink-latte.png) |
 
-[配方库](docs/screens/library.png) · [制作台](docs/screens/together-workbench.png) · [竖屏效果](docs/screens/together-portrait.png) · [单键操作](docs/screens/m4-key-mobile.png)
+[配方库](docs/screens/library.png) · [制作台](docs/screens/together-workbench.png) · [竖屏效果](docs/screens/together-portrait.png) · [竖屏插画](docs/screens/ink-portrait.png) · [触摸屏模拟](docs/screens/m4-touch.png) · [单键操作](docs/screens/m4-key-mobile.png)
 
 ## Docker 快速部署
 

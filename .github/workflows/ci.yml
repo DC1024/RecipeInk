@@ -84,7 +84,7 @@ jobs:
       - name: Test editor, reader, lookup, device and recovery
         run: |
           chromium --version
-          for suite in browser_test browser_m2 browser_m3 browser_m4; do
+          for suite in browser_test browser_m2 browser_m3 browser_m4 browser_ink; do
             python -m "tools.$suite"
           done
 

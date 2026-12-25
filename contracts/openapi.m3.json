@@ -3578,6 +3578,24 @@
             "default": false,
             "title": "Together",
             "type": "boolean"
+          },
+          "illustrations": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "maxLength": 65536,
+                  "pattern": "^[A-Za-z0-9+/]+=*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 4,
+            "title": "Illustrations",
+            "type": "array"
           }
         },
         "required": [
@@ -4119,6 +4137,11 @@
             ],
             "default": null,
             "title": "Selected Page"
+          },
+          "show_illustrations": {
+            "default": true,
+            "title": "Show Illustrations",
+            "type": "boolean"
           },
           "expand_components": {
             "default": false,
@@ -4899,6 +4922,23 @@
         "title": "Ingredient",
         "type": "object"
       },
+      "InkPhoto": {
+        "additionalProperties": false,
+        "description": "256 square, two 4-bit gray samples per byte, high nibble first.",
+        "properties": {
+          "gray4": {
+            "maxLength": 43692,
+            "minLength": 43692,
+            "title": "Gray4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gray4"
+        ],
+        "title": "InkPhoto",
+        "type": "object"
+      },
       "Issue": {
         "additionalProperties": false,
         "properties": {
@@ -5543,6 +5583,11 @@
             "default": null,
             "title": "Selected Page"
           },
+          "show_illustrations": {
+            "default": true,
+            "title": "Show Illustrations",
+            "type": "boolean"
+          },
           "expand_components": {
             "default": false,
             "title": "Expand Components",
@@ -5703,6 +5748,11 @@
             ],
             "default": null,
             "title": "Selected Page"
+          },
+          "show_illustrations": {
+            "default": true,
+            "title": "Show Illustrations",
+            "type": "boolean"
           },
           "expand_components": {
             "default": false,
@@ -6076,6 +6126,30 @@
               }
             ],
             "default": null
+          },
+          "illustration": {
+            "anyOf": [
+              {
+                "enum": [
+                  "none",
+                  "latte",
+                  "coffee",
+                  "tea",
+                  "cocktail",
+                  "tall",
+                  "rocks"
+                ],
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/InkPhoto"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Illustration"
           }
         },
         "required": [

@@ -47,7 +47,7 @@ function updateWake() {
 }
 // Fonts and controls differ by reader. Fit to the actual viewport, then allow
 // scrolling rather than clipping text or shrinking below a legible size.
-function fitOverview() {
+function fitText() {
   const body = document.body
   body.style.removeProperty('font-size')
   body.classList.remove('flat')
@@ -65,6 +65,16 @@ function fitOverview() {
     else high = px - 1
   }
   body.style.fontSize = low + 'px'
+}
+function fitOverview() {
+  main.classList.remove('with-ink', 'small-ink')
+  fitText()
+  if (!main.querySelector('img')) return
+  // Artwork cannot cost the reader any text size or extra scrolling.
+  const budget = Math.max(innerHeight, document.body.scrollHeight) + 1
+  main.classList.add('with-ink')
+  if (document.body.scrollHeight > budget) main.classList.add('small-ink')
+  if (document.body.scrollHeight > budget) main.classList.remove('with-ink')
 }
 let resizeFrame
 window.addEventListener('resize', () => {
@@ -85,6 +95,13 @@ function render() {
   actions.hidden = !interactive
   page.sections.forEach(([title, ...lines], i) => {
     const section = element('section', '', main)
+    const ink = page.illustrations?.[i]
+    if (ink) {
+      const image = element('img', '', section)
+      image.alt = ''
+      image.width = image.height = 256
+      image.src = 'data:image/png;base64,' + ink
+    }
     const heading = element('h1', '', section)
     const detail = pages.findIndex(
       (p) => p.kind === 'details' && p.positions.includes(page.positions[i]),

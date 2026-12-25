@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+<defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+    <path stroke="black" stroke-width="1.6" d="M0 0V5"/>
+  </pattern>
+</defs>
+<g fill="white" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path stroke-width="2" d="M30 208h176m-189 6h52m66 1h86m-156 5h102"/>
+  <ellipse cx="117" cy="181" rx="97" ry="27"/>
+  <ellipse cx="117" cy="180" rx="87" ry="20" fill="url(#hatch)" stroke-width="2"/>
+  <path d="M174 108C229 83 229 146 170 160l-1-12c47-16 43-47 7-28Z"/>
+  <path d="M39 99Q38 169 92 181v5q24 7 49 0v-6q44-19 45-81Z"/>
+  <path fill="url(#hatch)" stroke="none" d="M43 107Q51 173 96 181l42 2Q59 167 69 110ZM145 110Q150 147 127 168Q169 150 170 105Z"/>
+  <path d="M49 118q6 31 23 42m21 20q23 6 47 0M173 121q-4 19-16 33" fill="none" stroke-width="2"/>
+  <ellipse cx="112" cy="99" rx="73" ry="21"/>
+  <ellipse cx="112" cy="100" rx="66" ry="16" fill="url(#hatch)" stroke-width="2"/>
+  <path d="M109 78C66 80 53 53 55 31c20 8 54 8 54 47Zm6-7c1-20 9-39 49-51-4 34-15 47-49 51Z" fill="url(#hatch)"/>
+  <path d="M73 48q32 22 45 45m-6-14q6-16 37-40m-5 58q11-8 15 8t-3 33" fill="none"/>
+  <path d="M147 144l10-10 13 6 8 25-22 7Z"/><path d="M156 151l9-3m-7 9 8-2" stroke-width="2"/>
+</g>
+</svg>

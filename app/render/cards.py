@@ -1,7 +1,7 @@
 """Font-measured reading pages. Layout is finished before a single canvas is allocated."""
 import io
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -11,7 +11,8 @@ from app.api.models import BrowserPage
 from app.display.content import Card, Row
 from app.domain.display import HitBox, Page
 from app.render.geometry import native_point
-from app.domain.recipe import Issue
+from app.render.ink import artwork, raster, thumbnail
+from app.domain.recipe import InkPhoto, Issue
 from app.errors import Problem
 
 FONT_DIR = Path(__file__).resolve().parents[1] / "resources/fonts"
@@ -74,6 +75,7 @@ class Mark:
     px: int
     value: str
     bold: bool = False
+    leader_end: int = 0
 
 
 @dataclass
@@ -82,6 +84,7 @@ class Panel:
     marks: list[Mark]
     visible: list[Row]
     omitted: tuple[Row, ...] = ()
+    ink: tuple[str | InkPhoto, int, int, int] | None = None
 
 
 @dataclass
@@ -206,6 +209,83 @@ class Layout:
             marks.extend(extra)
         return Panel(card, marks, list(card.rows))
 
+    def recipe_columns(self, panel, choice, bounds, free):
+        """Short recipes get a measured amount column and a full-width final step."""
+        rows, marks = panel.visible, panel.marks
+        if (len(rows) < 2 or len(rows) + 1 != len(marks) or free <= 0
+                or rows[-1].kind != "step" or any(not r.amount for r in rows[:-1])):
+            return False
+        x, y, w, h = self.full
+        shift = min(free - 1, h // 4)
+        step = replace(marks[-1], y=marks[-1].y + shift)
+        side = min(480, step.y - y - self.pad, w * 9 // 20)
+        end = x + w - side - self.pad
+        if side < 112 or max(right for right, _, _ in bounds[:-1]) > end:
+            return False
+        group = [replace(marks[0], y=y + shift // 5)]
+        for i, row in enumerate(rows[:-1], 1):
+            mark = marks[i]
+            label = mark.value.removesuffix("  " + row.amount)
+            start = end - int(width(row.amount, mark.px) + 1)
+            if label == mark.value or start - x < width(label, mark.px) + mark.px:
+                return False
+            top = mark.y + shift * (i + 1) // (len(rows) + 1)
+            group.append(replace(mark, y=top, value=label, leader_end=start))
+            group.append(replace(mark, x=start, y=top, value=row.amount))
+        panel.marks = group + [step]
+        panel.ink = (choice, end + self.pad, y, side)
+        return True
+
+    def illustrate(self, panel, rect, multiple=False):
+        """Only decorate a complete panel after its type and line breaks are settled."""
+        if (not self.options.show_illustrations or not panel.card.position or panel.omitted
+                or (multiple and self.options.layout == "minimal")):
+            return
+        choice = artwork(self.content.items[panel.card.position - 1].doc)
+        if choice is None:
+            return
+        x, y, w, h = rect
+        gap = max(6, self.pad // 2)
+        # Measure true ink bounds, including punctuation and overhanging glyphs.
+        bounds = []
+        for mark in panel.marks:
+            box = font(mark.px, mark.bold).getbbox(mark.value, anchor="lt")
+            bounds.append((mark.x + box[2] - min(0, box[0]), mark.y, mark.y + box[3]))
+        free = y + h - max(bottom for _, _, bottom in bounds) - gap
+        if multiple and self.w >= self.h and w < h:
+            side = min(108, w // 2, h // 4, free)
+            if side >= 60:
+                panel.ink = (choice, x + (w - side) // 2, y + h - side, side)
+            return
+        if not multiple and self.h > self.w:
+            side = min(w * 3 // 4, h * 2 // 5, free, 480)
+            if side >= 92:
+                panel.ink = (choice, x + (w - side) // 2, y, side)
+                panel.marks = [replace(m, y=m.y + side + gap) for m in panel.marks]
+            return
+        if not multiple and self.recipe_columns(panel, choice, bounds, free):
+            return
+        # A long step across the bottom can coexist with an illustration above it.
+        maximum = min(132, w // 2, h * 2 // 3) if multiple else min(480, w * 9 // 20, h)
+        minimum = 60 if multiple else 100
+        for side in range(maximum, minimum - 1, -6):
+            start = y
+            spans = []
+            for right, top, bottom in bounds:
+                if right + gap <= x + w - side:
+                    continue
+                if top - gap - start >= side:
+                    spans.append((start, top - gap))
+                start = max(start, bottom + gap)
+            if y + h - start >= side:
+                spans.append((start, y + h))
+            if spans:
+                top, bottom = max(spans, key=lambda span: span[1] - span[0])
+                edge = max((r + gap for r, a, b in bounds if b > top and a < bottom), default=x)
+                left = (edge + 3 * (x + w - side)) // 4
+                panel.ink = (choice, left, (top + bottom - side) // 2, side)
+                return
+
     def rectangles(self, n, style, dense=False):
         x, y, w, h = self.full
         gap = max(4, self.pad // 2) if dense else max(8, self.pad)
@@ -270,6 +350,8 @@ class Layout:
                 rects, rules = self.rectangles(count, style, dense)
                 try:
                     panels = [self.overview_panel(c, r, px, dense, brief) for c, r in zip(group, rects)]
+                    for panel, rect in zip(panels, rects):
+                        self.illustrate(panel, rect, multiple=True)
                     return Sheet("overview", style if style in ("double", "primary", "grid") else "grid", panels, rules)
                 except Overflow:
                     continue
@@ -315,6 +397,16 @@ class Layout:
                                       for s in self.content.items[card.position-1].doc.steps)
         style = "timeline" if timed or self.options.layout == "timeline" else "single"
         for px in self.sizes(True):
+            panel = None
+            try:
+                panel = self.panel(card, self.full, px)
+                if self.options.layout != "double":
+                    self.illustrate(panel, self.full)
+                    if panel.ink:
+                        self.sheets.append(Sheet(kind, style, [panel], []))
+                        return
+            except Overflow:
+                pass
             if (not timed and self.options.layout in ("auto", "double", "primary", "grid")
                     and (len(card.rows) > 5 or self.options.layout == "double")):
                 try:
@@ -322,12 +414,9 @@ class Layout:
                     return
                 except Overflow:
                     pass
-            try:
-                panel = self.panel(card, self.full, px)
+            if panel:
                 self.sheets.append(Sheet(kind, style, [panel], []))
                 return
-            except Overflow:
-                continue
         self.paginate(card, kind, style)
 
     def paginate(self, card, kind, style):
@@ -473,6 +562,10 @@ class Layout:
             if dx+box[2] > self.right or mark.y+box[3] > self.bottom:
                 raise Overflow
             draw.text((dx, mark.y), mark.value, font=face, fill=0, anchor="lt")
+            if mark.leader_end:
+                gap = max(3, mark.px // 4)
+                for x in range(dx + box[2] + gap, mark.leader_end - gap, gap):
+                    draw.circle((x, mark.y + mark.px // 2), max(1, mark.px // 22), fill=0)
 
         header = self.heading(sheet.kind)
         counter = f"{number}/{count}"
@@ -489,7 +582,15 @@ class Layout:
         for rule in sheet.rules:
             draw.line(rule, fill=0, width=1)
         sections, paths, omitted, positions = [], [], [], []
+        illustrations = []
         for panel in sheet.panels:
+            if panel.ink:
+                choice, left, top, side = panel.ink
+                picture = raster(choice, side)
+                img.paste(picture, (left, top))
+                illustrations.append(thumbnail(picture))
+            else:
+                illustrations.append(None)
             for mark in panel.marks:
                 put(mark)
             sections.append((panel.card.title, *(r.text for r in panel.visible)))
@@ -504,6 +605,7 @@ class Layout:
                     layout=sheet.layout, summary=bool(omitted), omitted=omitted, content_paths=paths)
         browser = BrowserPage(page=number, kind=sheet.kind, positions=positions, title=header,
                               together=self.together and len(sections) > 1,
+                              illustrations=illustrations if any(illustrations) else (),
                               sections=sections, lines=tuple(line for group in sections for line in group))
         buffer = io.BytesIO()
         img.point([0]*128+[255]*128, "1").save(buffer, "PNG")

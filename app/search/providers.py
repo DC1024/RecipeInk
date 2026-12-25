@@ -218,6 +218,7 @@ def model_document(row, query, catalog, source):
         raise ValueError
     variant = NAME.validate_python(row["variant_label"])
     data = dict(row["doc"], source=source)
+    data.pop("illustration", None)  # Only local choices can supply artwork.
     data.setdefault("schema_version", 1)
     if not data.get("category"):
         data["category"] = query.category
