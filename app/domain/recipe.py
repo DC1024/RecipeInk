@@ -94,6 +94,12 @@ class InkPhoto(Contract):
         return value
 
 
+class Comparison(Contract):
+    path: Text
+    before: Annotated[str, Field(max_length=10000)]
+    after: Annotated[str, Field(max_length=10000)]
+
+
 class Recipe(Contract):
     schema_version: Literal[1]
     name: Name
@@ -110,6 +116,7 @@ class Recipe(Contract):
     custom_slots: tuple[CustomSlot, ...] = ()
     notes: Text = ""
     source: Source | None = None
+    original_lines: tuple[Comparison, ...] = ()
     # Missing on older documents. Null selects a local illustration automatically.
     illustration: Literal["none", "latte", "coffee", "tea", "cocktail", "tall", "rocks"] | InkPhoto | None = None
 

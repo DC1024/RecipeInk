@@ -1,4 +1,4 @@
-"""RecipeInk M5 HTTP application factory. Importing this module never touches data."""
+"""RecipeInk M6 HTTP application factory. Importing this module never touches data."""
 import hmac
 import json
 import os
@@ -15,7 +15,7 @@ from starlette.exceptions import HTTPException
 
 from app import auth
 from app.api import models as m
-from app.api.routes import M4_OPERATIONS, m4_catalogue
+from app.api.routes import M6_OPERATIONS, m6_catalogue
 from app.api.spec import openapi
 from app.db.library import Library
 from app.db.keywords import Keywords
@@ -49,8 +49,8 @@ def create_app(directory: Path | None = None, *, search_transport=None):
         configured = conn.execute("SELECT credential_hash IS NOT NULL FROM settings").fetchone()[0]
     initial_token = auth.setup_digest(directory, configured)
     attempts = auth.Attempts()
-    app = FastAPI(title="RecipeInk M5", docs_url=None, redoc_url=None, openapi_url=None)
-    catalog = {op.name: op for op in m4_catalogue()}
+    app = FastAPI(title="RecipeInk M6", docs_url=None, redoc_url=None, openapi_url=None)
+    catalog = {op.name: op for op in m6_catalogue()}
     enabled = []
     app.state.keywords = Keywords()
 
@@ -107,7 +107,8 @@ def create_app(directory: Path | None = None, *, search_transport=None):
 
     def library(request: Request):
         operation = catalog[request.scope["route"].operation_id]
-        with transaction(operation.method != "GET" or operation.name == "deleteImpact") as db:
+        write = operation.method != "GET" and operation.name != "localize"
+        with transaction(write or operation.name == "deleteImpact") as db:
             actor = auth.session_actor(db, request)
             if operation.access == "admin" and not actor:
                 raise Problem(401, "login_required")
@@ -321,12 +322,12 @@ def create_app(directory: Path | None = None, *, search_transport=None):
     maintenance.install(app, bind, DB, transaction, directory, usage)
     search.install(app, bind, DB, transaction, directory, search_transport)
 
-    if {op.name for op in enabled} != M4_OPERATIONS:
-        raise RuntimeError("Mismatch between M4 operation catalogue and application")
+    if {op.name for op in enabled} != M6_OPERATIONS:
+        raise RuntimeError("Mismatch between M6 operation catalogue and application")
 
     @app.get("/openapi.json", include_in_schema=False)
     def specification():
-        return openapi(m4_catalogue(), release="M5")
+        return openapi(m6_catalogue(), release="M6")
 
     app.mount("/assets", StaticFiles(directory=WEB), name="web")
 

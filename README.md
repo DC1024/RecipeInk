@@ -5,6 +5,7 @@
 RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上记录咖啡、茶饮和鸡尾酒的做法，选好杯数后，把原料、用量和步骤放到同一张制作卡上。
 
 - **配方留在本地**　SQLite 保存配方、历史版本和私人记录。手动录入、本地搜索和制卡都无需模型密钥。
+- **[配方本地化](https://github.com/DC1024/RecipeInk/wiki/配方本地化)**　检索时将常见原料译成中文，识别分数并换算公制。旧配方可先查看原文对照，再保存新版。
 - **多饮品同屏**　添加第二款饮品后默认同屏，每页最多四款。可按杯数汇总备料，未填的参数自动隐藏。
 - **饮品插画**　按名称或类别匹配六款内置插画，也可以上传照片。文字优先，放不下时自动隐藏。
 - **多种屏幕**　支持横竖屏网页阅读、黑白 PNG 导出和兼容客户端取图。实体墨水屏需按型号验证，可先用浏览器模拟。
@@ -15,7 +16,7 @@ RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上�
 | --- | --- |
 | [![金汤力、莫吉托和教父的单页总览](docs/screens/ink-together.png)](docs/screens/ink-together.png) | [![示例冰拿铁的黑白制作卡](docs/screens/ink-latte.png)](docs/screens/ink-latte.png) |
 
-[配方库](docs/screens/library.png) · [制作台](docs/screens/together-workbench.png) · [竖屏效果](docs/screens/together-portrait.png) · [竖屏插画](docs/screens/ink-portrait.png) · [触摸屏模拟](docs/screens/m4-touch.png) · [单键操作](docs/screens/m4-key-mobile.png)
+[配方库](docs/screens/library.png) · [本地化预览](docs/screens/m6-localize.png) · [制作台](docs/screens/together-workbench.png) · [竖屏效果](docs/screens/together-portrait.png) · [竖屏插画](docs/screens/ink-portrait.png) · [触摸屏模拟](docs/screens/m4-touch.png) · [单键操作](docs/screens/m4-key-mobile.png)
 
 ## Docker 快速部署
 

@@ -5,6 +5,7 @@ from fastapi import Request
 from app import auth
 from app.api import models as m
 from app.errors import Problem
+from app.localization import localize
 from .remote import Remote
 from .service import SearchService
 from .settings import ModelSettings, stored
@@ -28,10 +29,23 @@ def install(app, bind, DB, transaction, directory, transport):
             if auth.session_actor(db, request) != actor:
                 raise Problem(401, "login_required")
 
+    @bind("localize")
+    def preview(lib: DB, body: m.LocalizeRequest):
+        return localize(body.doc, body.options)
+
     @bind("search")
     async def search(request: Request, body: m.Search):
         actor, config, encrypted = await asyncio.to_thread(context, request, service.limit)
         result = await service.candidates(body, config, encrypted)
+        if body.localization:
+            candidates = []
+            for item in result.candidates:
+                review = localize(item.doc, body.localization)
+                candidates.append(item.model_copy(update={
+                    "doc": review.doc, "original_doc": item.doc if review.changes else None,
+                    "warnings": item.warnings + review.warnings,
+                }))
+            result = result.model_copy(update={"candidates": tuple(candidates)})
         await asyncio.to_thread(recheck, request, actor)
         service.remember(actor, result)
         return result

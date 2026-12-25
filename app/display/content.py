@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from app.domain.recipe import Ingredient, present
-from app.domain.rules import measured, printable, water_rows
+from app.domain.quantities import amount_number
+from app.domain.rules import printable, water_rows
 from app.errors import Problem
 
 
@@ -28,7 +29,7 @@ UNITS = {"ml": ("ml", 1), "mL": ("ml", 1), "毫升": ("ml", 1), "L": ("ml", 1000
          "l": ("ml", 1000), "升": ("ml", 1000), "g": ("g", 1), "克": ("g", 1),
          "kg": ("g", 1000), "千克": ("g", 1000)}
 PIECES = {"个", "块", "片", "颗", "枝", "枚", "count", "pcs"}
-UNITS.update({key: (key, 1) for key in PIECES | {"oz", "tsp", "tbsp", "滴", "勺", "份", "serving", "servings"}})
+UNITS.update({key: (key, 1) for key in PIECES | {"oz", "茶匙", "汤匙", "tsp", "tbsp", "滴", "勺", "份", "serving", "servings"}})
 SUPPLIES = {"ice_g": "ice", "ice_count": "ice", "dose_g": "grounds", "water_g": "water",
             "tea_g": "tea", "milk_ml": "milk", "shot_g": "espresso"}
 
@@ -133,7 +134,7 @@ class Content:
             if key in represented:
                 # An unlinked second declaration is never added to the original amount.
                 existing = represented[key]
-                if not any(measured(r.amount) == measured(p.value) and r.unit == unit for r in existing):
+                if not any(amount_number(r.amount) == amount_number(p.value) and r.unit == unit for r in existing):
                     self.warn(join(self.name(doc), self.label(p.key), self.t(
                         "与原料用量重复或冲突，请核对。备料只计原料行。",
                         "Overlapping amounts. Check both fields. Only the ingredient row is counted.")))
@@ -144,7 +145,7 @@ class Content:
             yield item, f"params/{j}", "params"
 
     def scaled(self, item, factor, prep):
-        number = measured(item.amount)
+        number = amount_number(item.amount)
         if item.scale_mode == "fixed" or (item.scale_mode == "prep_only" and not prep):
             return None
         if number is None or factor is None or item.scale_mode == "manual" or item.unit not in UNITS:
@@ -163,7 +164,7 @@ class Content:
             if rid in ancestors:
                 raise Problem(422, "component_cycle")
             child = references[rid]
-            amount = measured(item.amount)
+            amount = amount_number(item.amount)
             if (factor is not None and amount is not None and child.base_servings
                     and item.unit in ("份", "serving", "servings") and item.scale_mode in ("linear", "prep_only")):
                 parts = list(self.ingredients(child))

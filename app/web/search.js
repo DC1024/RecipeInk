@@ -1,3 +1,4 @@
+import { controls, options, originals, cautions } from './localize.js'
 import { $, all, api, cats, esc, icon, main, on, opt, sourceLabel, state, t, lang, title } from './ui.js'
 import { editor, empty } from './editor.js'
 
@@ -44,6 +45,7 @@ export async function searchPage() {
  <label>${t('品类', 'Category')}<select name="category">${opt('', t('自动识别', 'Auto'))}${cats.map((k) => opt(k, state.tags.get(k)?.[lang()] || k)).join('')}</select></label>
  <label>${t('制作手法', 'Method')}<select name="method">${opt('', t('不限', 'Any'))}${tags()}</select></label>
  <button class="primary" type="submit" id="find">${icon('search')}${t('检索', 'Search')}</button></div>
+ ${controls()}
  <details><summary>${t('补充描述', 'Additional details')}</summary>
  <textarea name="description" maxlength="800" aria-label="${t('补充描述', 'Additional details')}" placeholder="${t('例如，用冷萃代替浓缩。只填写本次检索需要的信息。', 'For example, use cold brew instead of espresso.')}" rows="2"></textarea></details>
  <div class="spread"><label class="row"><input type="checkbox" name="allow_web" id="allowWeb" ${!config || config.web_enabled ? 'checked' : ''}>${t('允许联网检索', 'Allow web lookup')}</label>
@@ -54,6 +56,7 @@ export async function searchPage() {
  <div id="message" class="warn" role="status"></div>
  </section>
  <section id="choices" aria-live="polite"></section>
+ <div id="conversion"></div>
  <div id="review"></div>`
   function privacy() {
     const allowed = !config || config.web_enabled
@@ -131,6 +134,25 @@ export async function searchPage() {
     tabs()
     const d = current()
     const host = $('#review')
+    const panel = $('#conversion')
+    panel.replaceChildren()
+    if (d && !d.saved && !d.manual && (d.original_doc || d.warnings.length)) {
+      const action = d.raw ? t('应用本地化', 'Use localized') : t('使用原文', 'Use original')
+      panel.innerHTML = `<section class="panel stack tight">
+        ${d.original_doc ? `<div class="spread"><strong>${d.raw ? t('原文', 'Original') : t('已应用本地化', 'Localized')}</strong>
+        <button class="soft" id="toggleOriginal">${action}</button></div>
+        ${originals(d.localized.original_lines)}` : ''}
+        ${d.raw ? '' : cautions(d.warnings)}</section>`
+      on('#toggleOriginal', () => {
+        if (d.dirty && !confirm(t('切换将丢弃这份候选的编辑，继续吗？', 'Discard edits to this draft and switch?'))) return
+        d.raw = !d.raw
+        d.doc = structuredClone(d.raw ? d.original_doc : d.localized)
+        d.recommended = new WeakSet()
+        d.dirty = false
+        updateDirty()
+        draw()
+      })
+    }
     if (!d) {
       host.replaceChildren()
       return
@@ -151,6 +173,7 @@ export async function searchPage() {
         updateDirty()
       },
       save: async (doc) => {
+        panel.inert = true
         $('#choices').inert = true
         $('#lookup').inert = true
         try {
@@ -166,6 +189,7 @@ export async function searchPage() {
           draw()
           host.scrollIntoView({ block: 'nearest' })
         } finally {
+          panel.inert = false
           $('#choices').inert = false
           $('#lookup').inert = false
         }
@@ -180,6 +204,7 @@ export async function searchPage() {
       method: f.method || null,
       category: f.category || null,
       allow_web: $('#allowWeb').checked,
+      localization: options($('#lookup')),
     }
   }
   on('#manual', () => {
@@ -209,6 +234,7 @@ export async function searchPage() {
       button.textContent = t('检索中…', 'Searching…')
       $('#lookup').inert = true
       $('#choices').inert = true
+      $('#conversion').inert = true
       $('#review').inert = true
       try {
         const { config: latest } = await api('/settings/llm')
@@ -240,6 +266,7 @@ export async function searchPage() {
           return
         drafts = result.candidates.map((d) => ({
           ...d,
+          localized: d.original_doc ? structuredClone(d.doc) : null,
           request: requestId(),
           recommended: new WeakSet(),
         }))
@@ -257,6 +284,7 @@ export async function searchPage() {
         button.innerHTML = icon('search') + t('检索', 'Search')
         $('#lookup').inert = false
         $('#choices').inert = false
+        $('#conversion').inert = false
         $('#review').inert = false
       }
     },

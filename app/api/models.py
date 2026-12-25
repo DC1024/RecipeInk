@@ -6,7 +6,7 @@ from pydantic import AwareDatetime, Field, SecretStr, StrictBool, field_validato
 from app.domain.catalog import Choice, Rule, Slot
 from app.domain.display import DeviceProfile, PageOptions, PlanRequest, Preview
 from app.domain.recipe import (
-    Contract, Index, Issue, Key, Name, Positive, Recipe, RecipeRef, Ref, Text,
+    Comparison, Contract, Index, Issue, Key, Name, Positive, Recipe, RecipeRef, Ref, Text,
 )
 
 T = TypeVar("T")
@@ -127,7 +127,25 @@ class TagMap(Contract):
     rules: tuple[Rule, ...]
 
 
+class LocalizeOptions(Contract):
+    translate: StrictBool = True
+    metric: StrictBool = True
+    ounce: Literal["bar", "us", "imperial", "keep"] = "bar"
+
+
+class LocalizeRequest(Contract):
+    doc: Recipe
+    options: LocalizeOptions = LocalizeOptions()
+
+
+class Localized(Contract):
+    doc: Recipe
+    changes: tuple[Comparison, ...] = ()
+    warnings: tuple[Issue, ...] = ()
+
+
 class Search(Contract):
+    localization: LocalizeOptions | None = None
     query: Name
     category: Key | None = None
     description: Annotated[str, Field(max_length=800)] = ""
@@ -136,6 +154,7 @@ class Search(Contract):
 
 
 class Candidate(Contract):
+    original_doc: Recipe | None = None
     candidate_id: Ref
     variant_label: Name
     doc: Recipe

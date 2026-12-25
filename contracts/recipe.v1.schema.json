@@ -2,6 +2,33 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:recipeink:recipe:v1",
   "$defs": {
+    "Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 4096,
+          "title": "Path",
+          "type": "string"
+        },
+        "before": {
+          "maxLength": 10000,
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "maxLength": 10000,
+          "title": "After",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "before",
+        "after"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
     "Component": {
       "additionalProperties": false,
       "properties": {
@@ -778,6 +805,14 @@
         }
       ],
       "default": null
+    },
+    "original_lines": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Comparison"
+      },
+      "title": "Original Lines",
+      "type": "array"
     },
     "illustration": {
       "anyOf": [

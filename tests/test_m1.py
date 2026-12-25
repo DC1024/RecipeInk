@@ -12,7 +12,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
-from app.api.routes import M4_OPERATIONS
+from app.api.routes import M6_OPERATIONS
 from app.db.schema import initialize_empty
 from app.main import create_app
 from tests.test_examples import fixture
@@ -75,7 +75,7 @@ class M1(unittest.TestCase):
         self.assertEqual(real, documented)
         self.assertIn("/api/search", spec["paths"])
         self.assertIn("/api/backup", spec["paths"])
-        self.assertEqual({op[0] for op in real}, M4_OPERATIONS)
+        self.assertEqual({op[0] for op in real}, M6_OPERATIONS)
         for path, response in [(ROOT, client.get(ROOT)), ("/api/slots", client.get("/api/slots")),
                                ("/api/tags", client.get("/api/tags"))]:
             schema = spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]

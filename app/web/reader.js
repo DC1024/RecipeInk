@@ -1,3 +1,4 @@
+import { localizeRecipe, originals } from './localize.js'
 import { artwork } from './ink.js'
 import {
   $,
@@ -186,11 +187,12 @@ export async function detail(item) {
  <div class="actions">${
    pref
      ? `<a class="btn soft" href="/display?recipe=${id}">${icon('cup')}${t('去制作', 'Make')}</a>
+ <button id="localize">${icon('globe')}${t('一键本地化', 'Localize recipe')}</button>
  <a class="btn" href="/recipe/${id}/history">${icon('history')}${t('历史', 'History')}</a>
  <a class="btn primary" href="/recipe/${id}/edit">${icon('edit')}${t('编辑', 'Edit')}</a>`
      : ''
  }</div></div>
- <div class="split"><section class="panel">${read(item.doc, false)}</section><aside class="stack">
+ <div class="split"><section class="panel">${read(item.doc, false)}${originals(item.doc.original_lines)}</section><aside class="stack">
  ${
    pref
      ? `<form id="personal" class="panel stack"><div class="spread"><h2>${t('个人记录', 'Private')}</h2><span class="pill">${t('仅自己可见', 'Only you')}</span></div>
@@ -230,6 +232,7 @@ export async function detail(item) {
     },
     'submit',
   )
+  on('#localize', () => localizeRecipe(item, base))
   on('#copy', () => copy(item))
   on('#delete', async () => {
     const plan = await api(base + '/delete-impact')

@@ -23,6 +23,7 @@ ALIASES = {
     "自由古巴": "Cuba Libre", "长岛冰茶": "Long Island Iced Tea", "血腥玛丽": "Bloody Mary",
     "代基里": "Daiquiri", "椰林飘香": "Pina Colada", "莫斯科骡子": "Moscow Mule",
     "白俄罗斯": "White Russian", "黑俄罗斯": "Black Russian", "大都会": "Cosmopolitan",
+    "浓缩咖啡马天尼": "Espresso Martini", "阿佩罗气泡酒": "Aperol Spritz",
     "干马天尼": "Dry Martini", "龙舌兰日出": "Tequila Sunrise", "边车": "Sidecar",
 }
 CATEGORIES = {"cocktail", "coffee", "tea", "other"}
@@ -218,6 +219,7 @@ def model_document(row, query, catalog, source):
         raise ValueError
     variant = NAME.validate_python(row["variant_label"])
     data = dict(row["doc"], source=source)
+    data.pop("original_lines", None)
     data.pop("illustration", None)  # Only local choices can supply artwork.
     data.setdefault("schema_version", 1)
     if not data.get("category"):
@@ -262,7 +264,7 @@ from the requested style, category or dictionary. Include explicitly stated tags
 Dictionary format: key -> [kind, unit, scope, allowed choices]. """
     return [{"role": "system", "content": system + json.dumps(
                 {"tags": [t.key for t in catalog.tags], "parameters": slot_types}, separators=(",", ":"))},
-            {"role": "user", "content": query.model_dump_json(exclude={"allow_web"}, exclude_none=True)}]
+            {"role": "user", "content": query.model_dump_json(exclude={"allow_web", "localization"}, exclude_none=True)}]
 
 
 def web_parameters(config, allowed):

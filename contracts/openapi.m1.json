@@ -1954,6 +1954,33 @@
         "title": "CleanupImpact",
         "type": "object"
       },
+      "Comparison": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "maxLength": 4096,
+            "title": "Path",
+            "type": "string"
+          },
+          "before": {
+            "maxLength": 10000,
+            "title": "Before",
+            "type": "string"
+          },
+          "after": {
+            "maxLength": 10000,
+            "title": "After",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "before",
+          "after"
+        ],
+        "title": "Comparison",
+        "type": "object"
+      },
       "Component": {
         "additionalProperties": false,
         "properties": {
@@ -2931,6 +2958,14 @@
               }
             ],
             "default": null
+          },
+          "original_lines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Comparison"
+            },
+            "title": "Original Lines",
+            "type": "array"
           },
           "illustration": {
             "anyOf": [

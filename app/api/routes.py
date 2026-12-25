@@ -66,6 +66,7 @@ def catalogue() -> list[Operation]:
     add("GET", "/api/tags", "tags", "读取标签与推荐规则", out=m.TagMap, access="public")
     add("POST", "/api/slots", "addSlot", "新增全局参数定义", body=Slot, out=Slot, created=True)
     add("PUT", "/api/ingredient-aliases", "setAlias", "确认单个原料别名", body=m.Alias)
+    add("POST", "/api/localize", "localize", "预览配方本地化", body=m.LocalizeRequest, out=m.Localized)
     add("POST", "/api/search", "search", "查找临时候选", body=m.Search, out=m.SearchResult)
     add("POST", r + "/capture", "capture", "幂等收录编辑后的候选", body=m.Capture, out=RecipeRef, created=True)
     add("GET", c, "listCollections", "列出常用组合", out=m.Listing[m.SavedCollection], query=pagination)
@@ -150,3 +151,10 @@ M4_OPERATIONS = M3_OPERATIONS | frozenset("""
 
 def m4_catalogue():
     return [op for op in catalogue() if op.name in M4_OPERATIONS]
+
+
+M6_OPERATIONS = M4_OPERATIONS | {"localize"}
+
+
+def m6_catalogue():
+    return [op for op in catalogue() if op.name in M6_OPERATIONS]

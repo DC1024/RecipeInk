@@ -5,6 +5,17 @@
     "Candidate": {
       "additionalProperties": false,
       "properties": {
+        "original_doc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Recipe"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "candidate_id": {
           "pattern": "^[A-Za-z0-9_-]{1,128}$",
           "title": "Candidate Id",
@@ -44,6 +55,33 @@
         "missing_keys"
       ],
       "title": "Candidate",
+      "type": "object"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 4096,
+          "title": "Path",
+          "type": "string"
+        },
+        "before": {
+          "maxLength": 10000,
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "maxLength": 10000,
+          "title": "After",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "before",
+        "after"
+      ],
+      "title": "Comparison",
       "type": "object"
     },
     "Component": {
@@ -653,6 +691,14 @@
             }
           ],
           "default": null
+        },
+        "original_lines": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Comparison"
+          },
+          "title": "Original Lines",
+          "type": "array"
         },
         "illustration": {
           "anyOf": [

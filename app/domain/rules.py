@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from fractions import Fraction
 
+from .quantities import amount_number
 from .recipe import Recipe, present
 
 
@@ -73,7 +74,7 @@ class Prep:
 
 
 UNITS = {"ml": ("ml", 1), "L": ("ml", 1000), "g": ("g", 1),
-         "kg": ("g", 1000), "个": ("个", 1), "块": ("块", 1)}
+         "kg": ("g", 1000), "个": ("个", 1), "块": ("块", 1), "茶匙": ("茶匙", 1), "汤匙": ("汤匙", 1)}
 
 
 def prep_list(items: list[tuple[Recipe, int]]) -> Prep:
@@ -98,7 +99,7 @@ def prep_list(items: list[tuple[Recipe, int]]) -> Prep:
                 ice_gaps.add(i)
             if ingredient.scale_mode == "fixed":
                 continue
-            number = measured(value)
+            number = amount_number(value)
             if (number is None or unit not in UNITS or not recipe.base_servings
                     or ingredient.scale_mode == "manual"):
                 review.append(path)

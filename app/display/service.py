@@ -224,7 +224,7 @@ def publish(lib, body, draft):
     profile = source.device.profile
     manifest = pull.make_manifest(batch, plan.start_page, profile, draft.frames)
     frozen = SnapshotPlan(manifest=manifest, schema_version=1, profile=profile, language=source.language,
-                          renderer_version="m5.2", template_version="cards.3", font_revision="noto-cjk-sc.1",
+                          renderer_version="m6.0", template_version="cards.3", font_revision="noto-cjk-sc.1",
                           slots=source.slots, options=source.options, pages=draft.preview.pages)
     snapshot = Snapshot(batch=batch, target_id=tid, target_revision=source.device.revision,
                         plan=frozen, items=source.items)

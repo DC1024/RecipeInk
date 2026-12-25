@@ -1,3 +1,4 @@
+import { originals } from './localize.js'
 import { artwork, bindInk, inkEditor } from './ink.js'
 import {
   $,
@@ -268,7 +269,7 @@ export function editor(item, review = null) {
      )
      .join('')}</div></div>
    ${area('description', t('描述', 'Description'))}
-   ${inkEditor(doc)}</section>
+   ${inkEditor(doc)}${review ? '' : originals(doc.original_lines, true)}</section>
    ${collection('ingredients', t('原料', 'Ingredients'), t('添加原料', 'Add ingredient'), doc.ingredients, (r, k) => ingredient(doc, r, k))}
    ${review && !review.manual ? '' : parametersPanel}
    ${collection('steps', t('制作步骤', 'Steps'), t('添加步骤', 'Add step'), doc.steps, (r, k, i) => step(doc, r, k, i))}
@@ -384,6 +385,11 @@ export function editor(item, review = null) {
       changed()
       draw()
       $('#artChoice').focus({ preventScroll: true })
+    })
+    on('#forgetOriginals', () => {
+      doc.original_lines = []
+      changed()
+      draw()
     })
     on('#editor', save, 'submit')
     preview()

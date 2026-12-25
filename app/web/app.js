@@ -1,3 +1,4 @@
+import { controls, saveDefaults } from './localize.js'
 import { illustration } from './art.js'
 import {
   $,
@@ -270,6 +271,8 @@ async function historySettings() {
 async function settings() {
   main.innerHTML = `<h1 class="titleline">${t('设置', 'Settings')}</h1><div class="split"><div class="stack">
  <section class="panel stack" id="historySettings"></section>
+ <section class="panel stack" id="localDefaults"><h2>${t('配方本地化', 'Recipe localization')}</h2>
+ ${controls()}<small>${t('自动保存在此浏览器，用于下次检索和本地化预览。已保存的配方保持不变。', 'Saved automatically in this browser for searches and previews. Existing recipes stay unchanged.')}</small></section>
  <section class="panel stack" id="model"></section>
  <section class="panel stack"><h2>${t('全局参数', 'Parameter dictionary')}</h2><p class="muted">${t('内置与自定义参数可在每份配方的编辑页选用。', 'Built-in and custom parameters are available in every editor.')}</p><div><button id="addSlot">${icon('plus')}${t('新增全局参数', 'New parameter')}</button></div></section>
  </div><div class="stack">
@@ -294,6 +297,7 @@ async function settings() {
     },
     'submit',
   )
+  on('#localDefaults', (event) => saveDefaults(event.currentTarget), 'change')
   on(
     '#locale',
     (e) => {

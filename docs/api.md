@@ -1,7 +1,7 @@
 # RecipeInk 全阶段接口索引
 
 由 `python -m tools.export_contracts` 生成。权限、确认流程与状态码见[设计说明](architecture.md)。
-这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。验收结果见 [M5 记录](m5.md)。
+这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)。
 
 | 操作 | 路径 | 权限 | 请求体 | 成功结果 |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@
 | M1 · 读取标签与推荐规则 | `GET /api/tags` | public | — | TagMap |
 | M1 · 新增全局参数定义 | `POST /api/slots` | admin | Slot | Slot |
 | M1 · 确认单个原料别名 | `PUT /api/ingredient-aliases` | admin | Alias | 204 |
+| M6 · 预览配方本地化 | `POST /api/localize` | admin | LocalizeRequest | Localized |
 | M3 · 查找临时候选 | `POST /api/search` | admin | Search | SearchResult |
 | M3 · 幂等收录编辑后的候选 | `POST /api/recipes/capture` | admin | Capture | RecipeRef |
 | M2 · 列出常用组合 | `GET /api/collections` | admin | — | Listing[SavedCollection] |

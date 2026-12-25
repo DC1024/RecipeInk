@@ -6,7 +6,7 @@ from pathlib import Path
 from app.api.spec import openapi
 
 from app.api.models import SearchResult, Share
-from app.api.routes import catalogue, m1_catalogue, m2_catalogue, m3_catalogue, m4_catalogue
+from app.api.routes import catalogue, m1_catalogue, m2_catalogue, m3_catalogue, m4_catalogue, m6_catalogue
 from app.display.snapshot import Snapshot
 from app.domain.catalog import Catalog
 from app.domain.display import Confirm, DeviceProfile, Manifest, NextFrame, PlanRequest, Preview
@@ -33,9 +33,10 @@ def artifacts():
     yield "contracts/openapi.m3.json", dump(openapi(m3_catalogue()))
     yield "contracts/openapi.m4.json", dump(openapi(m4_catalogue()))
     yield "contracts/openapi.m5.json", dump(openapi(m4_catalogue(), release="M5"))
+    yield "contracts/openapi.m6.json", dump(openapi(m6_catalogue()))
     lines = ["# RecipeInk 全阶段接口索引", "",
              "由 `python -m tools.export_contracts` 生成。权限、确认流程与状态码见[设计说明](architecture.md)。",
-             "这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。验收结果见 [M5 记录](m5.md)。", "",
+             "这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)。", "",
              "| 操作 | 路径 | 权限 | 请求体 | 成功结果 |", "| --- | --- | --- | --- | --- |"]
     active = {op.name for op in m1_catalogue()}
     stage2 = {op.name for op in m2_catalogue()}
@@ -43,7 +44,7 @@ def artifacts():
     for op in catalogue():
         body = getattr(op.body, "__name__", op.body or "—")
         result = getattr(op.result, "__name__", op.result or "204")
-        lines.append(f"| {'M1 · ' if op.name in active else 'M2 · ' if op.name in stage2 else 'M3 · ' if op.name in stage3 else 'M4 · '}{op.title} | `{op.method} {op.path}` | {op.access} | {body} | {result} |")
+        lines.append(f"| {'M1 · ' if op.name in active else 'M2 · ' if op.name in stage2 else 'M3 · ' if op.name in stage3 else 'M6 · ' if op.name == 'localize' else 'M4 · '}{op.title} | `{op.method} {op.path}` | {op.access} | {body} | {result} |")
     yield "docs/api.md", "\n".join(lines) + "\n"
 
 
