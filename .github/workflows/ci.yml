@@ -19,6 +19,35 @@ defaults:
     shell: bash
 
 jobs:
+  install:
+    name: M12 · v2.1.0 installers (${{ matrix.arch }})
+    if: github.event_name == 'pull_request' && github.repository == 'DC1024/RecipeInk'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch public baseline artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          gh release download v2.1.0 --dir "$RUNNER_TEMP/baseline" \
+            --pattern SHA256SUMS --pattern "capacity-$ARCH.json" \
+            --pattern "RecipeInk-2.1.0-linux-$ARCH.tar.gz" \
+            --pattern RecipeInk-2.1.0.zip --pattern RecipeInk-2.1.0-cards.zip
+      - name: Verify checksums, load offline, pull online and exercise private HTTPS
+        run: python3 -m tools.m12_install "$RUNNER_TEMP/baseline"
+
   checks:
     name: Contracts, tests and source
     runs-on: ubuntu-24.04
