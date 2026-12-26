@@ -112,7 +112,11 @@ def proxy(root, network):
                        "exit; fi; sleep 1; done; exit 1")
         assert client("run", "--rm", "-i", "--network", network, "-v", f"{cert}:/cert.pem:ro", IMAGE,
                       action="proxy", password=secrets.token_urlsafe(24), token=token) == "proxy ok"
-        print("Internal TLS proxy passed Origin, cookie, grant, save, SSE update, reconnect and revoke")
+        for container in (gateway, server):
+            logs = subprocess.run(["docker", "--host=unix:///var/run/docker.sock", "logs", container],
+                                  check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=15)
+            assert b"/screen/" not in logs.stdout and token.encode() not in logs.stdout
+        print("Internal TLS proxy passed Origin, cookie, grant, save, SSE update, reconnect, revoke and log check")
     finally:
         for container in reversed(containers):
             docker("rm", "-fv", container, check=False)

@@ -180,7 +180,8 @@ export function savedArea(device, saved, refresh) {
   on('#grant', () =>
     modal(
       t('生成阅读二维码', 'Create reading QR'),
-      `<p>${t('此前生成的地址将失效。持有新链接的人可以阅读该目标当前和之后保存的内容。', 'Previous links expire. Anyone with this link can read current and future displays for this target.')}</p>`,
+      `<p>${t('此前生成的地址将失效。持有新链接的人可以阅读该目标当前和之后保存的内容。', 'Previous links expire. Anyone with this link can read current and future displays for this target.')}</p>
+      <p class="warn">${t('能访问此服务的访客也能查看配方库中的公开正文。撤销链接只会关闭此目标的阅读入口。', 'Anyone who can reach this service can also read public recipes. Revoking the link only closes this reader.')}</p>`,
       t('生成', 'Generate'),
       async () => {
         grant = await api('/devices/' + tid + '/screen-token', 'POST')
