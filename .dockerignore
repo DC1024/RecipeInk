@@ -9,3 +9,8 @@
 **/*.db*
 **/*.fernet
 **/secrets/**
+**/*.key
+**/*.pem
+**/.env*
+**/keys/**
+**/setup-token

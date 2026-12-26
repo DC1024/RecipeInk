@@ -101,12 +101,15 @@ export function maintenance(refreshUsage) {
           targets: t('目标', 'Targets'),
           displays: t('已保存展示', 'Saved displays'),
         }
+        const clearsOffline =
+          (plan.current_terms > 0 && plan.terms === 0) || (plan.current_packs > 0 && plan.packs === 0)
         modal(
           t('核对恢复范围', 'Review replacement'),
           `<table class="restore-counts"><thead><tr><th>${t('内容', 'Data')}</th><th>${t('当前', 'Current')}</th><th>${t('恢复后', 'After')}</th></tr></thead>
       <tbody>${Object.entries(labels)
         .map(([k, v]) => `<tr><td>${v}</td><td>${plan['current_' + k]}</td><td>${plan[k]}</td></tr>`)
         .join('')}</tbody></table>
+      ${clearsOffline ? `<p class="warn" id="restoreOfflineWarning">${t('恢复后数量变为 0 的自定义词条或离线配方包将被清空。请先单独导出需要保留的内容。', 'Restoring will clear any custom terms or offline packs whose count drops to zero. Export anything you want to keep first.')}</p>` : ''}
       <p class="warn">${t('将先在数据目录备份当前库，再整体替换。保留本机管理员密码。所有会话、阅读链接和设备授权都将失效。', 'The current library will be backed up before replacement. Your administrator password stays. All sessions, reading links and device grants will expire.')}</p>
       ${plan.warnings.length ? `<p class="warn">${t('本机无法解密备份中的模型密钥，恢复后请重新填写。', 'Re-enter the model key after restoring. This system cannot decrypt it.')}</p>` : ''}
       <small>${t('仅恢复受信来源的备份。模型地址也会替换，请在检索前核对。确认有效至', 'Only restore trusted backups. Review the restored model address before searching. Confirm by')} ${new Date(plan.expires_at).toLocaleTimeString()}</small>
