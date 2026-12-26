@@ -1,7 +1,6 @@
 services:
   recipeink:
     image: ${RECIPEINK_IMAGE:-ghcr.io/dc1024/recipeink:latest}
-    platform: linux/amd64
     ports:
       - "127.0.0.1:8100:8100"
     volumes:

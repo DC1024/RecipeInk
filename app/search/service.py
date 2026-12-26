@@ -9,7 +9,7 @@ from app.api import models as m
 from app.domain.catalog import builtin_catalog
 from app.domain.recipe import RecipeRef
 from app.errors import Problem
-from .drinks import PROJECTS, entries
+from .drinks import LocalIndex, PROJECTS, entries
 from .multisource import PUBLIC_CODES, indexed
 from .providers import CATEGORIES, METHODS, ChatModel, CocktailDB, classify, warning
 
@@ -20,6 +20,7 @@ class SearchService:
         self.settings = settings
         self.catalog = builtin_catalog()
         self.index = tuple(entries(self.catalog))
+        self.local = LocalIndex()
         self.pending = OrderedDict()
         self.lock = threading.Lock()
         self.limit = Limit()

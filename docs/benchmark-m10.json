@@ -1,0 +1,54 @@
+{
+  "m9": {
+    "arch": "x86_64",
+    "limits_verified": false,
+    "image_bytes": 216098985,
+    "image_id": "sha256:68dc77f619a4192253dbadbe737b7fc5ee6ea5db6ed683be3639fbf633cc36cb",
+    "startup_ms": 2334.19,
+    "idle_seconds": 20.04,
+    "idle_cpu_percent": 0.299,
+    "idle_rss_mib": 105.95,
+    "peak_rss_mib": 128.92,
+    "max_sampled_cgroup_mib": null,
+    "p95_ms": {
+      "library": 24.96,
+      "list": 16.2,
+      "detail": 9.36,
+      "png_800x480": 63.21,
+      "png_480x800": 63.7,
+      "png_400x300": 37.23,
+      "png_300x400": 40.94,
+      "png_296x128": 52.97,
+      "png_128x296": 57.29,
+      "offline_500": 62.03,
+      "keyword_10k": 144.64,
+      "list_10k": 8.17
+    }
+  },
+  "m10": {
+    "arch": "x86_64",
+    "limits_verified": false,
+    "image_bytes": 216101168,
+    "image_id": "sha256:175e97bb05892e8df8dc95b403e8121c7bf33d93c4fb865fa8e96b40da41594f",
+    "startup_ms": 3174.11,
+    "idle_seconds": 20.02,
+    "idle_cpu_percent": 0.549,
+    "idle_rss_mib": 106.02,
+    "peak_rss_mib": 127.54,
+    "max_sampled_cgroup_mib": null,
+    "p95_ms": {
+      "library": 15.05,
+      "list": 10.14,
+      "detail": 7.86,
+      "png_800x480": 48.05,
+      "png_480x800": 30.2,
+      "png_400x300": 141.67,
+      "png_300x400": 31.22,
+      "png_296x128": 22.77,
+      "png_128x296": 30.96,
+      "offline_500": 18.91,
+      "keyword_10k": 85.17,
+      "list_10k": 6.53
+    }
+  }
+}

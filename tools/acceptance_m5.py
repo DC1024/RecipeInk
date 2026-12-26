@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = os.environ.get("RI_ACCEPTANCE_IMAGE", "recipeink:m5")
+IMAGE = os.environ.get("RI_ACCEPTANCE_IMAGE", "recipeink:m10")
 
 
 def docker(*args, **kwargs):
@@ -32,7 +32,13 @@ def run(path, mode):
     fixtures = json.dumps(
         {f.stem: json.loads(f.read_text()) for f in sorted((ROOT / "tests/fixtures").glob("*.json"))}
     )
-    script = (ROOT / "tools/m5_probe.py").read_text()
+    extended = mode in ("capacity", "soak24", "soak72")
+    script = (ROOT / "tools" / ("capacity_probe.py" if extended else "m5_probe.py")).read_text()
+    if extended:
+        # Load only the checked-in probe. Do not mount the host workspace or run as root.
+        original = (ROOT / "tools/m5_probe.py").read_text()
+        script = ("import sys, types\np = sys.modules['m5_probe'] = types.ModuleType('m5_probe')\n"
+                  + "exec(" + repr(original) + ", p.__dict__)\n" + script)
     info = json.loads(docker("image", "inspect", IMAGE))[0]
     engine = json.loads(docker("info", "--format", "{{json .}}"))
     meta = dict(
@@ -44,7 +50,7 @@ def run(path, mode):
         docker=engine["ServerVersion"],
         probe_sha256=hashlib.sha256(script.encode()).hexdigest(),
         fixtures_sha256=hashlib.sha256(fixtures.encode()).hexdigest(),
-        healthcheck=mode != "round",
+        healthcheck=mode not in ("round", "capacity"),
         requested_cpus=1,
         requested_mib=256,
     )
@@ -55,7 +61,7 @@ def run(path, mode):
             "--network",
             "none",
             "--read-only",
-            *(["--no-healthcheck"] if mode == "round" else []),
+            *(["--no-healthcheck"] if not meta["healthcheck"] else []),
             "--cap-drop",
             "ALL",
             "--security-opt",
@@ -104,7 +110,7 @@ def run(path, mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["smoke", "soak", "round", "stress", "quick"])
+    parser.add_argument("mode", choices=["smoke", "soak", "round", "stress", "quick", "capacity", "soak24", "soak72"])
     parser.add_argument("out", type=Path)
     options = parser.parse_args()
     run(options.out, options.mode)

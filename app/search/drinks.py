@@ -1,5 +1,6 @@
 """Search the bundled Chinese recipes and the fixed directory of public drink resources."""
 from dataclasses import dataclass, replace
+from threading import Lock
 from importlib.resources import files
 import json
 from pathlib import PurePosixPath
@@ -117,7 +118,37 @@ def entries(catalog):
         yield Entry("twobrew", "coffee", terms[0], stem + ".json", terms)
 
 
-def local_index(db, query, index, glossary):
+class LocalIndex:
+    """One bounded snapshot per installation. Cache keys include the actual stored content."""
+
+    def __init__(self):
+        self.lock = Lock()
+        self.clear()
+
+    def clear(self):
+        with self.lock:
+            self.snapshot = self.cached = None
+
+    def read(self, db, query, index, glossary):
+        if query.provider not in ("auto", "pack", "house"):
+            return index
+        packs = ()
+        if query.provider != "house":
+            packs = tuple(raw for (raw,) in db.execute("""SELECT body FROM offline_packs WHERE enabled=1
+                          AND (? IS NULL OR pack_id=?) ORDER BY rowid""", (query.pack_id, query.pack_id)))
+        if not packs and not glossary.terms:
+            return () if query.provider == "pack" else index
+        snapshot = (query.provider, glossary, packs)
+        with self.lock:
+            if snapshot == self.snapshot:
+                return self.cached
+            result = local_index(packs, query, index, glossary)
+            if sum(len(raw.encode()) for raw in packs) <= 1024 * 1024:
+                self.snapshot, self.cached = snapshot, result
+            return result
+
+
+def local_index(packs, query, index, glossary):
     """Expand only local names. Never use user dictionaries to form remote queries."""
     if query.provider not in ("auto", "pack", "house"):
         return index
@@ -138,9 +169,7 @@ def local_index(db, query, index, glossary):
 
     result = []
     if query.provider != "house":
-        rows = db.execute("""SELECT body FROM offline_packs WHERE enabled=1
-                          AND (? IS NULL OR pack_id=?) ORDER BY rowid""", (query.pack_id, query.pack_id))
-        for (raw,) in rows:
+        for raw in packs:
             pack = Pack.model_validate_json(raw)
             source = pack_source(pack)
             for item in pack.recipes:
@@ -164,13 +193,14 @@ def near(a, b):
     return a[i+1:] == b[i+1:] or (a[i:i+2] == b[i:i+2][::-1] and a[i+2:] == b[i+2:])
 
 
-def relevance(query, entry):
+def relevance(query, entry, text=None):
     if query.category and query.category != entry.category:
         return None
     if (query.method and entry.doc and query.method not in entry.doc.tags and
             not any(p.key == "method" and p.value == query.method for p in entry.doc.params)):
         return None
-    text = key(query.query)
+    if text is None:
+        text = key(query.query)
     if not text:
         return None
     terms = [key(t) for t in entry.terms]
@@ -192,10 +222,11 @@ def relevance(query, entry):
 
 def matches(query, index):
     found = []
+    text = key(query.query)
     for entry in index:
         if query.provider not in ("auto", entry.provider):
             continue
-        score = relevance(query, entry)
+        score = relevance(query, entry, text)
         if score is not None:
             found.append((score, entry))
     if any(score < 5 and (item.doc or query.allow_web) for score, item in found):

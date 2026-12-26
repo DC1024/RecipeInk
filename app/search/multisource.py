@@ -37,7 +37,7 @@ def distinct(scored):
 
 
 async def indexed(query, index, remote, catalog):
-    found = matches(query, index)
+    found = await asyncio.to_thread(matches, query, index)
     scored, online = [], []
     for score, entry in found:
         if entry.doc:

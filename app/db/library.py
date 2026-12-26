@@ -56,9 +56,10 @@ class Library:
                   ON r.id=v.recipe_id AND v.version=r.current_version"""
         conditions, args = [], []
         if q.strip():
-            # Avoid cache thrashing on larger libraries. Both paths search the same public fields.
-            if keywords and self.scalar("SELECT count(*) FROM recipes") <= keywords.capacity:
-                keywords.register(self.db, q)
+            # Above 10,000 rows avoid thrashing either bounded in-memory cache.
+            count = self.scalar("SELECT count(*) FROM recipes") if keywords else None
+            if keywords and count <= 10000:
+                keywords.register(self.db, q, large=count > keywords.capacity)
                 conditions.append("keyword_match(CAST(v.doc AS BLOB))")
             else:
                 conditions.append("""(instr(lower(r.name),lower(?))>0 OR EXISTS

@@ -185,7 +185,8 @@ def install(app, bind, DB, transaction, directory, usage):
     def restore(request: Request, response: Response, body: m.Restore):
         stage.apply(request, body.preview_id, actor(request))
         app.state.previews.clear()
-        app.state.keywords.cached.cache_clear()
+        app.state.keywords.clear()
+        app.state.search.local.clear()
         with app.state.search.lock:
             app.state.search.pending.clear()
         app.state.screen_events.notify(None)
@@ -195,5 +196,6 @@ def install(app, bind, DB, transaction, directory, usage):
     def clear(lib: DB):
         lib.db.execute("DELETE FROM pull_sets WHERE expires_at<=unixepoch()")
         app.state.previews.clear()
-        app.state.keywords.cached.cache_clear()
+        app.state.keywords.clear()
+        app.state.search.local.clear()
         return usage(lib)

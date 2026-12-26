@@ -1,4 +1,4 @@
-"""RecipeInk M9 HTTP application factory. Importing this module never touches data."""
+"""RecipeInk M10 HTTP application factory. Importing this module never touches data."""
 import hmac
 import json
 import os
@@ -50,7 +50,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
         configured = conn.execute("SELECT credential_hash IS NOT NULL FROM settings").fetchone()[0]
     initial_token = auth.setup_digest(directory, configured)
     attempts = auth.Attempts()
-    app = FastAPI(title="RecipeInk M9", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="RecipeInk M10", docs_url=None, redoc_url=None, openapi_url=None)
     catalog = {op.name: op for op in m9_catalogue()}
     enabled = []
     app.state.keywords = Keywords()
@@ -332,7 +332,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
 
     @app.get("/openapi.json", include_in_schema=False)
     def specification():
-        return openapi(m9_catalogue(), release="M9")
+        return openapi(m9_catalogue(), release="M10")
 
     app.mount("/assets", StaticFiles(directory=WEB), name="web")
 

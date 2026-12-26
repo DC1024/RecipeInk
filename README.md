@@ -22,7 +22,7 @@ RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上�
 
 ## Docker 快速部署
 
-适用于已安装 Git、Docker 和 Compose 的 Linux AMD64 环境。首次安装可直接使用公开镜像。旧版升级前请先[备份并核对回退方式](https://github.com/DC1024/RecipeInk/wiki/更新与回退)，M8 会迁移数据库。
+适用于已安装 Git、Docker 和 Compose 的 Linux AMD64 或 ARM64 环境。首次安装可直接使用公开镜像。旧版升级前请先[备份并核对回退方式](https://github.com/DC1024/RecipeInk/wiki/更新与回退)，M8 会迁移数据库。
 
 ```sh
 git clone https://github.com/DC1024/RecipeInk.git

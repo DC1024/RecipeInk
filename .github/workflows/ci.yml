@@ -49,8 +49,8 @@ jobs:
       - name: Verify evidence, source bundle, examples and sample PNGs
         run: |
           mkdir -p dist
-          python -m tools.package_m5 dist/RecipeInk-M9.zip
-          python -m tools.sample_cards dist/RecipeInk-M9-cards.zip
+          python -m tools.package_m5 dist/RecipeInk-M10.zip
+          python -m tools.sample_cards dist/RecipeInk-M10-cards.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: recipeink-source
@@ -88,13 +88,22 @@ jobs:
             python -m "tools.$suite"
           done
 
+  # Native builds on both architectures.
   image:
-    name: Build and test Linux AMD64
-    runs-on: ubuntu-24.04
+    name: Build and test Linux ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
-    outputs:
-      checksum: ${{ steps.archive.outputs.checksum }}
-      image_id: ${{ steps.archive.outputs.image_id }}
+    env:
+      ARCH: ${{ matrix.arch }}
+      RI_ACCEPTANCE_IMAGE: recipeink:m10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,91 +111,146 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Validate release tag and build image
+      - name: Build natively from pinned base
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]
           fi
-          docker build --platform linux/amd64 --pull -t recipeink:m9 \
+          docker build --platform "linux/$ARCH" --pull --provenance=false -t "$RI_ACCEPTANCE_IMAGE" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.version=$GITHUB_REF_NAME" \
             --label "org.opencontainers.image.title=RecipeInk" \
             --label "org.opencontainers.image.description=Self-hosted drink recipes and e-paper cards" .
-      - name: Check budget, dependencies and isolated container
-        env:
-          RI_ACCEPTANCE_IMAGE: recipeink:m9
-        run: |
-          test "$(docker image inspect recipeink:m9 --format '{{.Size}}')" -le 250000000
-          test "$(docker image inspect recipeink:m9 --format '{{.Config.User}}')" = 10001:10001
-          docker run --rm --network none --read-only --cap-drop ALL recipeink:m9 python -m pip check
-          python -m tools.acceptance_m5 quick "$RUNNER_TEMP/quick.jsonl"
-          python -m tools.acceptance_m5 smoke "$RUNNER_TEMP/smoke.jsonl"
-      - name: Export the tested image
-        id: archive
+          test "$(docker image inspect "$RI_ACCEPTANCE_IMAGE" --format '{{.Architecture}}')" = "$ARCH"
+          test "$(docker image inspect "$RI_ACCEPTANCE_IMAGE" --format '{{.Size}}')" -le 250000000
+          test "$(docker image inspect "$RI_ACCEPTANCE_IMAGE" --format '{{.Config.User}}')" = 10001:10001
+          docker run --rm --network none --read-only --cap-drop ALL "$RI_ACCEPTANCE_IMAGE" python -m pip check
+      - name: Verify isolated workflows and measured CPU and memory limits
         run: |
           mkdir -p dist
+          python -m tools.acceptance_m5 quick "$RUNNER_TEMP/quick.jsonl"
+          python -m tools.acceptance_m5 smoke "$RUNNER_TEMP/smoke.jsonl"
+          python -m tools.acceptance_m5 capacity "$RUNNER_TEMP/load.jsonl"
+          python -m tools.capacity_report --require-limits "$RUNNER_TEMP/load.jsonl" | tee "dist/capacity-$ARCH.json"
+          cat "dist/capacity-$ARCH.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Export the tested image
+        run: |
           cd dist
-          docker save recipeink:m9 | gzip -3 > RecipeInk-M9-linux-amd64.tar.gz
-          gzip -t RecipeInk-M9-linux-amd64.tar.gz
-          sha256sum RecipeInk-M9-linux-amd64.tar.gz > SHA256SUMS
-          echo "checksum=$(cut -d ' ' -f1 SHA256SUMS)" >> "$GITHUB_OUTPUT"
-          echo "image_id=$(docker image inspect recipeink:m9 --format '{{.Id}}')" >> "$GITHUB_OUTPUT"
+          file="RecipeInk-M10-linux-$ARCH.tar.gz"
+          docker save "$RI_ACCEPTANCE_IMAGE" | gzip -3 > "$file"
+          gzip -t "$file"
+          sha256sum "$file" > SHA256SUMS
+          docker image inspect "$RI_ACCEPTANCE_IMAGE" --format '{{.Id}}' > image-id
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: recipeink-linux-amd64
+          name: recipeink-linux-${{ matrix.arch }}
           path: dist/
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
 
   publish:
-    name: Publish verified image to GHCR
+    name: Verify GHCR ${{ matrix.arch }} by digest
     needs: [checks, browser, image]
     if: >-
       github.event_name != 'pull_request' &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: recipeink-linux-${{ matrix.arch }}
+      - name: Check archive and config ID before push
+        run: |
+          sha256sum --check SHA256SUMS
+          docker load -i "RecipeInk-M10-linux-$ARCH.tar.gz"
+          test "$(docker image inspect recipeink:m10 --format '{{.Id}}')" = "$(cat image-id)"
+          test "$(docker image inspect recipeink:m10 --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
+      - name: Authenticate for this job only
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Pull back the native image by immutable reference
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          ref="$image:build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$ARCH"
+          docker tag "$(cat image-id)" "$ref"
+          docker push "$ref" | tee "$RUNNER_TEMP/push.log"
+          digest=$(sed -nE 's/^.*digest: (sha256:[a-f0-9]{64}).*/\1/p' "$RUNNER_TEMP/push.log" | tail -1)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker pull "$image@$digest"
+          test "$(docker image inspect "$image@$digest" --format '{{.Id}}')" = "$(cat image-id)"
+          echo "$digest" > "$ARCH.digest"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-${{ matrix.arch }}
+          path: '*.digest'
+          retention-days: 14
+          overwrite: true
+      - name: Clear registry credentials
+        if: always()
+        run: docker logout ghcr.io
+
+  index:
+    name: Publish multi-platform GHCR index
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: recipeink-linux-amd64
-      - name: Verify image archive and ID
-        env:
-          EXPECTED_SHA: ${{ needs.image.outputs.checksum }}
-          EXPECTED_ID: ${{ needs.image.outputs.image_id }}
-        run: |
-          echo "$EXPECTED_SHA  RecipeInk-M9-linux-amd64.tar.gz" | sha256sum -c -
-          docker load -i RecipeInk-M9-linux-amd64.tar.gz
-          test "$(docker image inspect recipeink:m9 --format '{{.Id}}')" = "$EXPECTED_ID"
+          pattern: verified-*
+          merge-multiple: true
       - name: Authenticate for this job only
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Push and pull back by digest
-        env:
-          EXPECTED_ID: ${{ needs.image.outputs.image_id }}
+      - name: Assemble and verify both platforms before updating latest
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          refs=()
+          for arch in amd64 arm64; do
+            digest=$(cat "$arch.digest")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            refs+=("$image@$digest")
+          done
+          tags=("sha-$GITHUB_SHA")
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tags=("${GITHUB_REF_NAME#v}")
-          else
-            tags=("sha-$GITHUB_SHA" latest)
+          elif [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]; then
+            tags+=(latest)
           fi
           for tag in "${tags[@]}"; do
-            docker tag "$EXPECTED_ID" "$image:$tag"
-            docker push "$image:$tag" | tee "$RUNNER_TEMP/push.log"
-            digest=$(sed -nE 's/^.*digest: (sha256:[a-f0-9]{64}).*/\1/p' "$RUNNER_TEMP/push.log" | tail -1)
-            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
-            docker pull "$image@$digest"
-            test "$(docker image inspect "$image@$digest" --format '{{.Id}}')" = "$EXPECTED_ID"
-            echo "Verified $image:$tag@$digest"
-            printf -- '- `%s:%s` → `%s`\n' "$image" "$tag" "$digest" >> "$GITHUB_STEP_SUMMARY"
+            docker buildx imagetools create -t "$image:$tag" "${refs[@]}"
+            docker buildx imagetools inspect --raw "$image:$tag" > index.json
+            python - <<'PY'
+          import json, pathlib
+          data = json.loads(pathlib.Path('index.json').read_bytes())['manifests']
+          assert len(data) == 2
+          assert {(m['platform']['os'],m['platform']['architecture']):m['digest'] for m in data} == {
+              ('linux',a): pathlib.Path(a+'.digest').read_text().strip() for a in ('amd64','arm64')}
+          PY
+            echo "Verified $image:$tag" >> "$GITHUB_STEP_SUMMARY"
           done
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Clear registry credentials
         if: always()
         run: docker logout ghcr.io

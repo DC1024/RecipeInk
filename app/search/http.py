@@ -3,7 +3,6 @@ import asyncio
 
 from fastapi import Request
 from app import auth, offline as local
-from .drinks import local_index
 from app.api import models as m
 from app.errors import Problem
 from app.localization import localize
@@ -25,7 +24,7 @@ def install(app, bind, DB, transaction, directory, transport):
             limit.check(request.client.host)
             if query is not None:
                 glossary = local.dictionary(db).glossary
-                index = local_index(db, query, service.index, glossary)
+                index = service.local.read(db, query, service.index, glossary)
                 return actor, *stored(db), glossary, index
             return actor, *stored(db)
 

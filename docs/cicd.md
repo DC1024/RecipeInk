@@ -10,9 +10,9 @@
 | 推送到 main，或手动运行 main | 同上 | 全部通过后发布 `latest` 和 `sha-完整提交哈希` |
 | 推送版本标签，例如 `v2.0.0-m5` | 同上，检查标签格式 | 发布去掉 v 的版本标签，例如 `2.0.0-m5`，不移动 latest |
 
-每次构建使用 Linux AMD64。发布任务下载前序任务已经验证的镜像，核对 SHA-256 与镜像 ID 后再推送，并按远端摘要拉回比对。查看每次发布的运行摘要可找到镜像的精确摘要。仓库不会连接个人服务器或执行线上升级。
+Linux AMD64 和 ARM64 使用各自的原生运行器构建。每个架构执行镜像体积检查、隔离回归和限额测试。发布任务核对归档和镜像 ID，推送并按远端摘要拉回比对。两端都通过后才生成统一镜像索引。发布前再次核对主分支头，避免旧运行覆盖最新镜像。仓库不会连接个人服务器或执行线上升级。
 
-运行页面中的 `recipeink-source` 包含源码 ZIP 和示例图。`recipeink-linux-amd64` 包含 `RecipeInk-M5-linux-amd64.tar.gz` 和 `SHA256SUMS`，保留 14 天。解压该产物后可用 `sha256sum -c SHA256SUMS` 验证，再用 `docker load -i RecipeInk-M5-linux-amd64.tar.gz` 导入本地标签 `recipeink:m5`。
+运行页面中的 `recipeink-source` 包含源码 ZIP 和示例图。`recipeink-linux-amd64` 和 `recipeink-linux-arm64` 分别包含对应平台的压缩镜像、`SHA256SUMS` 与 [容量报告](m10.md)，保留 14 天。解压该产物后可用 `sha256sum -c SHA256SUMS` 验证，再用 `docker load -i RecipeInk-M10-linux-amd64.tar.gz` 导入本地标签 `recipeink:m10`。
 
 ## 使用容器包
 
