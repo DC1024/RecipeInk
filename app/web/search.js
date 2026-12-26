@@ -108,7 +108,11 @@ export async function searchPage() {
       howtocook: t('中文茶饮、果饮及家常特调，按名称查询。', 'Chinese teas, fruit drinks and home recipes by name.'),
       twobrew: t('按器具查咖啡配方，查看分段计时和注水量。', 'Coffee recipes by brewer with timed steps and water volumes.'),
       cocktaildb: t('需配置 TheCocktailDB 密钥。按名称检索后可翻译、换算公制。', 'Requires a TheCocktailDB key. Search by name, then review translations and units.'),
-      model: config?.model ? t('将检索条件发送给配置的模型。', 'Sends search criteria to your configured model. ') + config.model
+      model: config?.model
+        ? (web
+            ? t('将检索条件发送给配置的模型，可能产生费用。', 'Sends your criteria to the configured model. Charges may apply. ')
+            : t('关闭联网检索后，仍会向配置的模型发送检索条件和补充说明，可能产生费用。仅查本地请选择内置配方或离线包。',
+                'Web lookup is off. Your configured model still receives the query and notes and may charge you. Choose built-in recipes or packs for local lookup. ')) + config.model
         : notices.model_missing,
     }
     const blocked = !web && !['model', 'auto', 'house', 'pack'].includes(provider)
