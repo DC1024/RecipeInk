@@ -7,7 +7,7 @@ import sys
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
-SCREENS = ("library", "ink-latte", "ink-workbench", "together-workbench", "together-landscape", "together-portrait")
+SCREENS = ("library", "m7-search", "m8-settings", "m9-review", "ink-latte", "ink-workbench", "together-workbench", "together-landscape", "together-portrait")
 FILES = {
     "index.html": SITE / "index.html",
     "page.css": SITE / "page.css",

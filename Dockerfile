@@ -4,6 +4,8 @@ WORKDIR /srv/recipeink
 COPY requirements.txt ./
 RUN --mount=type=secret,id=pip_ca if [ -f /run/secrets/pip_ca ]; then export PIP_CERT=/run/secrets/pip_ca; fi && python -m pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
 RUN mkdir /data /keys && chown 10001:10001 /data /keys && chmod 700 /keys
+LABEL org.opencontainers.image.licenses="MIT"
+COPY --chmod=0644 LICENSE docs/runtime-licenses.txt /usr/share/doc/recipeink/
 COPY --chown=10001:10001 app ./app
 # SQLite may spill multi-page statement journals when restoring larger databases.
 ENV SQLITE_TMPDIR=/data

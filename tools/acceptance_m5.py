@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = os.environ.get("RI_ACCEPTANCE_IMAGE", "recipeink:m10")
+IMAGE = os.environ.get("RI_ACCEPTANCE_IMAGE", "recipeink:2.1.0")
 
 
 def docker(*args, **kwargs):

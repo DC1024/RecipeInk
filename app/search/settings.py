@@ -1,5 +1,6 @@
 """Single administrator-defined endpoint. The data store contains no plaintext token."""
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -35,6 +36,17 @@ def stored(db):
 class ModelSettings:
     def __init__(self, directory: Path):
         self.path = Path(os.environ.get("RECIPEINK_VAULT_DIR") or directory / "secrets") / "model.fernet"
+
+    def cocktail_key(self):
+        """Optional deployment secret. Never part of SQLite or data exports."""
+        try:
+            with self.path.with_name("cocktaildb.key").open("rb") as file:
+                value = file.read(260)
+            if len(value) < 260 and re.fullmatch(rb"[a-zA-Z0-9_-]{1,256}", value.strip()):
+                return value.strip().decode("ascii")
+        except OSError:
+            pass
+        return None
 
     def cipher(self, create=False):
         try:

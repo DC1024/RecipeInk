@@ -2,6 +2,8 @@
 !app
 !app/**
 !requirements.txt
+!LICENSE
+!docs/runtime-licenses.txt
 **/__pycache__
 **/*.pyc
 **/*.db*

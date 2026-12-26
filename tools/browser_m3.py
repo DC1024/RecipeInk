@@ -12,7 +12,7 @@ from tools.browser_test import server
 
 def run(captures):
     mock = Simulator()
-    with TemporaryDirectory() as root, server(root, search_transport=mock.transport) as url, sync_playwright() as pw:
+    with TemporaryDirectory() as root, server(root, search_transport=mock.transport, cocktail_fixture=True) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"), headless=True)
         context = browser.new_context(locale="zh-CN", viewport=dict(width=1280, height=940))
         page = context.new_page()

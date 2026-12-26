@@ -39,6 +39,7 @@ def artifacts():
     yield "contracts/openapi.m8.json", dump(openapi(m8_catalogue(), release="M8"))
     yield "contracts/openapi.m9.json", dump(openapi(m9_catalogue(), release="M9"))
     yield "contracts/openapi.m10.json", dump(openapi(m9_catalogue(), release="M10"))
+    yield "contracts/openapi.m11.json", dump(openapi(m9_catalogue(), release="M11"))
     lines = ["# RecipeInk 全阶段接口索引", "",
              "由 `python -m tools.export_contracts` 生成。权限、确认流程与状态码见[设计说明](architecture.md)。",
              "这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)，多源检索见 [M7 记录](m7.md)，词典与离线包见 [M8 记录](m8.md)，批量本地化见 [M9 记录](m9.md)。", "",

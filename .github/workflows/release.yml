@@ -1,0 +1,75 @@
+name: RecipeInk release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  actions: read
+  contents: write
+  packages: write
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require the exact successful main build
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(jq -r .info.version contracts/openapi.m11.json)" = "$version"
+          revision=$(git rev-parse HEAD)
+          run=$(gh run list --workflow=ci.yml --commit "$revision" --branch main --event push \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          [[ "$run" =~ ^[0-9]+$ ]]
+          echo "Using $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+          echo "REVISION=$revision" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          gh run download "$run" -n recipeink-source -D dist
+          for name in "RecipeInk-$version" "RecipeInk-$version-cards"; do
+            unzip -tq "dist/$name.zip"
+          done
+          for arch in amd64 arm64; do
+            gh run download "$run" -n "recipeink-linux-$arch" -D "build/$arch"
+            gh run download "$run" -n "verified-$arch" -D verified
+            (cd "build/$arch" && sha256sum --check SHA256SUMS)
+            cp "build/$arch/RecipeInk-$version-linux-$arch.tar.gz" "build/$arch/capacity-$arch.json" dist/
+          done
+          (cd dist && sha256sum *.zip *.tar.gz *.json > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - name: Verify both platforms and promote the same GHCR index
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          source="$image:sha-$REVISION"
+          docker buildx imagetools inspect --raw "$source" > index.json
+          jq -e '.manifests | length == 2' index.json
+          for arch in amd64 arm64; do
+            digest=$(cat "verified/$arch.digest")
+            [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            test "$(jq -r --arg arch "$arch" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch) | .digest' index.json)" = "$digest"
+            test "$(docker buildx imagetools inspect --raw "$image@$digest" | jq -r .config.digest)" = "$(cat "build/$arch/image-id")"
+          done
+          if ! docker buildx imagetools inspect --raw "$image:$VERSION" > published.json 2> lookup.log; then
+            grep -Eiq 'not found|manifest unknown|404' lookup.log || { cat lookup.log; exit 1; }
+            docker buildx imagetools create -t "$image:$VERSION" "$source"
+            docker buildx imagetools inspect --raw "$image:$VERSION" > published.json
+          fi
+          diff -u <(jq -S . index.json) <(jq -S . published.json)
+          echo "Verified $image:$VERSION at $REVISION" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clear registry credentials
+        if: always()
+        run: docker logout ghcr.io
+      - name: Publish archives, checksums and measurements
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "RecipeInk $GITHUB_REF_NAME" \
+            --notes-file docs/release-notes.md dist/*

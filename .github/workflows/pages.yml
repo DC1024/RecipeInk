@@ -10,6 +10,7 @@ on:
       - compose.ghcr.yaml
       - docs/screens/together-*.png
       - docs/screens/library.png
+      - docs/screens/m[789]-*.png
       - docs/screens/ink-*.png
       - app/web/mark.svg
       - app/web/ink/latte.webp

@@ -40,6 +40,8 @@ class M3(unittest.TestCase):
         env = patch.dict(os.environ, {"RECIPEINK_SETUP_TOKEN": "", "RECIPEINK_VAULT_DIR": str(self.keys)})
         env.start()
         self.addCleanup(env.stop)
+        self.keys.mkdir()
+        (self.keys / "cocktaildb.key").write_text("testfixture")
         self.mock = Simulator()
         self.restart(initial=True)
 
@@ -80,7 +82,44 @@ class M3(unittest.TestCase):
         self.assertEqual(self.c.post(LIB, json=dict(schema_version=1, name="自制")).status_code, 201)
         self.assertEqual(self.c.get(LIB, params={"q": "自制"}).json()["total"], 1)
         self.assertFalse(self.mock.requests)
-        self.assertFalse(self.keys.exists())
+        self.assertEqual(list(self.keys.iterdir()), [self.keys / "cocktaildb.key"])
+
+    def test_optional_public_key_missing_invalid_or_disabled_never_contacts_provider(self):
+        key = self.keys / "cocktaildb.key"
+        key.unlink()
+        for content in (None, b"", b"a/b", b"xx\nkey", b"x" * 260):
+            if content is not None:
+                key.write_bytes(content)
+            self.assertIsNone(self.app.state.search.settings.cocktail_key())
+        result = self.search(provider="cocktaildb")
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["warnings"][0]["code"], "cocktaildb_unconfigured")
+        self.assertTrue(self.search("莫吉托", provider="auto", allow_web=False)["candidates"])
+        key.write_text("testfixture")
+        self.assertEqual(self.search(provider="cocktaildb", allow_web=False)["warnings"][0]["code"], "web_disabled")
+        self.assertFalse(self.mock.requests)
+
+    def test_public_key_only_reaches_fixed_provider_and_not_logs_or_document(self):
+        paths = []
+
+        def inspect(request):
+            paths.append(request.url.path)
+            self.assertEqual(request.url.host, "www.thecocktaildb.com")
+            self.assertNotIn("authorization", request.headers)
+            return httpx.Response(200, json={"drinks": None})
+
+        self.mock.override = inspect
+        with self.assertLogs("httpx", level="INFO") as log:
+            self.search(provider="cocktaildb")
+            self.mock.override = None
+            result = self.search(provider="cocktaildb")
+        self.assertEqual(paths, ["/api/json/v1/testfixture/search.php"])
+        self.assertTrue(result["candidates"])
+        self.assertNotIn("testfixture", json.dumps(result) + str(log.output))
+        self.mock.override = lambda request: httpx.Response(200, json={"drinks": None, "echo": "testfixture"})
+        reply = self.c.post(LOOKUP, json={"query": "教父", "provider": "cocktaildb"})
+        self.assertEqual(reply.status_code, 422)
+        self.assertNotIn("testfixture", reply.text)
 
     def test_cocktail_alias_hydration_edit_capture_and_immutable_source(self):
         item = self.search()["candidates"][0]

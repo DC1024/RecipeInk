@@ -15,7 +15,7 @@ def run(out):
     mock = Simulator()
     sample = dict(public(), strMeasure1="1 1/2 oz", strMeasure2="3/4 oz")
     mock.override = lambda _: httpx.Response(200, json={"drinks": [sample]})
-    with TemporaryDirectory() as home, server(home, search_transport=mock.transport) as url, sync_playwright() as pw:
+    with TemporaryDirectory() as home, server(home, search_transport=mock.transport, cocktail_fixture=True) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         page = browser.new_page(locale="zh-CN", viewport={"width": 390, "height": 844})
         page.set_default_timeout(8500)

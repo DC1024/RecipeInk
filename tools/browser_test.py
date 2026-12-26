@@ -18,7 +18,11 @@ from app.main import create_app
 
 
 @contextmanager
-def server(directory, *, search_transport=None):
+def server(directory, *, search_transport=None, cocktail_fixture=False):
+    if cocktail_fixture and search_transport is not None:
+        key = Path(directory, "secrets", "cocktaildb.key")
+        key.parent.mkdir(exist_ok=True)
+        key.write_text("testfixture")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         url = "http://127.0.0.1:" + str(sock.getsockname()[1])

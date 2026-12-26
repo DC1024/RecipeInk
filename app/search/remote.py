@@ -28,13 +28,36 @@ def strict_json(text):
         raise Problem(422, "remote_format") from None
 
 
+class _CocktailTransport(httpx.AsyncBaseTransport):
+    """Attach the path credential below the HTTP client and its INFO request logger."""
+    def __init__(self, transport, key):
+        self.transport = transport or httpx.AsyncHTTPTransport(trust_env=False)
+        self.key = key
+
+    async def handle_async_request(self, request):
+        url = request.url
+        if (url.scheme != "https" or url.host != "www.thecocktaildb.com"
+                or url.path not in ("/api/json/v1/_identity_/search.php", "/api/json/v1/_identity_/lookup.php")):
+            raise Problem(422, "remote_request")
+        try:
+            request.url = url.copy_with(path=url.path.replace("_identity_", self.key))
+            return await self.transport.handle_async_request(request)
+        finally:
+            request.url = url
+
+    async def aclose(self):
+        await self.transport.aclose()
+
+
 class Remote:
     def __init__(self, transport=None):
         self.transport = transport
 
-    async def request(self, url, *, timeout, token=None, params=None, body=None):
-        data = strict_json(await self._read(url, timeout, "application/json", token, params, body))
+    async def request(self, url, *, timeout, token=None, params=None, body=None, path_key=None):
+        data = strict_json(await self._read(url, timeout, "application/json", token, params, body, path_key=path_key))
         if not isinstance(data, dict):
+            raise Problem(422, "remote_format")
+        if path_key and len(path_key) >= 6 and path_key in json.dumps(data, ensure_ascii=False):
             raise Problem(422, "remote_format")
         if token:
             payload = json.dumps(data, ensure_ascii=False)
@@ -47,13 +70,14 @@ class Remote:
         # These are fixed resource paths from the shipped index. No query or credentials.
         return await self._read(url, 4, "text/plain, application/json", limit=64 * 1024)
 
-    async def _read(self, url, timeout, accept, token=None, params=None, body=None, limit=MAX_RESPONSE):
+    async def _read(self, url, timeout, accept, token=None, params=None, body=None, limit=MAX_RESPONSE, path_key=None):
         headers = {"Accept": accept, "Accept-Encoding": "identity"}
         if token:
             headers["Authorization"] = "Bearer " + token
         try:
             async with asyncio.timeout(timeout), httpx.AsyncClient(
-                    transport=self.transport, trust_env=False, timeout=timeout,
+                    transport=_CocktailTransport(self.transport, path_key) if path_key else self.transport,
+                    trust_env=False, timeout=timeout,
                     follow_redirects=False, headers=headers) as client:
                 async with client.stream("POST" if body is not None else "GET", url,
                                          params=params, json=body) as response:

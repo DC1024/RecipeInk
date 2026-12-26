@@ -55,8 +55,8 @@ def openapi(ops=None, *, release=None):
         ops = catalogue()
     stages = (("batchApply", "M9"), ("listPacks", "M8"), ("localize", "M6"), ("backup", "M4"), ("search", "M3"), ("publish", "M2"))
     names = {op.name for op in ops}
-    milestone = release or ("M10" if complete else None) or next((stage for name, stage in stages if name in names), "M1")
-    version = "2.1.0" if milestone in {"M6", "M7", "M8", "M9", "M10"} else "2.0.0"
+    milestone = release or ("M11" if complete else None) or next((stage for name, stage in stages if name in names), "M1")
+    version = "2.1.0" if milestone in {"M6", "M7", "M8", "M9", "M10", "M11"} else "2.0.0"
     models = dict.fromkeys([Error] + [m for op in ops for m in [op.body, op.result]
                                       if isinstance(m, type)])
     refs, defs = models_json_schema([(m, "validation") for m in models],
@@ -127,5 +127,5 @@ def openapi(ops=None, *, release=None):
         "responses": {"E" + k: {"description": desc, "content": content(Error)}
                       for k, desc in ERRORS.items()},
     }
-    return {"openapi": "3.1.0", "info": {"title": "RecipeInk · 接口设计" if complete else f"RecipeInk {milestone}", "version": version + ("-design" if complete else "-" + milestone.lower())},
+    return {"openapi": "3.1.0", "info": {"title": "RecipeInk · 接口设计" if complete else f"RecipeInk {milestone}", "version": version + ("-design" if complete else "" if milestone == "M11" else "-" + milestone.lower())},
             "paths": paths, "components": components}

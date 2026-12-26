@@ -6,6 +6,7 @@ const notices = {
   web_disabled: t('当前未允许联网，请选择内置配方或启用联网。', 'Web lookup is off. Choose built-in recipes or enable it.'),
   category_mismatch: t('此来源只提供鸡尾酒。', 'This source only covers cocktails.'),
   index_empty: t('当前来源中没有匹配项，试试别名或取消品类和手法限制。', 'Try another name or clear the category and method filters.'),
+  cocktaildb_unconfigured: t('TheCocktailDB 尚未配置密钥。可改用内置配方或离线包。', 'TheCocktailDB needs a key. Try built-in recipes or offline packs.'),
   public_timeout: t('公开源超时。', 'Public lookup timed out.'),
   public_unavailable: t('公开源暂时不可用。', 'Public provider unavailable.'),
   public_empty: t('公开源没有匹配的配方。', 'No matching public recipe.'),
@@ -106,7 +107,7 @@ export async function searchPage() {
       howtodrink: t('中文鸡尾酒、茶饮和特调，按名称查询。', 'Chinese cocktails, teas and more by name.'),
       howtocook: t('中文茶饮、果饮及家常特调，按名称查询。', 'Chinese teas, fruit drinks and home recipes by name.'),
       twobrew: t('按器具查咖啡配方，查看分段计时和注水量。', 'Coffee recipes by brewer with timed steps and water volumes.'),
-      cocktaildb: t('按饮品名查询 TheCocktailDB，结果可用词典和公制换算。', 'Look up cocktails by name, then review translations and units.'),
+      cocktaildb: t('需配置 TheCocktailDB 密钥。按名称检索后可翻译、换算公制。', 'Requires a TheCocktailDB key. Search by name, then review translations and units.'),
       model: config?.model ? t('将检索条件发送给配置的模型。', 'Sends search criteria to your configured model. ') + config.model
         : notices.model_missing,
     }

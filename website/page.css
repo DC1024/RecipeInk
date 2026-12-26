@@ -76,7 +76,8 @@ h1 {font-size: clamp(56px, 5.05vw, 76px); color: #123f34; letter-spacing: .01em;
 .preview {padding-block: clamp(72px, 7vw, 110px)}
 .headline {font-size: clamp(33px, 3.15vw, 50px); margin: 14px 0 36px; color: var(--brand)}
 .tour {display: grid; grid-template-columns: 32% minmax(0, 1fr); gap: 7%; align-items: center}
-.steps a {display: flex; align-items: baseline; gap: 20px; padding: 23px 15px 23px 21px; border-left: 3px solid #d9dfd3}
+.steps a {display: flex; align-items: baseline; gap: 20px; padding: 13px 15px 13px 21px; border-left: 3px solid #d9dfd3}
+.tour figure {position: sticky; top: 5vh; align-self: start}
 .steps a[aria-current] {background: linear-gradient(to right,#e6eddf, transparent); border-color: var(--brand)}
 .steps a:hover {border-color: var(--gold)}
 .steps span {font: italic 20px Georgia, serif; color: #96703e}
@@ -152,6 +153,7 @@ body:has(dialog[open]) {overflow: hidden}
   .scene {width: 68vw; right: -7%}
   .setup-grid {grid-template-columns: minmax(0, 1fr); gap: 30px}
   .tour {grid-template-columns: minmax(0, 1fr); gap: 24px}
+  .tour figure {position: static; width: 100%}
   .steps {display: grid; grid-template-columns: repeat(4,minmax(0,1fr))}
   .steps a {display: block; padding: 12px 5px; text-align: center; border-left: 0; border-bottom: 2px solid var(--line)}
   .steps a[aria-current] {background: linear-gradient(to top,#e4eadd, transparent); border-color: var(--brand)}

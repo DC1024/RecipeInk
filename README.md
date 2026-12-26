@@ -2,6 +2,8 @@
 
 **[📖 中文 Wiki · 完整使用手册](https://github.com/DC1024/RecipeInk/wiki)**　｜　[产品网站](https://dc1024.github.io/RecipeInk/)　｜　[快速开始](https://github.com/DC1024/RecipeInk/wiki/快速开始)　｜　[GHCR 镜像](https://github.com/DC1024/RecipeInk/pkgs/container/recipeink)
 
+[v2.1.0 发布与离线下载](https://github.com/DC1024/RecipeInk/releases/tag/v2.1.0)　｜　[升级与回退](https://github.com/DC1024/RecipeInk/wiki/更新与回退)　｜　[MIT 许可](LICENSE)
+
 RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上记录咖啡、茶饮和鸡尾酒的做法，选好杯数后，把原料、用量和步骤放到同一张制作卡上。
 
 - **配方留在本地**　SQLite 保存配方、历史版本和私人记录。手动录入、本地搜索和制卡都无需模型密钥。
@@ -18,7 +20,7 @@ RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上�
 | --- | --- |
 | [![金汤力、莫吉托和教父的单页总览](docs/screens/ink-together.png)](docs/screens/ink-together.png) | [![示例冰拿铁的黑白制作卡](docs/screens/ink-latte.png)](docs/screens/ink-latte.png) |
 
-[配方库](docs/screens/library.png) · [多源检索](docs/screens/m7-search.png) · [本地化预览](docs/screens/m6-localize.png) · [词典与离线包](docs/screens/m8-settings.png) · [制作台](docs/screens/together-workbench.png) · [竖屏效果](docs/screens/together-portrait.png) · [竖屏插画](docs/screens/ink-portrait.png) · [触摸屏模拟](docs/screens/m4-touch.png) · [单键操作](docs/screens/m4-key-mobile.png)
+[配方库](docs/screens/library.png) · [多源检索](docs/screens/m7-search.png) · [本地化预览](docs/screens/m6-localize.png) · [词典与离线包](docs/screens/m8-settings.png) · [批量校对](docs/screens/m9-review.png) · [制作台](docs/screens/together-workbench.png) · [竖屏效果](docs/screens/together-portrait.png) · [竖屏插画](docs/screens/ink-portrait.png) · [触摸屏模拟](docs/screens/m4-touch.png) · [单键操作](docs/screens/m4-key-mobile.png)
 
 ## Docker 快速部署
 

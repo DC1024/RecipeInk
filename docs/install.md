@@ -1,4 +1,4 @@
-# RecipeInk 2.1.0-m10 · 本机安装、升级和回退
+# RecipeInk 2.1.0 · 本机安装、升级和回退
 
 [项目说明](../README.md) · [使用手册](guide.md) · [M10 多架构与性能](m10.md) · [M9 批量本地化](m9.md) · [M8 词典与离线包](m8.md) · [M7 多源检索](m7.md) · [M6 本地化](m6.md) · [M5 性能基线](m5.md) · [备份格式和恢复细节](m4.md)
 
@@ -12,23 +12,24 @@
 | 支持目标架构的 Docker 且可以下载基础镜像和依赖 | 从源码构建 | 同上。其他架构尚待验证 |
 | 本地开发环境 | Python 3.12 虚拟环境，单个工作进程 | 数据目录和独立的密钥保护目录 |
 
-应用建议预留 1 核共享 CPU、256 MiB 可用内存和 500 MB～1 GB 起始磁盘空间。额外留出备份、镜像切换与恢复临时文件的空间。当前环境没有独立的容器资源计量，性能参考值见验收记录。不要用空闲内存测量结果作为硬限制。
+应用建议预留 1 核共享 CPU、256 MiB 可用内存和 500 MB～1 GB 起始磁盘空间。额外留出备份、镜像切换与恢复临时文件的空间。两种架构在 1 核和 256 MiB 限额下的短测结果见[版本附件](https://github.com/DC1024/RecipeInk/releases/tag/v2.1.0)。不要用空闲内存测量结果作为硬限制。
 
 ### 1.1 离线 Docker 镜像
 
-从同一次成功的 GitHub Actions 运行下载源码和镜像工件，解开外层 ZIP，按处理器选择架构，把源码包、对应的镜像包和 SHA256SUMS 放在同一目录。在 Linux 上可使用以下命令。已有项目请先阅读第 4 节，解压到新位置，避免覆盖现有目录。
+从 [v2.1.0 发布页](https://github.com/DC1024/RecipeInk/releases/tag/v2.1.0) 下载 `RecipeInk-2.1.0.zip`、对应处理器架构的镜像包和 `SHA256SUMS` 并放到同一目录。请选择项目打包的 ZIP，目录名为 `recipeink`。在 Linux 上可使用以下命令。已有项目请先阅读第 4 节，解压到新位置，避免覆盖现有目录。
 
 ```sh
-sha256sum --check SHA256SUMS
-unzip RecipeInk-M10.zip
+grep -E '  RecipeInk-2\.1\.0(\.zip|-linux-amd64\.tar\.gz)$' SHA256SUMS > selected.sha256
+test "$(wc -l < selected.sha256)" -eq 2 && sha256sum --check selected.sha256 || exit 1
+unzip RecipeInk-2.1.0.zip
 cd recipeink
-docker load -i ../RecipeInk-M10-linux-amd64.tar.gz
-docker image inspect recipeink:m10 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}'
+docker load -i ../RecipeInk-2.1.0-linux-amd64.tar.gz
+docker image inspect recipeink:2.1.0 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}'
 docker compose config --quiet
 docker compose up -d --no-build --pull never
 ```
 
-上例用于 AMD64。ARM64 设备请将文件名中的 `amd64` 改为 `arm64`，校验时使用同一架构归档附带的清单。若校验失败，请核对文件是否完整且属于同一批次。镜像包含 Python、前端、字体和依赖。加载后无需下载依赖即可试用本地流程。
+上例用于 AMD64。ARM64 设备请将筛选命令和文件名中的 `amd64` 都改为 `arm64`。若校验失败，请核对文件是否完整且属于同一批次。镜像包含 Python、前端、字体和依赖。加载后无需下载依赖即可试用本地流程。
 
 ### 1.2 从源码构建
 
@@ -85,11 +86,11 @@ Python 版在另一个终端执行 `cat data/setup-token`。访问 [本机配方
 
 ## 4. 升级前先在副本演练
 
-M10 使用 SQLite 修订 6，新增自定义词典和离线配方包两张表，提供 81 项接口。首次打开修订 1 至 5 的库时，会在同目录生成 `recipeink.v原修订号-随机编号.db` 副本，再迁移到修订 6。从修订 5 升级保留已有配方，新表初始为空。已用 M8 的实例保留原有词典和包。M9 生成的原文对照可包含原料名称字段，旧程序回退请恢复匹配备份。请预留足够空间并另行保存升级前的完整备份和密钥保护文件。
+2.1.0 使用 SQLite 修订 6，新增自定义词典和离线配方包两张表，提供 81 项接口。首次打开修订 1 至 5 的库时，会在同目录生成 `recipeink.v原修订号-随机编号.db` 副本，再迁移到修订 6。从修订 5 升级保留已有配方，新表初始为空。已用 M8 的实例保留原有词典和包。M9 生成的原文对照可包含原料名称字段，旧程序回退请恢复匹配备份。请预留足够空间并另行保存升级前的完整备份和密钥保护文件。
 
-M10 接受格式 1、修订 5 或 6 的完整 ZIP。恢复修订 5 会将词典和离线配方包清空。确认前请核对恢复预览中的数量。回退时使用旧镜像和升级前的数据库、密钥副本，旧程序无法读取修订 6。
+2.1.0 接受格式 1、修订 5 或 6 的完整 ZIP。恢复修订 5 会将词典和离线配方包清空。确认前请核对恢复预览中的数量。回退时使用旧镜像和升级前的数据库、密钥副本，M7 及更早版本无法读取修订 6。
 
-**建议原样保留旧项目与原卷，先用独立副本启动 M10。** 下面的例子适用于旧版 Compose 使用默认的 `recipeink` 服务及 `/data`、`/keys` 挂载点。命令仅供获准操作时使用。先在旧项目核对端口与挂载，确保新版离线镜像已载入。本节所有文件复制均在停服后进行。
+**建议原样保留旧项目与原卷，先用独立副本启动 2.1.0。** 下面的例子适用于旧版 Compose 使用默认的 `recipeink` 服务及 `/data`、`/keys` 挂载点。命令仅供获准操作时使用。先在旧项目核对端口与挂载，确保新版离线镜像已载入。本节所有文件复制均在停服后进行。
 
 1. 记录原项目名称、旧镜像标识、配方数、历史版本数、展示目标和首屏。M4 可先从设置下载并验证完整 ZIP。将原有数据和密钥卷分别备份到独立位置。旧版无完整 ZIP 功能时，需保留整份停服数据和匹配的密钥目录。
 2. 在旧项目目录获取容器标识，停服后再复制。原容器应继续存在。先确认输出只有当前目标容器。
@@ -100,10 +101,10 @@ docker inspect "$old_id" --format '{{.Image}} {{range .Mounts}}{{.Name}} {{.Dest
 docker compose stop recipeink
 ```
 
-3. 在**同一终端**进入另行解压的 M10 项目。为此副本选一个从未使用过的项目名，例子采用 `recipeink-m10-trial`。创建容器但先不启动。下面的临时复制进程只读挂载旧卷，目标卷必须为空。若旧安装使用其他路径或绑定挂载，请根据实际挂载调整。
+3. 在**同一终端**进入另行解压的 2.1.0 项目。为此副本选一个从未使用过的项目名，例子采用 `recipeink-210-trial`。创建容器但先不启动。下面的临时复制进程只读挂载旧卷，目标卷必须为空。若旧安装使用其他路径或绑定挂载，请根据实际挂载调整。
 
 ```sh
-trial=recipeink-m10-trial
+trial=recipeink-210-trial
 docker compose -p "$trial" create --no-build --pull never recipeink
 new_id=$(docker compose -p "$trial" ps -a -q recipeink)
 docker inspect "$new_id" --format '{{range .Mounts}}{{.Name}} {{.Destination}} {{end}}'
@@ -117,7 +118,7 @@ keys_vol=$(docker inspect "$new_id" --format '{{range .Mounts}}{{if eq .Destinat
 docker run --rm -i --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --volumes-from "$old_id":ro \
   --mount "type=volume,src=$data_vol,dst=/copy-data" \
-  --mount "type=volume,src=$keys_vol,dst=/copy-keys" recipeink:m10 python - <<'PY'
+  --mount "type=volume,src=$keys_vol,dst=/copy-keys" recipeink:2.1.0 python - <<'PY'
 from pathlib import Path
 from shutil import copytree
 pairs = [(Path('/data'), Path('/copy-data')), (Path('/keys'), Path('/copy-keys'))]

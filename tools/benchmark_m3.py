@@ -24,6 +24,7 @@ def run():
     with TemporaryDirectory() as tmp, asyncio.Runner() as runner:
         mock = Simulator()
         service = SearchService(Remote(mock.transport), ModelSettings(Path(tmp)))
+        service.settings.cocktail_key = lambda: "testfixture"
         for label, query, mode, count in (
             ("cocktail", Search(query="教父"), "web", 1),
             ("model", Search(query="冰拿铁", allow_web=False), "knowledge", 2),

@@ -58,16 +58,20 @@ class SearchService:
         category = "cocktail" if selected == "cocktaildb" else classify(query)
         query = query.model_copy(update={"category": category})
         if web and category == "cocktail" and selected != "model":
-            try:
-                result = await CocktailDB(self.remote).lookup(query, self.catalog)
-                if result.candidates:
-                    return result.model_copy(update={"warnings": (*notices, *result.warnings)})
-                notices.append(warning("public_empty"))
-            except Problem as exc:
-                code = PUBLIC_CODES.get(exc.code, "public_unavailable")
-                if selected == "cocktaildb" or not config and not selected:
-                    raise Problem(exc.status, code) from None
-                notices.append(warning(code))
+            key = self.settings.cocktail_key()
+            if key:
+                try:
+                    result = await CocktailDB(self.remote, key).lookup(query, self.catalog)
+                    if result.candidates:
+                        return result.model_copy(update={"warnings": (*notices, *result.warnings)})
+                    notices.append(warning("public_empty"))
+                except Problem as exc:
+                    code = PUBLIC_CODES.get(exc.code, "public_unavailable")
+                    if selected == "cocktaildb" or not config and not selected:
+                        raise Problem(exc.status, code) from None
+                    notices.append(warning(code))
+            else:
+                notices.append(warning("cocktaildb_unconfigured"))
 
         if selected == "cocktaildb":
             return m.SearchResult(candidates=(), warnings=notices)

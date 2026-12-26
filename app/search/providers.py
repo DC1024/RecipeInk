@@ -14,7 +14,7 @@ from app.domain.recipe import Ingredient, Issue, Name, Param, Recipe, Source, St
 from app.errors import Problem
 from .remote import started_ms, strict_json
 
-PUBLIC = "https://www.thecocktaildb.com/api/json/v1/1"
+PUBLIC = "https://www.thecocktaildb.com/api/json/v1/_identity_"
 ALIASES = {
     "教父": "Godfather", "教母": "Godmother", "金汤力": "Gin And Tonic", "金通宁": "Gin And Tonic",
     "莫吉托": "Mojito", "摩吉托": "Mojito", "尼格罗尼": "Negroni", "内格罗尼": "Negroni",
@@ -139,12 +139,14 @@ def records(result):
 
 
 class CocktailDB:
-    def __init__(self, remote):
+    def __init__(self, remote, key):
         self.remote = remote
+        self.key = key
 
     async def lookup(self, query, catalog):
         name = query.query.strip()
-        result = await self.remote.request(PUBLIC+"/search.php", params={"s": ALIASES.get(name, name)}, timeout=5)
+        result = await self.remote.request(PUBLIC+"/search.php", path_key=self.key,
+                                           params={"s": ALIASES.get(name, name)}, timeout=5)
         matches = records(result)
         if not matches:
             return m.SearchResult(candidates=[])
@@ -160,7 +162,8 @@ class CocktailDB:
 
         async def detail(rid):
             try:
-                data = await self.remote.request(PUBLIC+"/lookup.php", params={"i": rid}, timeout=5)
+                data = await self.remote.request(PUBLIC+"/lookup.php", path_key=self.key,
+                                                 params={"i": rid}, timeout=5)
                 row = next(r for r in records(data) if isinstance(r, dict) and r.get("idDrink") == rid)
                 return cocktail(row, query, catalog)
             except (ValueError, StopIteration, ValidationError):
