@@ -80,6 +80,8 @@ def catalogue() -> list[Operation]:
     add("GET", pack, "getPack", "导出离线配方包", out=o.Pack)
     add("PUT", pack, "togglePack", "启用或停用配方包", body=o.Toggle)
     add("DELETE", pack, "removePack", "卸载配方包", body=o.Remove)
+    add("POST", "/api/localize/preview", "batchPreview", "预览当前配方本地化", body=m.BatchLocalize, out=m.BatchReview)
+    add("POST", "/api/localize/apply", "batchApply", "按选项保存本地化版本", body=m.ApplyLocalize)
     add("POST", "/api/localize", "localize", "预览配方本地化", body=m.LocalizeRequest, out=m.Localized)
     add("POST", "/api/search", "search", "查找临时候选", body=m.Search, out=m.SearchResult)
     add("POST", r + "/capture", "capture", "幂等收录编辑后的候选", body=m.Capture, out=RecipeRef, created=True)
@@ -182,3 +184,10 @@ M8_OPERATIONS = M6_OPERATIONS | frozenset("""
 
 def m8_catalogue():
     return [op for op in catalogue() if op.name in M8_OPERATIONS]
+
+
+M9_OPERATIONS = M8_OPERATIONS | {"batchPreview", "batchApply"}
+
+
+def m9_catalogue():
+    return [op for op in catalogue() if op.name in M9_OPERATIONS]

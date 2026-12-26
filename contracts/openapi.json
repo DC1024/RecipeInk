@@ -2102,6 +2102,127 @@
         }
       }
     },
+    "/api/localize/preview": {
+      "post": {
+        "operationId": "batchPreview",
+        "summary": "预览当前配方本地化",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "预览当前配方本地化",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchLocalize"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/localize/apply": {
+      "post": {
+        "operationId": "batchApply",
+        "summary": "按选项保存本地化版本",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "按选项保存本地化版本"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyLocalize"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/localize": {
       "post": {
         "operationId": "localize",
@@ -4684,6 +4805,117 @@
         "title": "Alias",
         "type": "object"
       },
+      "ApplyLocalize": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeRef"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/LocalizeOptions",
+            "default": {
+              "translate": true,
+              "metric": true,
+              "ounce": "bar"
+            }
+          },
+          "preview_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "selected": {
+            "items": {
+              "items": {
+                "maximum": 9223372036854775807,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Selected",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "preview_id",
+          "selected"
+        ],
+        "title": "ApplyLocalize",
+        "type": "object"
+      },
+      "BatchLocalize": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeRef"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "options": {
+            "$ref": "#/components/schemas/LocalizeOptions",
+            "default": {
+              "translate": true,
+              "metric": true,
+              "ounce": "bar"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BatchLocalize",
+        "type": "object"
+      },
+      "BatchReview": {
+        "additionalProperties": false,
+        "properties": {
+          "preview_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "keep": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Keep",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizeRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preview_id",
+          "expires_at",
+          "keep",
+          "rows"
+        ],
+        "title": "BatchReview",
+        "type": "object"
+      },
       "BrowserPage": {
         "additionalProperties": false,
         "properties": {
@@ -5122,6 +5354,36 @@
       "Comparison": {
         "additionalProperties": false,
         "properties": {
+          "original_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Original Name"
+          },
+          "adopted_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Adopted Name"
+          },
           "path": {
             "maxLength": 4096,
             "title": "Path",
@@ -6694,6 +6956,64 @@
           "doc"
         ],
         "title": "LocalizeRequest",
+        "type": "object"
+      },
+      "LocalizeRow": {
+        "additionalProperties": false,
+        "properties": {
+          "recipe_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Recipe Id",
+            "type": "integer"
+          },
+          "version": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Comparison"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "untranslated": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Untranslated",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipe_id",
+          "version",
+          "name",
+          "changes",
+          "warnings",
+          "untranslated"
+        ],
+        "title": "LocalizeRow",
         "type": "object"
       },
       "Localized": {

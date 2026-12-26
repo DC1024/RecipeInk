@@ -58,7 +58,7 @@ class Adapters(unittest.TestCase):
 
     def test_house_bilingual_exact_and_limits(self):
         house = [x for x in self.index if x.doc]
-        self.assertEqual(len(house), 48)
+        self.assertEqual(len(house), 56)
         for row in house:
             self.assertEqual(row.doc.base_servings, 1)
             self.assertTrue(row.doc.ingredients and row.doc.steps)

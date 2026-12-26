@@ -98,7 +98,7 @@ export async function searchPage() {
     const hints = {
       pack: packs.length ? t('只查已启用的离线配方包，不联网。支持名称、别名和原料。', 'Search enabled packs by name, alias or ingredient without external requests.')
         : t('还没有可用的包。点击「管理离线包」安装示例或导入文件。', 'Open Manage packs to install a sample or import a file.'),
-      house: t('只查 48 份内置中文配方，不向外部发送请求。', 'Search 48 built-in Chinese recipes without external requests.'),
+      house: t('只查 56 份内置中文配方，不向外部发送请求。', 'Search 56 built-in Chinese recipes without external requests.'),
       auto: web
         ? t('先查离线包、内置配方和中文公开源。未命中时，鸡尾酒可查 TheCocktailDB，最后按需调用已配置的模型。',
             'Search packs, built-in and public recipes. Fallbacks include TheCocktailDB for cocktails, then your configured model.')

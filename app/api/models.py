@@ -144,6 +144,36 @@ class Localized(Contract):
     warnings: tuple[Issue, ...] = ()
 
 
+class BatchLocalize(Contract):
+    items: Annotated[tuple[RecipeRef, ...], Field(min_length=1, max_length=12)]
+    options: LocalizeOptions = LocalizeOptions()
+
+    @model_validator(mode="after")
+    def unique_recipes(self):
+        if len({ref.recipe_id for ref in self.items}) != len(self.items):
+            raise ValueError("duplicate recipe")
+        return self
+
+
+class LocalizeRow(RecipeRef):
+    name: Name
+    changes: tuple[Comparison, ...]
+    warnings: tuple[Issue, ...]
+    untranslated: tuple[Name, ...]
+
+
+class BatchReview(Contract):
+    preview_id: Ref
+    expires_at: AwareDatetime
+    keep: Positive
+    rows: tuple[LocalizeRow, ...]
+
+
+class ApplyLocalize(BatchLocalize):
+    preview_id: Ref
+    selected: Annotated[tuple[tuple[Index, ...], ...], Field(min_length=1, max_length=12)]
+
+
 class Search(Contract):
     # Omission preserves M6 routing for existing API clients.
     provider: Literal["auto", "house", "pack", "howtodrink", "howtocook", "twobrew", "cocktaildb", "model"] | None = None

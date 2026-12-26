@@ -5,7 +5,7 @@ import re
 from app.api import models as m
 from app.errors import Problem
 from . import community
-from .drinks import house_candidate, key, matches
+from .drinks import GROUPS, house_candidate, key, matches
 from .providers import warning
 
 PUBLIC_CODES = {"remote_timeout": "public_timeout", "remote_limit": "public_limit"}
@@ -24,7 +24,8 @@ def distinct(scored):
     seen, result = set(), []
     for _, item in sorted(scored, key=lambda pair: rank(*pair)):
         doc = item.doc
-        signature = (key(doc.name), doc.category, doc.ingredients, doc.components, doc.params, doc.custom_slots,
+        name = key(doc.name)
+        signature = (min(GROUPS.get(name, {name})), doc.category, doc.ingredients, doc.components, doc.params, doc.custom_slots,
                      doc.steps, doc.base_servings)
         if signature in seen:
             continue

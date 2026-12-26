@@ -1,4 +1,4 @@
-import { $, api, esc, lang, modal, opt, state, t, toast } from './ui.js'
+import { $, all, api, esc, lang, modal, opt, state, t, toast } from './ui.js'
 
 const key = 'ri-localization'
 const modes = [
@@ -71,51 +71,112 @@ export function cautions(warnings) {
     `<div class="warn">${label(w.path)} · ${text[w.code]}</div>`
   ).join('')
 }
-export async function localizeRecipe(item, base) {
+export function localizeRecipe(item) {
   if (window.riDirty) return toast(t('请先保存个人记录。', 'Save your private notes first.'))
-  const { keep } = await api('/settings/history')
-  let preview, request = 0
-  modal(
-    t('一键本地化', 'Localize recipe'),
-    `${controls()}<div id="conversion" aria-live="polite"></div>
-    <small>${t('仅匹配词典中的词句，其他内容留原文。', 'Only dictionary matches are translated.')} ${notice}</small>
-    <div class="warn">${keep === 1
-      ? t('当前只保留最新版，保存后无法从历史恢复旧版。', 'Only one version is kept. You cannot restore the old version after saving.')
-      : t(`历史仅保留最近 ${keep} 版。`, `History keeps the last ${keep} versions.`)}
-    ${t('要更新墨水屏，请重新保存展示并刷新屏幕。', 'To update the screen, save the display again and refresh.')}</div>`,
-    t(`保存为 V${item.version + 1}`, `Save as V${item.version + 1}`),
+  return batchLocalize([item], true)
+}
+
+export async function batchLocalize(items, single = false) {
+  const refs = items.map(({recipe_id, version}) => ({recipe_id, version}))
+  let plan, request = 0, payload
+  modal(single ? t('一键本地化', 'Localize recipe') : t('批量本地化', 'Localize this page'),
+    `${controls()}
+    <small>${single ? t('仅保存勾选的变化。', 'Save selected changes only.') :
+      t('预览当前页。只为勾选了变化的配方生成新版。', 'Only recipes on this page with selected changes get a new version.')}</small>
+    <div id="conversion" aria-live="polite"></div>
+    <small>${notice}</small>
+    <div class="warn" id="retention"></div>`,
+    single ? t(`保存为 V${items[0].version + 1}`, `Save as V${items[0].version + 1}`) : t('保存选中项', 'Save selection'),
     async () => {
-      if (!preview?.changes.length) throw new Error(t('没有可保存的变化', 'No changes to save'))
-      const form = $('#modal form')
-      form.inert = true
+      if (!plan) throw Error(t('请重新预览', 'Preview again'))
+      const selected = plan.rows.map((_,i) => all(`[data-choice="${i}"]:checked`, root).map(el => Number(el.value)))
+      root.inert = true
       try {
-        await api(base, 'PUT', { expected_version: item.version, doc: preview.doc })
+        await api('/localize/apply', 'POST', {...payload, preview_id: plan.preview_id, selected})
         location.reload()
-      } finally {
-        form.inert = false
-      }
-    },
-  )
+      } finally { root.inert = false }
+    })
   const root = $('#modal form'), button = $('[type=submit]', root), out = $('#conversion', root)
   root.classList.add('local-preview')
+  function count() {
+    const boxes = all('[data-choice]:checked', out)
+    button.disabled = !boxes.length
+    if (!single) button.textContent = t('保存选中配方', 'Save recipes') + ' · ' + new Set(boxes.map(b => b.dataset.choice)).size
+  }
+  function row(r, i) {
+    const check = r.changes.length ? `<input type="checkbox" data-group="${i}" checked>` : ''
+    return `<section class="review-group">
+    ${single ? '' : `<label class="row">${check}<strong>${esc(r.name)} · V${r.version}</strong></label>`}
+    <div class="comparison">${r.changes.map((change,j) => `<div>
+      <small><label class="row"><input type="checkbox" checked data-choice="${i}" value="${j}">${label(change.path)}</label></small>
+      <span>${esc(change.before)}</span><span aria-hidden="true">→</span><strong>${esc(change.after)}</strong></div>`).join('')}</div>
+    ${r.changes.length ? '' : `<p>${t('当前选项下没有需要修改的内容。', 'No changes with these options.')}</p>`}
+    ${cautions(r.warnings)}</section>`
+  }
   async function update() {
     const id = ++request
     button.disabled = true
-    preview = null
+    plan = null
     $('.error', root).textContent = ''
     out.textContent = t('正在核对…', 'Checking…')
+    payload = {items: refs, options: options(root)}
     try {
-      const result = await api('/localize', 'POST', { doc: item.doc, options: options(root) })
+      const result = await api('/localize/preview', 'POST', payload)
       if (id !== request) return
-      preview = result
-      out.innerHTML = (result.changes.length
-        ? table(result.changes)
-        : `<p>${t('当前选项下没有需要修改的内容。', 'No changes with these options.')}</p>`) + cautions(result.warnings)
-      button.disabled = !result.changes.length
+      plan = result
+      const pending = [...new Set(result.rows.flatMap(r => r.untranslated))]
+      const hasChanges = result.rows.some(r => r.changes.length)
+      out.innerHTML = ((!single && hasChanges) ? `<label class="row"><input type="checkbox" id="chooseAll" checked>${t('全选本页变化', 'All changes on page')}</label>` : '') +
+        (pending.length && payload.options.translate ? `<details class="originals"><summary>${t('仍含英文的原料', 'Ingredients in English')} · ${pending.length}</summary>
+        <p>${esc(pending.join(' · '))}</p><a href="/settings#glossary" target="_blank" rel="noopener">${t('管理自定义词典', 'Manage dictionary')}</a></details>` : '') +
+        result.rows.map(row).join('')
+      $('#retention', root).textContent = (result.keep === 1
+        ? t('当前只保留最新版，旧版将被清除。', 'Only the latest version is kept. Older versions will be removed.')
+        : t(`历史保留最近 ${result.keep} 版。`, `History keeps the last ${result.keep} versions.`)) +
+        t('更新屏幕请重新保存展示并刷新。', 'Save and refresh the display to update it.')
+      count()
     } catch (err) {
       if (id === request) out.textContent = err.message
     }
   }
-  root.onchange = update
+  function reflect(box, group) {
+    if (!box) return
+    box.checked = group.every(b => b.checked)
+    box.indeterminate = !box.checked && group.some(b => b.checked)
+  }
+  root.onchange = ({target}) => {
+    if (!out.contains(target)) return update()
+    if (target.id === 'chooseAll' || target.hasAttribute('data-group')) {
+      const area = target.closest('section') || out
+      all('[data-choice]', area).forEach(b => b.checked = target.checked)
+    }
+    for (const group of all('[data-group]', out)) reflect(group, all('[data-choice]', group.closest('section')))
+    reflect($('#chooseAll',out), all('[data-choice]', out))
+    count()
+  }
   await update()
+}
+
+export async function addIngredientTerm(doc, redraw) {
+  const rows = [...doc.ingredients, ...doc.components]
+  const names = [...new Set(rows.map(r => r.name).filter(s => s?.trim()))]
+  if (!names.length) return toast(t('请先填写原料名', 'Enter an ingredient first'))
+  const path = '/settings/dictionary'
+  const {revision, glossary} = await api(path)
+  modal(t('将原料加入词典','Add ingredient to dictionary'),
+    `<label>${t('当前配方原料', 'Ingredient')}<select name="source">${names.map(s => opt(s,s)).join('')}</select></label>
+    <label>${t('显示为', 'Display as')}<input name="target" required maxlength="200"></label>
+    <small>${t('保存后替换当前草稿中的同名原料。词典立即生效，配方需另行保存。','Updates matching names in this draft. The dictionary is saved immediately. Save your recipe separately.')}</small>`,
+    t('加入并应用','Add and apply'), async ({source, target}) => {
+      const term = {scope:'ingredient', source, target:target.trim()}
+      try {
+        await api(path,'PUT',{revision,glossary:{...glossary,terms:[term,...glossary.terms]}})
+      } catch (err) {
+        if (err.code === 'invalid') throw Error(t('请检查同名词条或容量，在设置中编辑已有词条。','Check for duplicates or capacity. Edit existing entries in Settings.'))
+        throw err
+      }
+      rows.filter(r => r.name === source).forEach(r => r.name = term.target)
+      redraw()
+      toast(t('词条已保存，配方仍为草稿。','Dictionary saved. Recipe still in draft.'))
+    })
 }

@@ -53,10 +53,10 @@ def openapi(ops=None, *, release=None):
     complete = ops is None
     if complete:
         ops = catalogue()
-    stages = (("listPacks", "M8"), ("localize", "M6"), ("backup", "M4"), ("search", "M3"), ("publish", "M2"))
+    stages = (("batchApply", "M9"), ("listPacks", "M8"), ("localize", "M6"), ("backup", "M4"), ("search", "M3"), ("publish", "M2"))
     names = {op.name for op in ops}
-    milestone = release or ("M8" if complete else None) or next((stage for name, stage in stages if name in names), "M1")
-    version = "2.1.0" if milestone in {"M6", "M7", "M8"} else "2.0.0"
+    milestone = release or ("M9" if complete else None) or next((stage for name, stage in stages if name in names), "M1")
+    version = "2.1.0" if milestone in {"M6", "M7", "M8", "M9"} else "2.0.0"
     models = dict.fromkeys([Error] + [m for op in ops for m in [op.body, op.result]
                                       if isinstance(m, type)])
     refs, defs = models_json_schema([(m, "validation") for m in models],

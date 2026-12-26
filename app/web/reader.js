@@ -232,7 +232,7 @@ export async function detail(item) {
     },
     'submit',
   )
-  on('#localize', () => localizeRecipe(item, base))
+  on('#localize', () => localizeRecipe(item))
   on('#copy', () => copy(item))
   on('#delete', async () => {
     const plan = await api(base + '/delete-impact')

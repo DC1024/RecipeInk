@@ -1,4 +1,4 @@
-import { originals } from './localize.js'
+import { addIngredientTerm, originals } from './localize.js'
 import { artwork, bindInk, inkEditor } from './ink.js'
 import {
   $,
@@ -271,6 +271,7 @@ export function editor(item, review = null) {
    ${area('description', t('描述', 'Description'))}
    ${inkEditor(doc)}${review ? '' : originals(doc.original_lines, true)}</section>
    ${collection('ingredients', t('原料', 'Ingredients'), t('添加原料', 'Add ingredient'), doc.ingredients, (r, k) => ingredient(doc, r, k))}
+   <div><button class="quiet" type="button" id="ingredientTerm">${icon('globe')}${t('将原料加入词典', 'Add ingredient to dictionary')}</button></div>
    ${review && !review.manual ? '' : parametersPanel}
    ${collection('steps', t('制作步骤', 'Steps'), t('添加步骤', 'Add step'), doc.steps, (r, k, i) => step(doc, r, k, i))}
    ${collection('components', t('预制组件', 'Components'), t('添加组件', 'Add component'), doc.components, (r, k) => ingredient(doc, r, k))}
@@ -386,6 +387,10 @@ export function editor(item, review = null) {
       draw()
       $('#artChoice').focus({ preventScroll: true })
     })
+    on('#ingredientTerm', () => addIngredientTerm(doc, () => {
+      changed()
+      draw()
+    }))
     on('#forgetOriginals', () => {
       doc.original_lines = []
       changed()

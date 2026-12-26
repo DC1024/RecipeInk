@@ -142,13 +142,42 @@ def localize(doc: Recipe, options: LocalizeOptions, glossary=None) -> Localized:
     def lookup(scope, value):
         return custom.get((scope, word_key(value))) if isinstance(value, str) else None
 
-    def translate(scope, value, words):
+    history = {}
+    for entry in doc.original_lines:
+        history.setdefault(entry.path, []).append(entry)
+
+    def prior(scope, path, value):
+        if not isinstance(value, str):
+            return value
+        current = value
+        for entry in reversed(history.get(path, [])):
+            if scope == "ingredient":
+                if entry.adopted_name and current == entry.adopted_name and entry.original_name:
+                    current = entry.original_name
+                    continue
+                # M6–M8 stored rendered lines only. Recognize an unambiguous built-in
+                # pair with an amount boundary. Never parse an amount out of a label.
+                if (entry.after == current or entry.after.startswith(current + " ")):
+                    matches = [src for src, target in FOOD.items() if target == current and
+                               (word_key(entry.before) == src or
+                                re.match(re.escape(src) + r" [0-9¼½¾⅓⅔]", word_key(entry.before)))]
+                    if len(matches) == 1:
+                        current = matches[0]
+                break
+            if entry.after != current or not (0 < len(entry.before) <= 200):
+                break
+            current = entry.before
+        return current
+
+    def translate(scope, value, words, path=None):
         rule = lookup(scope, value)
+        if not rule and path:
+            rule = lookup(scope, prior(scope, path, value))
         return rule.target if rule else translated(value, words)
 
-    def record(path, old, new):
+    def record(path, old, new, **names):
         if old != new:
-            changes.append(Comparison(path=path, before=old, after=new))
+            changes.append(Comparison(path=path, before=old, after=new, **names))
 
     def report(path):
         def warn(code):
@@ -157,7 +186,7 @@ def localize(doc: Recipe, options: LocalizeOptions, glossary=None) -> Localized:
 
     if options.translate and (lookup("drink", doc.name) or doc.category == "coffee"
                               or key(doc.name).removesuffix(".") != "americano"):
-        data["name"] = translate("drink", doc.name, WORDS["drinks"])
+        data["name"] = translate("drink", doc.name, WORDS["drinks"], "name")
         if doc.name != data["name"]:
             record("name", doc.name, data["name"])
             if not present(doc.name_en):
@@ -167,12 +196,13 @@ def localize(doc: Recipe, options: LocalizeOptions, glossary=None) -> Localized:
             path = f"{group}/{i}"
             old = line(row, "name", "amount", "unit", "prep")
             name = key(row["name"]).removesuffix(".")
-            rule = lookup("ingredient", row["name"])
+            original = prior("ingredient", path, row["name"])
+            rule = lookup("ingredient", row["name"]) or lookup("ingredient", original)
             liquid = name in LIQUIDS
             if rule and rule.measure != "auto":
                 liquid = rule.measure == "liquid"
             if options.translate:
-                row["name"] = translate("ingredient", row["name"], FOOD)
+                row["name"] = rule.target if rule else translated(row["name"], FOOD)
                 row["prep"] = translate("term", row["prep"], TERMS)
             if row["param_key"]:
                 links[row["param_key"]] = liquid
@@ -185,7 +215,8 @@ def localize(doc: Recipe, options: LocalizeOptions, glossary=None) -> Localized:
                 if (split and row["scale_mode"] == "manual" and doc.source
                         and doc.source.origin == "public_api"):
                     row["scale_mode"] = "linear"
-            record(path, old, line(row, "name", "amount", "unit", "prep"))
+            record(path, old, line(row, "name", "amount", "unit", "prep"),
+                   original_name=original, adopted_name=row["name"])
 
     def params(rows, prefix):
         for i, row in enumerate(rows):
@@ -193,7 +224,7 @@ def localize(doc: Recipe, options: LocalizeOptions, glossary=None) -> Localized:
             old = line(row, "value", "unit")
             k = row["key"]
             if k in TEXT_PARAMS and options.translate:
-                row["value"] = translate("term", row["value"], TERMS)
+                row["value"] = translate("term", row["value"], TERMS, path)
             if k in {"temperature_c", "water_c", "milk_ml", "yield_ml", "water_g", "tea_g",
                      "dose_g", "shot_g", "ice_g"} or k in links:
                 measure(row, "value", links.get(k, k.endswith("_ml")), options, report(path))
@@ -205,7 +236,7 @@ def localize(doc: Recipe, options: LocalizeOptions, glossary=None) -> Localized:
         if options.translate:
             for field in ("title", "text"):
                 old = row[field]
-                row[field] = translate("phrase", old, WORDS["terms"] | WORDS["phrases"])
+                row[field] = translate("phrase", old, WORDS["terms"] | WORDS["phrases"], f"steps/{i}/{field}")
                 record(f"steps/{i}/{field}", old, row[field])
     for i, row in enumerate(data["custom_slots"]):
         if row["unit"]:

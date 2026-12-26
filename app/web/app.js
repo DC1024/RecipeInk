@@ -1,4 +1,4 @@
-import { controls, saveDefaults } from './localize.js'
+import { batchLocalize, controls, saveDefaults } from './localize.js'
 import { illustration } from './art.js'
 import {
   $,
@@ -210,6 +210,11 @@ async function home() {
     <h2>${filtered ? t('没有匹配的配方', 'No matches') : starred ? t('还没有收藏', 'No favorites yet') : t('配方库还是空的', 'Your library is empty')}</h2>
     <p>${filtered ? t('换个关键词，或清除筛选条件。', 'Try another search or clear the filters.') : starred ? t('打开一份配方，点击收藏。', 'Open a recipe to add a favorite.') : state.admin ? t('从一杯喜欢的饮品开始。只填名称就能保存，其他细节可以慢慢补充。', 'Start with a favorite drink. A name is enough to save your first recipe.') : t('管理员添加配方后，访客就能在这里阅读。', 'Public recipes will appear here once added.')}</p>
     ${filtered || starred ? `<a class="btn" href="/">${t('查看全部配方', 'Show all recipes')}</a>` : state.admin ? `<div class="actions empty-actions">${create}${lookup}</div>` : `<a class="btn" href="/login">${t('管理员登录', 'Admin sign in')}</a>`}</section>`
+    if (state.admin && page.items.length) {
+      $('#results').insertAdjacentHTML('afterbegin', `<div class="spread"><small>${t('本页', 'This page')} · ${page.items.length}</small>
+      <button id="batchLocalize" class="quiet">${icon('globe')}${t('批量本地化', 'Localize page')}</button></div>`)
+      on('#batchLocalize', () => batchLocalize(page.items))
+    }
     on('#next', () => refresh(offset + 12))
     on('#prev', () => refresh(Math.max(0, offset - 12)))
   }

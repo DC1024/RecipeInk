@@ -4,7 +4,7 @@ from importlib.resources import files
 import json
 from pathlib import PurePosixPath
 import re
-from unicodedata import normalize
+from unicodedata import combining, normalize
 from urllib.parse import quote
 
 from app.domain.offline import Pack, word_key
@@ -27,13 +27,19 @@ SYNONYMS = {
     "古典鸡尾酒": "古典", "黑俄罗斯": "黑色俄罗斯", "莫吉托": "Mojito莫吉托",
     "大都会": "柯梦波丹", "印度奶茶": "masala chai", "奶茶": "milk tea",
     "长岛冰茶": "long island", "红茶": "black tea", "乌龙茶": "oolong tea",
+    "莫西多": "莫吉托", "mojito cocktail": "莫吉托", "gnt": "金汤力", "琴汤尼": "金汤力",
+    "金托尼": "金汤力", "澳式白咖啡": "澳白", "馥芮白": "澳白", "fw": "澳白",
+    "iced americano coffee": "冰美式", "ice latte": "冰拿铁", "手沖": "V60 手冲",
+    "冰拿鐵": "冰拿铁", "綠茶": "绿茶", "烏龍茶": "乌龙茶", "珍奶": "珍珠奶茶",
+    "boba": "珍珠奶茶", "bubble tea": "珍珠奶茶", "柠茶": "柠檬茶",
     "菠萝咖啡特调": "pineapple coffee", "柠檬水": "lemonade",
 }
 CATEGORIES_ZH = {"coffee": "咖啡", "tea": "茶饮", "cocktail": "鸡尾酒", "other": "其他饮品"}
 
 
 def key(text):
-    return re.sub(r"[\s·’'&+_-]", "", normalize("NFKC", text).casefold())
+    latin = normalize("NFKD", text).casefold()
+    return re.sub(r"[\s·’'&+_-]", "", "".join(c for c in latin if not combining(c)))
 
 
 def aliases():
@@ -146,6 +152,18 @@ def local_index(db, query, index, glossary):
     return result
 
 
+def near(a, b):
+    """Allow one typo in a longer local Latin title, including a transposition."""
+    if not (5 <= len(a) <= 64 and a.isascii() and a.isalpha()) or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    i = next((i for i in range(len(a)) if a[i] != b[i]), len(a))
+    if len(a) != len(b):
+        return a[i:] == b[i+1:]
+    return a[i+1:] == b[i+1:] or (a[i:i+2] == b[i:i+2][::-1] and a[i+2:] == b[i+2:])
+
+
 def relevance(query, entry):
     if query.category and query.category != entry.category:
         return None
@@ -167,6 +185,8 @@ def relevance(query, entry):
     if entry.doc and (any(text in key(i.name) for i in (*entry.doc.ingredients, *entry.doc.components))
                       or any(text in key(term) for term in entry.materials)):
         return 4
+    if entry.doc and any(near(text, term) for term in terms):
+        return 5
     return None
 
 
@@ -178,6 +198,8 @@ def matches(query, index):
         score = relevance(query, entry)
         if score is not None:
             found.append((score, entry))
+    if any(score < 5 and (item.doc or query.allow_web) for score, item in found):
+        found = [pair for pair in found if pair[0] < 5]
     return sorted(found, key=lambda item: item[0])
 
 

@@ -1959,6 +1959,36 @@
       "Comparison": {
         "additionalProperties": false,
         "properties": {
+          "original_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Original Name"
+          },
+          "adopted_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Adopted Name"
+          },
           "path": {
             "maxLength": 4096,
             "title": "Path",

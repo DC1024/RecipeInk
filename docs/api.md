@@ -1,7 +1,7 @@
 # RecipeInk 全阶段接口索引
 
 由 `python -m tools.export_contracts` 生成。权限、确认流程与状态码见[设计说明](architecture.md)。
-这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)，多源检索见 [M7 记录](m7.md)，词典与离线包见 [M8 记录](m8.md)。
+这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)，多源检索见 [M7 记录](m7.md)，词典与离线包见 [M8 记录](m8.md)，批量本地化见 [M9 记录](m9.md)。
 
 | 操作 | 路径 | 权限 | 请求体 | 成功结果 |
 | --- | --- | --- | --- | --- |
@@ -41,6 +41,8 @@
 | M8 · 导出离线配方包 | `GET /api/packs/{pack_id}` | admin | — | Pack |
 | M8 · 启用或停用配方包 | `PUT /api/packs/{pack_id}` | admin | Toggle | 204 |
 | M8 · 卸载配方包 | `DELETE /api/packs/{pack_id}` | admin | Remove | 204 |
+| M9 · 预览当前配方本地化 | `POST /api/localize/preview` | admin | BatchLocalize | BatchReview |
+| M9 · 按选项保存本地化版本 | `POST /api/localize/apply` | admin | ApplyLocalize | 204 |
 | M6 · 预览配方本地化 | `POST /api/localize` | admin | LocalizeRequest | Localized |
 | M3 · 查找临时候选 | `POST /api/search` | admin | Search | SearchResult |
 | M3 · 幂等收录编辑后的候选 | `POST /api/recipes/capture` | admin | Capture | RecipeRef |

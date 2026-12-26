@@ -99,6 +99,8 @@ class InkPhoto(Contract):
 
 
 class Comparison(Contract):
+    original_name: Name | None = None
+    adopted_name: Name | None = None
     path: Text
     before: Annotated[str, Field(max_length=10000)]
     after: Annotated[str, Field(max_length=10000)]
