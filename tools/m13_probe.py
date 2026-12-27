@@ -146,7 +146,12 @@ def restore(interrupt):
         except http.client.RemoteDisconnected:
             sys.exit(1)
         raise AssertionError("Missed the interruption point")
-    c.api("restore", confirm)
+    # The short M5 API helper times out at 25 seconds. The UI waits for fetch completion.
+    # Match the upload timeout for this near-limit commit and record the full measured delay.
+    with closing(http.client.HTTPConnection("127.0.0.1", 8100, timeout=240)) as conn:
+        conn.request("POST", "/api/restore", json.dumps(confirm), c.headers)
+        response = conn.getresponse()
+        assert response.status == 204 and not response.read(), response.status
     applied = CLOCK()
     c.fetch("/api/usage", expect=401)
     c.fetch("/api/screen/" + state["token"], expect=401)
@@ -155,7 +160,8 @@ def restore(interrupt):
     fresh = c.api(f"devices/{tid}/screen-token", {})["token"]
     assert c.api("screen/" + fresh)["batch"] == state["batch"]
     assert c.api("recipes")["total"] == plan["recipes"]
-    log("readable", apply_s=round(applied-t, 3), preview_to_read_s=round(CLOCK()-start, 3), **usage())
+    log("readable", apply_s=round(applied-t, 3), exceeded_25s=applied-t > 25,
+        preview_to_read_s=round(CLOCK()-start, 3), **usage())
     assert fingerprint() == state["expected"]
     safety = sorted(DATA.glob("before-restore-*.zip"))
     assert len(safety) == 4

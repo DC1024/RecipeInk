@@ -6,7 +6,7 @@ on:
     inputs:
       suite:
         type: choice
-        options: [baseline, faults]
+        options: [baseline, faults, recovery]
         default: baseline
   push:
     branches: [m12/software-verification]
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [amd64, arm64]
-        sample: ${{ fromJSON(inputs.suite == 'baseline' && '["soak","round1","round2","round3"]' || '["mixed2h","recovery"]') }}
+        sample: ${{ fromJSON(inputs.suite == 'baseline' && '["soak","round1","round2","round3"]' || inputs.suite == 'faults' && '["mixed2h","recovery"]' || '["recovery"]') }}
         include:
           - arch: amd64
             runner: ubuntu-24.04
