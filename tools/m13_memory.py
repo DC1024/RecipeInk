@@ -11,7 +11,7 @@ from pathlib import Path
 CASES = ("check", "single", "steady", "reconnect", "render", "idle", "mixed2h")
 # Use 15 s gaps even in isolation. At shorter intervals idle HTTP workers may not retire.
 DURATIONS = {key: 1200 for key in CASES}
-DURATIONS.update(check=30, mixed2h=7200)
+DURATIONS.update(check=60, mixed2h=7200)
 
 
 def account():
