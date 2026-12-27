@@ -1,6 +1,6 @@
 # RecipeInk M13 修复与复测
 
-基于[原始报告](m13.md)和[草稿 PR #1](https://github.com/DC1024/RecipeInk/pull/1)。本轮处理 ARM64 混合负载的内存增长与恢复中断后的暂存残留。程序改动在 [7afb10c](https://github.com/DC1024/RecipeInk/commit/7afb10c) 和 [07e82bb](https://github.com/DC1024/RecipeInk/commit/07e82bb)，[结构化实测记录](evidence/m13/followup.json)包含两种平台的配置 ID、日志摘要、内容哈希和时间序列。
+基于[原始报告](m13.md)和[PR #1](https://github.com/DC1024/RecipeInk/pull/1)。以下数据对应合并前的固定候选。2.1.1 的发布构建另见[变更记录](../CHANGELOG.md)。本轮处理 ARM64 混合负载的内存增长与恢复中断后的暂存残留。程序改动在 [7afb10c](https://github.com/DC1024/RecipeInk/commit/7afb10c) 和 [07e82bb](https://github.com/DC1024/RecipeInk/commit/07e82bb)，[结构化实测记录](evidence/m13/followup.json)包含两种平台的配置 ID、日志摘要、内容哈希和时间序列。
 
 **结论**　修复候选在 AMD64 和 ARM64 上分别通过完整基准、30 分钟冒烟、两小时混合负载与大库恢复回滚，共 8 项。相对原镜像默认配置，混合负载后静置 180 秒的常驻内存（RSS）在 ARM64 上降低 33.24%，在 AMD64 上降低 6.70%。每个平台经管理员确认清理 758.8125 MiB 过期暂存，保留全部安全备份。连续 24 h、72 h 和自然缓存 24 h 尚未验证。
 

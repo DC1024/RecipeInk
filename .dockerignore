@@ -3,6 +3,7 @@
 !app/**
 !requirements.txt
 !LICENSE
+!NOTICE.md
 !docs/runtime-licenses.txt
 **/__pycache__
 **/*.pyc

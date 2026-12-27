@@ -13,10 +13,9 @@ FILES = {
     "page.css": SITE / "page.css",
     "page.js": SITE / "page.js",
     "assets/mark.svg": ROOT / "app/web/mark.svg",
-    "assets/latte.webp": ROOT / "app/web/ink/latte.webp",
     **{f"assets/{name}.png": ROOT / f"docs/screens/{name}.png" for name in SCREENS},
     **{f"assets/{name}": SITE / "assets" / name
-       for name in ("table.webp", "serif.woff2", "FONT-LICENSE.txt")},
+       for name in ("table.svg", "serif.woff2", "FONT-LICENSE.txt")},
 }
 
 

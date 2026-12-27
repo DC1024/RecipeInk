@@ -1,4 +1,4 @@
-"""Rehearse the published 2.1.0 installers on a disposable native Linux Docker host."""
+"""Rehearse published installers on a disposable native Linux Docker host."""
 import argparse
 import hashlib
 import json
@@ -10,8 +10,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-IMAGE = "ghcr.io/dc1024/recipeink:2.1.0"
-LOCAL = "recipeink:2.1.0"
+BASELINE = "2.1.0"
 SUMS = "dbb4b002346516040b9dd3a7c580bf4fabb6b0d888a2201d3a3ef5257fbb484b"
 NGINX = "nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8"
 CLIENT = Path(__file__).with_name("m12_probe.py").read_text() + "\nprint(json.dumps(probe(**params)))\n"
@@ -27,20 +26,19 @@ def client(*cmd, **params):
     return json.loads(docker(*cmd, "python", "-", data=payload))
 
 
-def install(root, name, expected, archive=None):
+def install(root, name, expected, tag, archive=None):
     offline = archive is not None
-    tag = LOCAL if offline else IMAGE
     spec = root / ("compose.yaml" if offline else "compose.ghcr.yaml")
     flags = ["compose", "-p", name, "-f", str(spec)]
     if offline:
-        if docker("image", "ls", "-q", LOCAL):
+        if docker("image", "ls", "-q", tag):
             raise RuntimeError("Use a clean runner. Refusing to replace an existing local image.")
         docker("load", "-i", str(archive))
         override = root / "isolated.yaml"
         override.write_text("services:\n  recipeink:\n    ports: !reset []\n    network_mode: none\n")
         flags.extend(["-f", str(override)])
     else:
-        os.environ["RECIPEINK_IMAGE"] = IMAGE
+        os.environ["RECIPEINK_IMAGE"] = tag
         docker(*flags, "pull")
     assert docker("image", "inspect", tag, "-f", "{{.Id}}") == expected
     try:
@@ -85,7 +83,7 @@ http {
 """
 
 
-def proxy(root, network):
+def proxy(root, network, image):
     """Share only the app's private network namespace with a fixed-host TLS gateway."""
     cert, key, conf = (root / file for file in ("cert.pem", "key.pem", "nginx.conf"))
     conf.write_text(PROXY)
@@ -99,7 +97,7 @@ def proxy(root, network):
     try:
         server = docker("run", "-d", "--network", network, "--network-alias", "recipeink.test",
                         "--read-only", "--tmpfs", "/data:uid=10001", "--tmpfs", "/keys:uid=10001",
-                        IMAGE, "python", "-m", "uvicorn", "app.main:create_app", "--factory",
+                        image, "python", "-m", "uvicorn", "app.main:create_app", "--factory",
                         "--host", "127.0.0.1", "--port", "8100", "--no-access-log", "--proxy-headers",
                         "--forwarded-allow-ips=127.0.0.1")
         containers.append(server)
@@ -110,7 +108,7 @@ def proxy(root, network):
         token = docker("exec", server, "sh", "-ec",
                        "for i in $(seq 1 20); do if test -s /data/setup-token; then cat /data/setup-token; "
                        "exit; fi; sleep 1; done; exit 1")
-        assert client("run", "--rm", "-i", "--network", network, "-v", f"{cert}:/cert.pem:ro", IMAGE,
+        assert client("run", "--rm", "-i", "--network", network, "-v", f"{cert}:/cert.pem:ro", image,
                       action="proxy", password=secrets.token_urlsafe(24), token=token) == "proxy ok"
         for container in (gateway, server):
             logs = subprocess.run(["docker", "--host=unix:///var/run/docker.sock", "logs", container],
@@ -127,13 +125,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release", type=Path)
     parser.add_argument("--skip-load", action="store_true", help="Only exercise online and proxy paths")
+    parser.add_argument("--published-sha256", help="Checksum manifest digest from this tag's release job")
     args = parser.parse_args()
+    version = BASELINE
+    expected_sums = SUMS
+    if args.published_sha256 is not None:
+        from app import __version__
+        version = __version__
+        expected_sums = args.published_sha256
+    image = f"ghcr.io/dc1024/recipeink:{version}"
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     arch = {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()]
     assert docker("info", "-f", "{{.Architecture}}") == platform.machine()
     sums = (args.release / "SHA256SUMS").read_bytes()
-    assert hashlib.sha256(sums).hexdigest() == SUMS
+    assert hashlib.sha256(sums).hexdigest() == expected_sums
     hashes = dict(line.split()[::-1] for line in sums.decode().splitlines())
 
     def checked(name):
@@ -143,19 +149,20 @@ def main():
         return path
 
     expected = json.loads(checked(f"capacity-{arch}.json").read_text())["image_id"]
-    with zipfile.ZipFile(checked("RecipeInk-2.1.0-cards.zip")) as cards:
+    with zipfile.ZipFile(checked(f"RecipeInk-{version}-cards.zip")) as cards:
         assert cards.testzip() is None and "800x480/test.png" in cards.namelist()
         print(arch, "sample files", len(cards.namelist()))
     name = "m12-" + secrets.token_hex(6)
     with tempfile.TemporaryDirectory() as tmp:
-        with zipfile.ZipFile(checked("RecipeInk-2.1.0.zip")) as source:
+        with zipfile.ZipFile(checked(f"RecipeInk-{version}.zip")) as source:
             for spec in ("compose.yaml", "compose.ghcr.yaml"):
                 source.extract("recipeink/" + spec, tmp)
         root = Path(tmp) / "recipeink"
         if not args.skip_load:
-            install(root, name + "-offline", expected, checked(f"RecipeInk-2.1.0-linux-{arch}.tar.gz"))
-        install(root, name + "-online", expected)
-        proxy(root, name)
+            archive = checked(f"RecipeInk-{version}-linux-{arch}.tar.gz")
+            install(root, name + "-offline", expected, f"recipeink:{version}", archive)
+        install(root, name + "-online", expected, image)
+        proxy(root, name, image)
 
 
 if __name__ == "__main__":

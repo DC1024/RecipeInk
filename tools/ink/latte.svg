@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+  <title>Iced latte · RecipeInk</title>
+  <defs>
+    <pattern id="shade" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(35)">
+      <path d="M0 0V6" stroke="#111" stroke-width="2.8"/>
+    </pattern>
+    <g id="bean" stroke="#111" stroke-width="2">
+      <ellipse rx="13" ry="8" fill="#111"/>
+      <path d="M-10 2C-4-7 4 7 10-2" stroke="white" fill="none"/>
+    </g>
+    <g id="ice" stroke="#111" stroke-width="2.7" fill="white">
+      <rect x="-17" y="-14" width="34" height="29" rx="6"/>
+      <path d="M-11 6V-6Q-10-9-7-9H2M11 2V9H4" fill="none"/>
+    </g>
+  </defs>
+  <g stroke="#111" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="white">
+    <path d="M24 203H213M14 209H49M82 216H161M185 211H222" stroke-width="2"/>
+    <path d="M50 54Q50 34 119 34T188 54L175 187Q174 205 119 205T63 187Z"/>
+    <path d="M54 55Q54 70 119 70T184 55M68 181Q78 195 119 195T170 181" fill="none"/>
+    <path d="M128 65L163 10L187 9L187 19L169 20L142 65Z"/>
+    <path d="M57 69C64 49 176 46 181 68L174 134C148 157 127 123 116 144S94 163 88 136Q86 125 63 128Z" fill="#111" stroke="none"/>
+    <use href="#ice" transform="translate(89 59) rotate(-19)"/>
+    <use href="#ice" transform="translate(121 73) rotate(24)"/>
+    <use href="#ice" transform="translate(156 61) rotate(-12) scale(.9)"/>
+    <path d="M63 124Q88 115 95 135C108 173 108 97 137 122Q153 136 175 116L169 179C139 193 99 188 91 183Q71 181 69 174Z" fill="url(#shade)" stroke="none"/>
+    <path d="M64 77Q117 99 175 77M70 87L72 110M78 95L79 102M103 106Q100 112 102 117M128 97Q145 112 158 99" stroke="white" fill="none"/>
+    <path d="M68 120Q80 117 88 125C99 136 96 151 105 152C118 154 112 110 135 122Q153 138 173 116" stroke="white" stroke-width="4" fill="none"/>
+    <path d="M76 142L79 168M87 163L88 173M157 145L154 173M164 142L161 166" fill="none"/>
+    <use href="#bean" transform="translate(53 194) rotate(-27)"/>
+    <use href="#bean" transform="translate(32 182) rotate(38)"/>
+    <use href="#bean" transform="translate(191 195) rotate(14)"/>
+  </g>
+</svg>

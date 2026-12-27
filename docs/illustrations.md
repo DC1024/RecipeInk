@@ -16,7 +16,7 @@
 
 ## 维护与验证
 
-冰拿铁沿用官网插画。其余五款的矢量源文件在 `tools/ink/`。调整矢量源后，用 Inkscape 在开发环境重新生成 480×480 白底 PNG。应用容器无需安装 Inkscape。
+六款自绘插画的矢量源文件均在 `tools/ink/`。调整矢量源后，用 Inkscape 在开发环境重新生成 480×480 白底 PNG。应用容器无需安装 Inkscape。
 
 ```sh
 for svg in tools/ink/*.svg; do

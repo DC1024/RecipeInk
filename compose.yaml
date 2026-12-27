@@ -1,7 +1,7 @@
 services:
   recipeink:
     build: .
-    image: recipeink:2.1.0
+    image: recipeink:2.1.1
     ports:
       - "127.0.0.1:8100:8100"
     volumes:

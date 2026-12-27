@@ -1,4 +1,4 @@
-"""RecipeInk 2.1.0 HTTP application factory. Importing this module never touches data."""
+"""RecipeInk HTTP application factory. Importing this module never touches data."""
 import hmac
 import json
 import os
@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
-from app import auth
+from app import __version__, auth
 from app.api import models as m
 from app import batch, offline
 from app.api.routes import M13_OPERATIONS, catalogue
@@ -50,7 +50,7 @@ def create_app(directory: Path | None = None, *, search_transport=None):
         configured = conn.execute("SELECT credential_hash IS NOT NULL FROM settings").fetchone()[0]
     initial_token = auth.setup_digest(directory, configured)
     attempts = auth.Attempts()
-    app = FastAPI(title="RecipeInk 2.1.0", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title=f"RecipeInk {__version__}", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     catalog = {op.name: op for op in catalogue()}
     enabled = []
     app.state.keywords = Keywords()

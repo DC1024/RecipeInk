@@ -92,10 +92,32 @@ class ProviderBoundary(unittest.TestCase):
 
 
 class Distribution(unittest.TestCase):
+    def test_release_files_match_application(self):
+        from app import __version__ as version
+        self.assertEqual(json.loads((ROOT / "contracts/openapi.m13.json").read_text())["info"]["version"], version)
+        for path, template in (
+            ("compose.yaml", "image: recipeink:{}"),
+            ("README.md", "/releases/tag/v{}"),
+            ("website/index.html", "/releases/tag/v{}"),
+            ("docs/install.md", "RecipeInk-{}-linux-amd64.tar.gz"),
+            ("docs/release-notes.md", "ghcr.io/dc1024/recipeink:{}"),
+            ("CHANGELOG.md", "## {} "),
+            (".github/workflows/ci.yml", "org.opencontainers.image.version={}"),
+            (".github/workflows/ci.yml", "RecipeInk-{}-linux-$ARCH.tar.gz"),
+        ):
+            self.assertIn(template.format(version), (ROOT / path).read_text(), path)
+        self.assertIn("contracts/openapi.m13.json", (ROOT / ".github/workflows/release.yml").read_text())
+        licenses = (ROOT / "docs/runtime-licenses.txt").read_text().splitlines()
+        for requirement in (ROOT / "requirements.txt").read_text().splitlines():
+            if "==" in requirement:
+                self.assertIn(requirement, licenses)
+
     def test_private_files_excluded_and_notices_present(self):
         files = {p.relative_to(ROOT).as_posix() for p in members()}
         self.assertTrue({"LICENSE", "app/resources/fonts/COPYRIGHT", "docs/runtime-licenses.txt",
-                         "website/assets/FONT-LICENSE.txt", "docs/m12.md"} <= files)
+                         "website/assets/FONT-LICENSE.txt", "docs/m12.md", "CHANGELOG.md", "NOTICE.md",
+                         "website/assets/table.svg", "tools/ink/latte.svg", "app/web/ink/latte.png"} <= files)
+        self.assertFalse(any(file.endswith(".webp") for file in files))
         for file in files:
             self.assertNotIn(Path(file).name, ("setup-token", ".env", "model.fernet", "cocktaildb.key"))
             self.assertFalse(file.endswith((".key", ".pem", ".db", ".fernet")))

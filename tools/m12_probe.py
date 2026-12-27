@@ -1,4 +1,4 @@
-"""Smoke client sent over stdin to disposable v2.1.0 containers. Never print credentials."""
+"""Smoke client sent over stdin to disposable release containers. Never print credentials."""
 import json
 import ssl
 import time
