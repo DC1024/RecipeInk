@@ -139,19 +139,18 @@ def restore(interrupt):
     assert plan["recipes"] + 1 == plan["current_recipes"]
     confirm = dict(preview_id=plan["preview_id"], confirm_replace=True)
     t = CLOCK()
-    if interrupt:
-        # A separate process outside the container will stop only this labelled test container.
-        try:
-            c.api("restore", confirm)
-        except http.client.RemoteDisconnected:
-            sys.exit(1)
-        raise AssertionError("Missed the interruption point")
-    # The short M5 API helper times out at 25 seconds. The UI waits for fetch completion.
-    # Match the upload timeout for this near-limit commit and record the full measured delay.
+    # Both fault injection and the final commit can take longer than the M5 helper's 25 s.
+    # Only the external controller can stop this labelled disposable container.
     with closing(http.client.HTTPConnection("127.0.0.1", 8100, timeout=240)) as conn:
         conn.request("POST", "/api/restore", json.dumps(confirm), c.headers)
-        response = conn.getresponse()
+        try:
+            response = conn.getresponse()
+        except http.client.RemoteDisconnected:
+            if interrupt:
+                sys.exit(1)
+            raise
         assert response.status == 204 and not response.read(), response.status
+        assert not interrupt, "Missed the interruption point"
     applied = CLOCK()
     c.fetch("/api/usage", expect=401)
     c.fetch("/api/screen/" + state["token"], expect=401)

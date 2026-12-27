@@ -10,7 +10,7 @@ on:
         default: baseline
   push:
     branches: [m12/software-verification]
-    paths: ['.github/workflows/m13.yml']
+    paths: ['.github/workflows/m13.yml', 'tools/m13_probe.py']
 
 permissions:
   actions: read
