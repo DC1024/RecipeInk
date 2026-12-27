@@ -1,6 +1,7 @@
 """Run M13 fault scenarios in brand-new local containers. Never accept a volume, URL or container ID."""
 import argparse
 import json
+import platform
 import re
 import secrets
 import subprocess
@@ -41,6 +42,9 @@ def run(image, mode):
         raise ValueError("Use an immutable local image ID with Python assertions enabled")
     info, = json.loads(docker("image", "inspect", image))
     assert info["Id"] == image and info["Config"]["User"] == "10001:10001"
+    machine = {"amd64": "x86_64", "arm64": "aarch64"}.get(info["Architecture"])
+    if machine != platform.machine() or info["Os"] != "linux":
+        raise ValueError("Native Linux amd64 or arm64 image required")
     print(json.dumps(dict(event="image", mode=mode, id=image, arch=info["Architecture"])), flush=True)
     fixture = json.dumps({p.stem: json.loads(p.read_text()) for p in (ROOT / "tests/fixtures").glob("*.json")})
     options = (["--tmpfs", "/data:uid=10001,gid=10001,size=64m"] if mode == "space" else ["-v", "/data"])

@@ -93,6 +93,32 @@ def capacity(w):
     log("complete", **usage())
 
 
+def measured_soak(work, duration):
+    # Preserve the M5 fixture and workload byte-for-byte. Add disk counters only to long cycles.
+    import m5_probe
+    original = m5_probe.log
+
+    def record(event, **fields):
+        if event in ("soak_start", "cycle", "soak_end"):
+            fields["db_bytes"] = (DATA / "recipeink.db").stat().st_size
+            try:
+                fields["wal_bytes"] = (DATA / "recipeink.db-wal").stat().st_size
+            except FileNotFoundError:
+                fields["wal_bytes"] = 0
+            disk = os.statvfs(DATA)
+            fields["free_bytes"] = disk.f_frsize * disk.f_bavail
+        original(event, **fields)
+
+    m5_probe.log = record
+    try:
+        soak(work, duration)
+    except Exception as error:
+        original("interrupted", error_type=type(error).__name__)
+        raise
+    finally:
+        m5_probe.log = original
+
+
 def main():
     assert os.environ.get("RI_TEST_CONTAINER") == "isolated" and not sys.flags.optimize
     mode, start = sys.argv[1], float(sys.argv[2])
@@ -112,7 +138,7 @@ def main():
     if mode == "capacity":
         capacity(work)
     elif mode in ("soak24", "soak72"):
-        soak(work, int(mode[4:]) * 3600)
+        measured_soak(work, int(mode[4:]) * 3600)
         log("complete", **usage())
 
 

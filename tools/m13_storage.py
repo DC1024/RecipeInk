@@ -7,7 +7,8 @@ from pathlib import Path
 
 
 def inventory(root: Path):
-    if root.is_symlink() or not root.is_dir() or not (root / "recipeink.db").is_file():
+    db = root / "recipeink.db"
+    if root.is_symlink() or not root.is_dir() or db.is_symlink() or not db.is_file():
         raise ValueError("Expected the data directory of a stopped RecipeInk copy")
     groups = {key: dict(count=0, bytes=0) for key in ("database", "restore", "export", "snapshot", "safety")}
 

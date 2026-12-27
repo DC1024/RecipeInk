@@ -58,6 +58,7 @@ PATTERNS = (
     "docs/screens/*.png",
     "docs/evidence/m5/*.jsonl",
     "docs/evidence/m5/*.json",
+    "docs/evidence/m13/*.json",
     "examples/*.json",
     "tests/*.py",
     "tests/fixtures/*.json",

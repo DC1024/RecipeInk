@@ -1,0 +1,252 @@
+{
+  "amd64": {
+    "large": {
+      "sha256": "4bc65362f0da24b87a3b9999fb6c4854c290d2b19e26fcd8f4672d956c73f667",
+      "host": [
+        "ec178db6f0ae3fa81543afe5a452c400a26693ec",
+        "sha256:44a5f39471a4478b8c6f2efe042d0bfb97d4210cc9e1961582ed223591bfaf91",
+        "7.0.0-1020-azure x86_64",
+        "ext4 62799808 KiB available",
+        "overlay2 systemd 2",
+        "867189\tapp/web",
+        "2026-12-27T08:59:28+00:00"
+      ],
+      "result": {
+        "initial": {
+          "event": "content",
+          "t": 61.1341,
+          "recipes": 2927,
+          "versions": 8775,
+          "photos": 5772,
+          "json_bytes": 257055914,
+          "pages": 64800,
+          "free": 0,
+          "sha256": "bc14ae187e0168f200ece297bc6aba0b86a00b60c3bae50ab4113229f75f07a1"
+        },
+        "export": {
+          "event": "download",
+          "t": 89.7273,
+          "elapsed_s": 28.591,
+          "size": 265224602,
+          "sha256": "5ecd8e9ba8952bc512d75226e7264c96e69bcce3ba35d5051ebfe00fd5cdff47"
+        },
+        "db_bytes": 265420800,
+        "content_hashes": [
+          "bc14ae187e0168f200ece297bc6aba0b86a00b60c3bae50ab4113229f75f07a1",
+          "dc8ffd543c093677444e3bd61e7f26c40b62a5f55ca6e8ddbc0c4a27794bf6bd",
+          "dc8ffd543c093677444e3bd61e7f26c40b62a5f55ca6e8ddbc0c4a27794bf6bd",
+          "dc8ffd543c093677444e3bd61e7f26c40b62a5f55ca6e8ddbc0c4a27794bf6bd",
+          "dc8ffd543c093677444e3bd61e7f26c40b62a5f55ca6e8ddbc0c4a27794bf6bd",
+          "dc8ffd543c093677444e3bd61e7f26c40b62a5f55ca6e8ddbc0c4a27794bf6bd",
+          "bc14ae187e0168f200ece297bc6aba0b86a00b60c3bae50ab4113229f75f07a1"
+        ],
+        "restarts": [
+          {
+            "event": "restarted",
+            "trial": 1,
+            "wal_observed": 2105352,
+            "ready_s": 2.017
+          },
+          {
+            "event": "restarted",
+            "trial": 2,
+            "wal_observed": 2743952,
+            "ready_s": 1.312
+          },
+          {
+            "event": "restarted",
+            "trial": 3,
+            "wal_observed": 7057592,
+            "ready_s": 1.353
+          }
+        ],
+        "previews_s": [
+          18.612,
+          10.901,
+          13.669,
+          10.097
+        ],
+        "timing": {
+          "event": "readable",
+          "t": 283.4726,
+          "apply_s": 53.852,
+          "exceeded_25s": true,
+          "preview_to_read_s": 64.488,
+          "rss_kib": 47836,
+          "hwm_kib": 80900,
+          "cpu_ticks": 1214,
+          "start": 21396,
+          "cgroup_bytes": 77373440
+        },
+        "storage": {
+          "event": "safety",
+          "t": 285.7083,
+          "count": 4,
+          "orphan_bytes": 795672576
+        }
+      }
+    },
+    "space": {
+      "sha256": "94f2342d2fa419a0bc2f794e23c7c5665214771ba5a4dbf86db31abc93e6e791",
+      "host": [
+        "ec178db6f0ae3fa81543afe5a452c400a26693ec",
+        "sha256:44a5f39471a4478b8c6f2efe042d0bfb97d4210cc9e1961582ed223591bfaf91",
+        "7.0.0-1020-azure x86_64",
+        "ext4 62799808 KiB available",
+        "overlay2 systemd 2",
+        "867189\tapp/web",
+        "2026-12-27T08:59:28+00:00"
+      ],
+      "result": {
+        "initial": {
+          "event": "content",
+          "t": 37.9638,
+          "recipes": 1046,
+          "versions": 3132,
+          "photos": 129,
+          "json_bytes": 9125066,
+          "pages": 2588,
+          "free": 0,
+          "sha256": "bda2018fb48201d5876f1464d283f3564cb7b15ef654a7fc4e7481911da3641b"
+        },
+        "export": {
+          "event": "download",
+          "t": 38.3657,
+          "elapsed_s": 0.139,
+          "size": 10547609,
+          "sha256": "3404eae01a642b13a9ae2981a7d460d6498dfd71d69f88aebf23349b7afb375b"
+        },
+        "remaining_bytes": [
+          3031040,
+          3031040,
+          3031040
+        ]
+      }
+    }
+  },
+  "arm64": {
+    "large": {
+      "sha256": "7a84f6dfb543210933608139d68397f8e3b9e75196313999f20ec7a07581a384",
+      "host": [
+        "ec178db6f0ae3fa81543afe5a452c400a26693ec",
+        "sha256:64f109cef358ad9053aa5d220659a9123586d71fd0bbbbbc7cc75707637838be",
+        "7.0.0-1020-azure aarch64",
+        "ext4 40698568 KiB available",
+        "overlay2 systemd 2",
+        "867189\tapp/web",
+        "2026-12-27T08:59:24+00:00"
+      ],
+      "result": {
+        "initial": {
+          "event": "content",
+          "t": 108.3202,
+          "recipes": 2927,
+          "versions": 8775,
+          "photos": 5772,
+          "json_bytes": 257055914,
+          "pages": 64800,
+          "free": 0,
+          "sha256": "d5dd9725d51c8b3e6c00889fbdfac98cd02259e417958695e1c768937b6dedec"
+        },
+        "export": {
+          "event": "download",
+          "t": 121.6709,
+          "elapsed_s": 13.343,
+          "size": 265224602,
+          "sha256": "7aafc8d7916b2d3701af6b0712536e26f7b43e31ec0b977e2e76e4c67065aeff"
+        },
+        "db_bytes": 265420800,
+        "content_hashes": [
+          "d5dd9725d51c8b3e6c00889fbdfac98cd02259e417958695e1c768937b6dedec",
+          "ed629ab0dc0a4d1e4ce2fa8f5302dba9a40775a72555f75a2b06930eef1e4c6d",
+          "ed629ab0dc0a4d1e4ce2fa8f5302dba9a40775a72555f75a2b06930eef1e4c6d",
+          "ed629ab0dc0a4d1e4ce2fa8f5302dba9a40775a72555f75a2b06930eef1e4c6d",
+          "ed629ab0dc0a4d1e4ce2fa8f5302dba9a40775a72555f75a2b06930eef1e4c6d",
+          "ed629ab0dc0a4d1e4ce2fa8f5302dba9a40775a72555f75a2b06930eef1e4c6d",
+          "d5dd9725d51c8b3e6c00889fbdfac98cd02259e417958695e1c768937b6dedec"
+        ],
+        "restarts": [
+          {
+            "event": "restarted",
+            "trial": 1,
+            "wal_observed": 2344312,
+            "ready_s": 1.904
+          },
+          {
+            "event": "restarted",
+            "trial": 2,
+            "wal_observed": 2723352,
+            "ready_s": 1.917
+          },
+          {
+            "event": "restarted",
+            "trial": 3,
+            "wal_observed": 2834592,
+            "ready_s": 1.824
+          }
+        ],
+        "previews_s": [
+          6.641,
+          9.605,
+          8.283,
+          8.064
+        ],
+        "timing": {
+          "event": "readable",
+          "t": 264.8071,
+          "apply_s": 43.357,
+          "exceeded_25s": true,
+          "preview_to_read_s": 51.861,
+          "rss_kib": 45684,
+          "hwm_kib": 79936,
+          "cpu_ticks": 1195,
+          "start": 20738,
+          "cgroup_bytes": 85655552
+        },
+        "storage": {
+          "event": "safety",
+          "t": 266.8298,
+          "count": 4,
+          "orphan_bytes": 795672576
+        }
+      }
+    },
+    "space": {
+      "sha256": "6a749436ddef899e6d06d396d36c508d78f1d118fb5b84ea41b7bddace762c8b",
+      "host": [
+        "ec178db6f0ae3fa81543afe5a452c400a26693ec",
+        "sha256:64f109cef358ad9053aa5d220659a9123586d71fd0bbbbbc7cc75707637838be",
+        "7.0.0-1020-azure aarch64",
+        "ext4 40698568 KiB available",
+        "overlay2 systemd 2",
+        "867189\tapp/web",
+        "2026-12-27T08:59:24+00:00"
+      ],
+      "result": {
+        "initial": {
+          "event": "content",
+          "t": 91.8049,
+          "recipes": 1046,
+          "versions": 3132,
+          "photos": 129,
+          "json_bytes": 9125066,
+          "pages": 2588,
+          "free": 0,
+          "sha256": "03e490e434ed76d562abe30eee5f546a6cd8b805ec10531471d7f542dd83830a"
+        },
+        "export": {
+          "event": "download",
+          "t": 92.199,
+          "elapsed_s": 0.129,
+          "size": 10547609,
+          "sha256": "f7cf898320a84f83f4df5b20fac7dd3978a043445330f91552591931f350ff39"
+        },
+        "remaining_bytes": [
+          3031040,
+          3031040,
+          3031040
+        ]
+      }
+    }
+  }
+}
