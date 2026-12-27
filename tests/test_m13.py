@@ -156,11 +156,14 @@ class MixedEvidence(unittest.TestCase):
                 dict(event="mixed_start", duration=7200, t=11)]
         for i in range(480):
             data.append(dict(event="mixed_cycle", n=i+1, cache=12, reconnect=i % 3, start=1, work_ms=300,
+                             rss_kib=90000 + i//60*1024,
                              elapsed_s=i*15+.3, t=i*15+11.3))
         data.extend([dict(event="load_complete", elapsed_s=7200, t=7211, n=480),
                      dict(event="content", recipes=1006),
                      dict(event="mixed_end", elapsed_s=7200.5, n=480, start=1, hwm_kib=100000)])
         self.assertEqual(mixed(data)["reconnects"], [160, 160, 160])
+        self.assertEqual(mixed(data)["last_minus_first_mib"], 7)
+        self.assertEqual(mixed(data)["max_gap_s"], 15)
         with self.assertRaises(ValueError):
             mixed(data[:-1])
         data[3]["reconnect"] = 2

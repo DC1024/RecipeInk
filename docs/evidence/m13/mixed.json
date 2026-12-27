@@ -1,0 +1,118 @@
+{
+  "amd64": {
+    "mixed2h": {
+      "sha256": "ca6dd6d2f42748c143931c78eb95fe6a8d9952c07d8c4b35725f6934c39274c0",
+      "host": [
+        "a354f317d4f695f26e9f388dfb6c3fc2838c4c39",
+        "sha256:44a5f39471a4478b8c6f2efe042d0bfb97d4210cc9e1961582ed223591bfaf91",
+        "7.0.0-1020-azure x86_64",
+        "ext4 62799676 KiB available",
+        "overlay2 systemd 2",
+        "867189\tapp/web",
+        "2026-12-27T08:51:42+00:00"
+      ],
+      "result": {
+        "elapsed_s": 7200.0,
+        "including_checks_s": 7200.437,
+        "median_rss_per_15min_mib": [
+          124.359375,
+          126.12890625,
+          126.41796875,
+          126.79296875,
+          126.9921875,
+          127.1171875,
+          127.18359375,
+          127.27734375
+        ],
+        "last_minus_first_mib": 2.91796875,
+        "max_gap_s": 15.175,
+        "cache_range_after_1min_bytes": [
+          1254216,
+          1254216
+        ],
+        "cycles": {
+          "n": 480,
+          "p50_ms": 436.27,
+          "p95_ms": 465.91,
+          "max_ms": 612.22
+        },
+        "reconnects": [
+          160,
+          160,
+          160
+        ],
+        "peak_rss_mib": 129.06640625,
+        "max_cache_bytes": 1254216,
+        "final": {
+          "event": "content",
+          "t": 7230.4677,
+          "recipes": 1006,
+          "versions": 3006,
+          "photos": 0,
+          "json_bytes": 3458708,
+          "pages": 1300,
+          "free": 21,
+          "sha256": "dc35a075d2622582c1ecf1383c1a370d9617d02261321aa0af9338fd15b8fefc"
+        }
+      }
+    }
+  },
+  "arm64": {
+    "mixed2h": {
+      "sha256": "139c35342fdc1d925db26e65da69279bb6381c5625c6b3463b79b13fec199a7f",
+      "host": [
+        "a354f317d4f695f26e9f388dfb6c3fc2838c4c39",
+        "sha256:64f109cef358ad9053aa5d220659a9123586d71fd0bbbbbc7cc75707637838be",
+        "7.0.0-1020-azure aarch64",
+        "ext4 40696612 KiB available",
+        "overlay2 systemd 2",
+        "867189\tapp/web",
+        "2026-12-27T08:51:45+00:00"
+      ],
+      "result": {
+        "elapsed_s": 7200.001,
+        "including_checks_s": 7200.492,
+        "median_rss_per_15min_mib": [
+          123.806640625,
+          139.876953125,
+          148.2109375,
+          156.66796875,
+          165.296875,
+          165.6171875,
+          165.875,
+          174.29296875
+        ],
+        "last_minus_first_mib": 50.486328125,
+        "max_gap_s": 15.208,
+        "cache_range_after_1min_bytes": [
+          1254216,
+          1254216
+        ],
+        "cycles": {
+          "n": 480,
+          "p50_ms": 448.76,
+          "p95_ms": 469.9,
+          "max_ms": 676.1
+        },
+        "reconnects": [
+          160,
+          160,
+          160
+        ],
+        "peak_rss_mib": 175.7578125,
+        "max_cache_bytes": 1254216,
+        "final": {
+          "event": "content",
+          "t": 8838.0981,
+          "recipes": 1006,
+          "versions": 3006,
+          "photos": 0,
+          "json_bytes": 3458708,
+          "pages": 1300,
+          "free": 21,
+          "sha256": "a995b0ae10dd918b776c06dcfe6d94ec30e5e669095ab2683d6c03881ae18eb2"
+        }
+      }
+    }
+  }
+}

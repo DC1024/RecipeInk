@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import statistics
 from pathlib import Path
 
 from tools.capacity_report import summarize as capacity
@@ -63,7 +64,17 @@ def mixed(rows):
         prev = r["elapsed_s"]
     require(0 <= finish["elapsed_s"] - prev <= 30, "Missing final interval")
     require(only(rows, "content")["recipes"] == 1006, "Capture count")
+    medians = []
+    for i in range(8):
+        group = [r["rss_kib"] for r in samples if i*900 <= r["elapsed_s"] < (i+1)*900]
+        require(group, "Missing RSS window")
+        medians.append(statistics.median(group)/1024)
     return dict(elapsed_s=finish["elapsed_s"], including_checks_s=end["elapsed_s"],
+                median_rss_per_15min_mib=medians, last_minus_first_mib=medians[-1]-medians[0],
+                max_gap_s=round(max(b["elapsed_s"] - a["elapsed_s"]
+                                    for a, b in zip(samples, samples[1:])), 3),
+                cache_range_after_1min_bytes=[op(r["cache"] for r in samples if r["elapsed_s"] >= 60)
+                                             for op in (min, max)],
                 cycles=stats([r["work_ms"] for r in samples]),
                 reconnects=[sum(r["reconnect"] == i for r in samples) for i in range(3)],
                 peak_rss_mib=end["hwm_kib"]/1024, max_cache_bytes=max(r["cache"] for r in samples),
