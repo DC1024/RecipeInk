@@ -2,6 +2,12 @@ name: M13 candidate measurements
 
 # A frozen M12 candidate, independent of future PR updates. No deployment credentials.
 on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        options: [baseline, faults]
+        default: baseline
   push:
     branches: [m12/software-verification]
     paths: ['.github/workflows/m13.yml']
@@ -18,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [amd64, arm64]
-        sample: [soak, round1, round2, round3]
+        sample: ${{ fromJSON(inputs.suite == 'baseline' && '["soak","round1","round2","round3"]' || '["mixed2h","recovery"]') }}
         include:
           - arch: amd64
             runner: ubuntu-24.04
@@ -31,7 +37,7 @@ jobs:
             sha: 57c593f5981b45e12d290584f125f725f5393eea661111b02335c61a6c69cf14
             image: sha256:64f109cef358ad9053aa5d220659a9123586d71fd0bbbbbc7cc75707637838be
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 50
+    timeout-minutes: 145
     env:
       ARCH: ${{ matrix.arch }}
       SAMPLE: ${{ matrix.sample }}
@@ -39,7 +45,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: af3c9c2c28dce6c682335b0b1130e7d2cbf53fb7
           persist-credentials: false
       - name: Verify the exact archive and native image
         env:
@@ -67,7 +72,26 @@ jobs:
             du -sb app/web
             date -u -Iseconds
           } | tee evidence/host.txt
+      - name: Run isolated mixed traffic or interruption trials
+        if: matrix.sample == 'mixed2h' || matrix.sample == 'recovery'
+        run: |
+          set -euo pipefail
+          modes=(mixed2h)
+          if [[ "$SAMPLE" == recovery ]]; then modes=(space large); fi
+          for mode in "${modes[@]}"; do
+            python3 -m tools.m13_verify "$mode" --image "$RI_ACCEPTANCE_IMAGE" | tee "evidence/$mode.jsonl"
+            python3 - "evidence/$mode.jsonl" <<'PY'
+          import json, pathlib, sys
+          data = [json.loads(line) for line in pathlib.Path(sys.argv[1]).read_text().splitlines()]
+          assert data[-1]['event'] == 'complete'
+          for row in data:
+              if row['event'] == 'environment':
+                  cpu, period = row['cpu_max'].split()
+                  assert cpu == period and row['memory_max'] == str(256*1024**2)
+          PY
+          done
       - name: Run in one disposable container per sample
+        if: matrix.sample == 'soak' || startsWith(matrix.sample, 'round')
         run: |
           set -euo pipefail
           if [[ "$SAMPLE" == round3 ]]; then
