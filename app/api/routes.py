@@ -125,6 +125,9 @@ def catalogue() -> list[Operation]:
     add("POST", "/api/restore/preview", "verifyBackup", "验证恢复包和影响范围", body="application/zip", out=m.RestorePlan)
     add("POST", "/api/restore", "restore", "确认替换已验证的库", body=m.Restore)
     add("POST", "/api/cache/clear", "clearCache", "只清理可重建的图片缓存", out=m.Usage)
+    add("POST", "/api/restore/cleanup/preview", "previewCleanup", "清点可清理的过期恢复暂存", out=m.CleanupPlan)
+    add("POST", "/api/restore/cleanup", "applyCleanup", "确认清理已核对的恢复暂存",
+        body=m.ConfirmCleanup, out=m.CleanupResult)
     return ops
 
 
@@ -191,3 +194,6 @@ M9_OPERATIONS = M8_OPERATIONS | {"batchPreview", "batchApply"}
 
 def m9_catalogue():
     return [op for op in catalogue() if op.name in M9_OPERATIONS]
+
+
+M13_OPERATIONS = M9_OPERATIONS | {"previewCleanup", "applyCleanup"}

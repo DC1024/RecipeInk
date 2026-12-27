@@ -396,6 +396,34 @@ class Restore(Contract):
         return value
 
 
+class CleanupPlan(Contract):
+    preview_id: Ref
+    tasks: Index
+    bytes: Index
+    skipped: Index
+    backups: Index
+    ttl: Positive
+
+
+class ConfirmCleanup(Contract):
+    preview_id: Ref
+    confirm_delete: Literal[True]
+
+    @field_validator("confirm_delete", mode="before")
+    @classmethod
+    def explicit_confirmation(cls, value):
+        if value is not True:
+            raise ValueError("explicit confirmation required")
+        return value
+
+
+class CleanupResult(Contract):
+    removed: Index
+    bytes: Index
+    skipped: Index
+    errors: Index
+
+
 class Usage(Contract):
     recipes: Index
     collections: Index

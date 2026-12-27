@@ -37,7 +37,9 @@ def workload(mode):
     return script + (ROOT / "tools/m13_probe.py").read_text()
 
 
-def run(image, mode):
+def run(image, mode, *, cleanup=False):
+    if cleanup and mode != 'large':
+        raise ValueError('Cleanup verification needs the interrupted large scenario')
     if not __debug__ or not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
         raise ValueError("Use an immutable local image ID with Python assertions enabled")
     info, = json.loads(docker("image", "inspect", image))
@@ -100,6 +102,12 @@ else:
             for trial in range(1, 4):
                 interrupt(trial)
             execute("restore")
+            if cleanup:
+                extra = ("import types\nprobe=types.ModuleType('probe')\nexec("
+                         + repr(workload(mode)) + ",probe.__dict__)\n"
+                         + (ROOT / "tools/m13_reclaim.py").read_text() + "\nverify(probe)")
+                docker("exec", "-i", "-e", "RI_TEST_CONTAINER=isolated", cid, "python", "-u", "-c",
+                       extra, input="", stdout=sys.stdout, timeout=1200)
         else:
             execute(mode)
         final, = json.loads(docker("inspect", cid))
@@ -114,5 +122,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("large", "space", "mixed", "mixed2h", "natural24"))
     parser.add_argument("--image", required=True)
+    parser.add_argument("--cleanup", action="store_true", help="Wait for expiry and restore a safety copy")
     args = parser.parse_args()
-    run(args.image, args.mode)
+    run(args.image, args.mode, cleanup=args.cleanup)

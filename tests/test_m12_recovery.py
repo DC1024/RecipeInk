@@ -1,5 +1,7 @@
 """Simulated interruptions operate only on disposable directories and child processes."""
 import errno
+import hashlib
+import time
 import os
 import sqlite3
 import subprocess
@@ -11,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from app import auth, maintenance
+from app import auth, maintenance, restore_cleanup
 from app.db import backup, schema
 from tests import test_m8 as m8
 
@@ -118,6 +120,19 @@ with TestClient(create_app(data), headers={"X-RecipeInk": "1"}) as c:
         self.assertEqual(rows(self.path), before)
         self.restart()
         safety, = self.data.glob("before-restore-*.zip")
+        if restore_cleanup.supported():
+            archived = hashlib.sha256(safety.read_bytes()).hexdigest()
+            self.assertEqual(self.c.post("/api/restore/cleanup/preview").json()["skipped"], 1)
+            with patch.object(restore_cleanup, "time") as clock:
+                clock.time.return_value = time.time() + 605
+                clock.monotonic.side_effect = time.monotonic
+                plan = self.c.post("/api/restore/cleanup/preview").json()
+                self.assertEqual(plan["tasks"], 1)
+                result = self.c.post("/api/restore/cleanup", json=dict(
+                    preview_id=plan["preview_id"], confirm_delete=True)).json()
+                self.assertEqual(result, dict(removed=1, bytes=plan["bytes"], errors=0, skipped=0))
+            self.assertFalse(list(self.data.glob(".restore-*")))
+            self.assertEqual(hashlib.sha256(safety.read_bytes()).hexdigest(), archived)
         check = self.verify(safety.read_bytes()).json()
         self.assertEqual((check["recipes"], check["terms"], check["packs"]), (2, 5, 1))
         plan = self.verify(incoming.read_bytes()).json()

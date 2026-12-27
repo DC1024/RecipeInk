@@ -16,6 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from tests.search_mock import Simulator
 from tests.test_examples import fixture
+from tests.test_restore_cleanup import abandoned
 from tools.browser_test import server
 
 
@@ -151,6 +152,28 @@ def flow(browser, rotate):
             page.tap("#modal .actions [data-close]")
             expect(page.locator("#modal")).to_be_hidden()
             assert not list(Path(root).glob("before-restore-*"))
+            # The cancelled preview stays leased until expiry. Review a different,
+            # synthetic expired copy, first cancelling and then consenting by touch.
+            safety = Path(root, "before-restore-browser.zip")
+            safety.write_bytes(incoming)
+            with zipfile.ZipFile(io.BytesIO(incoming)) as archive:
+                scratch = abandoned(Path(root), archive.read("recipeink.db"))
+            page.tap("#reviewCleanup")
+            expect(page.locator("#cleanupCounts")).to_contain_text("1 份过期副本")
+            expect(page.locator("#cleanupCounts")).to_contain_text("保留 1 份安全备份")
+            fits(page)
+            page.tap("#modal .actions [data-close]")
+            assert scratch.is_dir()
+            page.tap("#reviewCleanup")
+            page.tap("#modal [type=submit]")
+            expect(page.locator("#modal")).to_be_visible()
+            assert scratch.is_dir()
+            page.locator("#modal [name=approved]").check()
+            confirm()
+            expect(page.locator("#cleanupStatus")).to_contain_text("已删除 1 份副本")
+            assert not scratch.exists() and safety.read_bytes() == incoming
+            page.tap("#reviewCleanup")
+            expect(page.locator("#cleanupStatus")).to_contain_text("没有可清理的副本")
             assert admin.request.get(url + "/api/recipes").json()["total"] == 4
             fits(page)
             assert not mock.requests and not errors

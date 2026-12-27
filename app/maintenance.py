@@ -14,7 +14,7 @@ from fastapi import Request, Response
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from app import auth
+from app import auth, restore_cleanup
 from app.api import models as m
 from app.db import backup
 from app.db.backup import MAX_UPLOAD
@@ -61,8 +61,8 @@ class Staging:
             db = connect(self.path)
             staged = Path(tmp.name) / backup.DATABASE
             try:
-                checksum = backup.unpack(Path(tmp.name) / "input.zip", staged)
-                (Path(tmp.name) / "input.zip").unlink()
+                checksum = backup.unpack(Path(tmp.name) / "input.zip", staged, task=tmp)
+                tmp.remove("input.zip")
                 incoming, missing = backup.inspect_copy(staged, db, self.keys)
                 db.execute("BEGIN")
                 if administrator(db, request) != actor:
@@ -84,6 +84,7 @@ class Staging:
                 if isinstance(exc, Problem) and exc.status == 401:
                     raise
                 raise Problem(422, "backup_invalid") from None
+            tmp.seal(checksum, preview.expires_at)
             self.close()
             timer = threading.Timer(TTL, self.discard, (preview.preview_id,))
             timer.daemon = True
@@ -131,7 +132,8 @@ class Staging:
 def install(app, bind, DB, transaction, directory, usage):
     stage = Staging(directory)
     app.state.restores = stage
-    uploading = threading.Lock()
+    maintenance = threading.Lock()
+    reviews = restore_cleanup.Reviews(directory)
 
     def actor(request):
         with transaction(False) as db:
@@ -161,29 +163,69 @@ def install(app, bind, DB, transaction, directory, usage):
     @bind("verifyBackup")
     async def preview(request: Request):
         owner = await asyncio.to_thread(actor, request)
-        if not uploading.acquire(blocking=False):
+        if not maintenance.acquire(blocking=False):
             raise Problem(409, "restore_busy")
         tmp = None
+        handed_off = False
         try:
-            tmp = tempfile.TemporaryDirectory(dir=directory, prefix=".restore-")
-            with (Path(tmp.name) / "input.zip").open("xb") as out:
+            tmp = restore_cleanup.Task(directory)
+            with tmp.new("input.zip") as out:
                 async for chunk in request.stream():
                     if out.tell() + len(chunk) > MAX_UPLOAD:
                         raise Problem(422, "backup_size")
                     out.write(chunk)
-            preview = await asyncio.to_thread(stage.validate, tmp, request, owner)
-            tmp = None
-            return preview
+            # A disconnect must not drop the lease while validation is still running.
+            def finish():
+                try:
+                    return stage.validate(tmp, request, owner)
+                except BaseException:
+                    tmp.cleanup()
+                    raise
+                finally:
+                    maintenance.release()
+
+            future = asyncio.get_running_loop().run_in_executor(None, finish)
+            handed_off = True
+            return await asyncio.shield(future)
         except OSError:
             raise Problem(503, "restore_failed") from None
         finally:
-            if tmp:
-                tmp.cleanup()
-            uploading.release()
+            if not handed_off:
+                if tmp:
+                    tmp.cleanup()
+                maintenance.release()
+
+    def review(request, token=None):
+        owner = actor(request)
+        if not restore_cleanup.supported():
+            raise Problem(503, "cleanup_unavailable")
+        if not maintenance.acquire(blocking=False):
+            raise Problem(409, "restore_busy")
+        try:
+            return reviews.preview(owner) if token is None else reviews.apply(owner, token)
+        except (ValueError, OSError):
+            raise Problem(503, "cleanup_unavailable") from None
+        finally:
+            maintenance.release()
+
+    @bind("previewCleanup")
+    def preview_cleanup(request: Request):
+        return review(request)
+
+    @bind("applyCleanup")
+    def cleanup(request: Request, body: m.ConfirmCleanup):
+        return review(request, body.preview_id)
 
     @bind("restore")
     def restore(request: Request, response: Response, body: m.Restore):
-        stage.apply(request, body.preview_id, actor(request))
+        owner = actor(request)
+        if not maintenance.acquire(blocking=False):
+            raise Problem(409, "restore_busy")
+        try:
+            stage.apply(request, body.preview_id, owner)
+            reviews.pending = None
+        finally:
+            maintenance.release()
         app.state.previews.clear()
         app.state.keywords.clear()
         app.state.search.local.clear()

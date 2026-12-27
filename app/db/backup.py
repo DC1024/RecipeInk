@@ -120,7 +120,7 @@ def make_archive(path: Path, output: Path):
             z.write(copy, DATABASE)
 
 
-def unpack(archive, dest):
+def unpack(archive, dest, *, task=None):
     # Exactly two regular entries. Bound the central directory before ZipFile parses it.
     length = archive.stat().st_size
     require(22 <= length <= MAX_UPLOAD)
@@ -158,7 +158,7 @@ def unpack(archive, dest):
         )
         record = index["files"][0]
         require(record["name"] == DATABASE and record["size"] == dbsize)
-        with z.open(DATABASE) as src, dest.open("xb") as out:
+        with z.open(DATABASE) as src, (task.new(DATABASE) if task else dest.open("xb")) as out:
             while buf := src.read(128 * 1024):
                 require(out.tell() + len(buf) <= dbsize)
                 out.write(buf)
