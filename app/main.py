@@ -1,4 +1,4 @@
-"""RecipeInk 2.1.0 HTTP application factory. Importing this module never touches data."""
+"""RecipeInk HTTP application factory. Importing this module never touches data."""
 import hmac
 import json
 import os
@@ -13,10 +13,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
-from app import auth
+from app import __version__, auth
 from app.api import models as m
 from app import batch, offline
-from app.api.routes import M9_OPERATIONS, m9_catalogue
+from app.api.routes import M13_OPERATIONS, catalogue
 from app.api.spec import openapi
 from app.db.library import Library
 from app.db.keywords import Keywords
@@ -50,8 +50,8 @@ def create_app(directory: Path | None = None, *, search_transport=None):
         configured = conn.execute("SELECT credential_hash IS NOT NULL FROM settings").fetchone()[0]
     initial_token = auth.setup_digest(directory, configured)
     attempts = auth.Attempts()
-    app = FastAPI(title="RecipeInk 2.1.0", docs_url=None, redoc_url=None, openapi_url=None)
-    catalog = {op.name: op for op in m9_catalogue()}
+    app = FastAPI(title=f"RecipeInk {__version__}", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
+    catalog = {op.name: op for op in catalogue()}
     enabled = []
     app.state.keywords = Keywords()
 
@@ -327,12 +327,12 @@ def create_app(directory: Path | None = None, *, search_transport=None):
     maintenance.install(app, bind, DB, transaction, directory, usage)
     search.install(app, bind, DB, transaction, directory, search_transport)
 
-    if {op.name for op in enabled} != M9_OPERATIONS:
-        raise RuntimeError("Mismatch between M9 operation catalogue and application")
+    if {op.name for op in enabled} != M13_OPERATIONS:
+        raise RuntimeError("Mismatch between M13 operation catalogue and application")
 
     @app.get("/openapi.json", include_in_schema=False)
     def specification():
-        return openapi(m9_catalogue(), release="M11")
+        return openapi(catalogue(), release="M13")
 
     app.mount("/assets", StaticFiles(directory=WEB), name="web")
 

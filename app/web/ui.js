@@ -56,6 +56,9 @@ const errors = {
   pack_recipe: t('请检查配方是否重复、缺少内容，或使用了不支持的全局参数、标签或数值。', 'Check for duplicate or empty recipes, unsupported global fields, tags or values.'),
   pack_capacity: t('最多安装 20 个包、共 500 份配方。请先卸载不需要的包。', 'Limit of 20 packs and 500 recipes. Remove unused packs first.'),
   dictionary_full: t('词典最多可保存 500 条。', 'The dictionary holds up to 500 entries.'),
+  cleanup_expired: t('清理预览已失效，请重新检查。', 'Review expired. Check the files again.'),
+  cleanup_unavailable: t('无法安全核对暂存文件，请检查文件系统和权限。', 'Cannot verify files safely. Check filesystem permissions.'),
+  restore_busy: t('正在执行恢复或清理，请稍后重试。', 'A restore or cleanup is in progress. Try again shortly.'),
   restore_expired: t('预览已过期，请重新选择备份。', 'Preview expired. Select the backup again.'),
   restore_changed: t(
     '预览后数据发生变化。请重新选择备份并核对。',

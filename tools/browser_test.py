@@ -50,7 +50,8 @@ def run(captures):
         page.set_default_timeout(4000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("console", lambda msg: print(msg.type, msg.text) if msg.type == "error" else None)
+        console_errors = []
+        page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
 
         def shot(name, width=1280, height=860):
             page.set_viewport_size({"width": width, "height": height})
@@ -124,6 +125,11 @@ def run(captures):
             page.fill("[name=private_notes]", "M1 私密测试")
             page.click("#personal button")
             page.wait_for_selector("#notice:not(:empty)")
+            assert "不含私人笔记" in page.locator("#exportNotice").inner_text()
+            with page.expect_download() as shared:
+                page.click("a[download]")
+            exported = shared.value.path().read_text()
+            assert "M1 私密测试" not in exported and "private_notes" not in exported
             page.click('nav a[href="/?favorite=true"]')
             page.wait_for_selector(".card")
             shot("favorites")
@@ -206,6 +212,7 @@ def run(captures):
             page.wait_for_selector(".read")
             assert not page.locator("#personal").count()
             assert "M1 私密测试" not in page.content()
+            assert all("M1 私密测试" not in message for message in console_errors)
             assert not errors, errors
         except Exception:
             print("UI errors:", errors, page.locator("body").inner_text()[:800])

@@ -86,3 +86,5 @@
 | M4 · 验证恢复包和影响范围 | `POST /api/restore/preview` | admin | application/zip | RestorePlan |
 | M4 · 确认替换已验证的库 | `POST /api/restore` | admin | Restore | 204 |
 | M4 · 只清理可重建的图片缓存 | `POST /api/cache/clear` | admin | — | Usage |
+| M13 · 清点可清理的过期恢复暂存 | `POST /api/restore/cleanup/preview` | admin | — | CleanupPlan |
+| M13 · 确认清理已核对的恢复暂存 | `POST /api/restore/cleanup` | admin | ConfirmCleanup | CleanupResult |

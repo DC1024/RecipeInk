@@ -2,10 +2,11 @@
 
 **[📖 中文 Wiki · 完整使用手册](https://github.com/DC1024/RecipeInk/wiki)**　｜　[产品网站](https://dc1024.github.io/RecipeInk/)　｜　[快速开始](https://github.com/DC1024/RecipeInk/wiki/快速开始)　｜　[GHCR 镜像](https://github.com/DC1024/RecipeInk/pkgs/container/recipeink)
 
-[v2.1.0 发布与离线下载](https://github.com/DC1024/RecipeInk/releases/tag/v2.1.0)　｜　[升级与回退](https://github.com/DC1024/RecipeInk/wiki/更新与回退)　｜　[MIT 许可](LICENSE)
+[v2.1.1 发布与离线下载](https://github.com/DC1024/RecipeInk/releases/tag/v2.1.1)　｜　[升级与回退](https://github.com/DC1024/RecipeInk/wiki/更新与回退)　｜　[变更记录](CHANGELOG.md)　｜　[MIT 许可](LICENSE) · [素材与依赖声明](NOTICE.md)
 
 RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上记录咖啡、茶饮和鸡尾酒的做法，选好杯数后，把原料、用量和步骤放到同一张制作卡上。
 
+- **2.1.1 稳定性更新**　优化容器内存占用。管理员可预览并清理过期恢复暂存，所有安全备份都会保留。详见[复测报告](docs/m13-fixes.md)。
 - **配方留在本地**　SQLite 保存配方、历史版本和私人记录。手动录入、本地搜索和制卡都无需模型密钥。
 - **[多源检索](https://github.com/DC1024/RecipeInk/wiki/搜索与收录)**　自动优先匹配中文公制配方，可按来源比较鸡尾酒、咖啡和茶饮。56 份内置配方无需联网或模型密钥。
 - **[配方本地化](https://github.com/DC1024/RecipeInk/wiki/配方本地化)**　检索时将常见原料译成中文，识别分数并换算公制。旧配方可按页预览、逐项勾选后保存新版。
@@ -24,7 +25,7 @@ RecipeInk 是一款轻量、自托管的饮品配方库。在手机或电脑上�
 
 ## Docker 快速部署
 
-适用于已安装 Git、Docker 和 Compose 的 Linux AMD64 或 ARM64 环境。首次安装可直接使用公开镜像。旧版升级前请先[备份并核对回退方式](https://github.com/DC1024/RecipeInk/wiki/更新与回退)，M8 会迁移数据库。
+适用于已安装 Git、Docker 和 Compose 的 Linux AMD64 或 ARM64 环境。首次安装可直接使用公开镜像。旧版升级前请先[备份并核对回退方式](https://github.com/DC1024/RecipeInk/wiki/更新与回退)。2.1.1 沿用 2.1.0 的数据库结构。更早版本请先阅读[升级说明](docs/install.md)。
 
 ```sh
 git clone https://github.com/DC1024/RecipeInk.git

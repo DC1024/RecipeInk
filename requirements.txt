@@ -1,4 +1,4 @@
-# RecipeInk v2.0 · Python 3.12
+# RecipeInk 2.1 · Python 3.12
 pydantic==2.13.4
 pydantic-core==2.46.4
 annotated-types==0.8.0

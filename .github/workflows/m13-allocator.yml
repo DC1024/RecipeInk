@@ -1,0 +1,90 @@
+name: M13 glibc diagnostic only
+on:
+  push:
+    branches: [m12/software-verification]
+    paths: ['.github/workflows/m13-allocator.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  profile:
+    if: github.repository == 'DC1024/RecipeInk'
+    name: '${{ matrix.arch }} / ${{ matrix.sample }}'
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        sample: [default, arena2]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            artifact: 17896320583
+            sha: 2ef1696a29f601a855437a49b5328d7bf46110f0ab12aa2cedc201965438db59
+            image: sha256:44a5f39471a4478b8c6f2efe042d0bfb97d4210cc9e1961582ed223591bfaf91
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            artifact: 17895642645
+            sha: 57c593f5981b45e12d290584f125f725f5393eea661111b02335c61a6c69cf14
+            image: sha256:64f109cef358ad9053aa5d220659a9123586d71fd0bbbbbc7cc75707637838be
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 43
+    env:
+      ARCH: ${{ matrix.arch }}
+      SAMPLE: ${{ matrix.sample }}
+      RI_ACCEPTANCE_IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the exact archive and native image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          CHECKSUM: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > candidate.zip
+          echo "$CHECKSUM  candidate.zip" | sha256sum --check -
+          unzip -q candidate.zip -d candidate
+          (cd candidate && sha256sum --check SHA256SUMS)
+          test "$(cat candidate/image-id)" = "$RI_ACCEPTANCE_IMAGE"
+          docker load -i "candidate/RecipeInk-2.1.0-linux-$ARCH.tar.gz"
+          test "$(docker image inspect recipeink:2.1.0 -f '{{.Id}}')" = "$RI_ACCEPTANCE_IMAGE"
+          test "$(docker image inspect "$RI_ACCEPTANCE_IMAGE" -f '{{.Architecture}}')" = "$ARCH"
+          case "$ARCH:$(uname -m)" in amd64:x86_64|arm64:aarch64) ;; *) exit 1 ;; esac
+          {
+            git rev-parse HEAD
+            echo "$RI_ACCEPTANCE_IMAGE"
+            uname -rm
+            df -T . | awk 'NR==2 { print $2, $4 " KiB available" }'
+            docker info --format '{{.Driver}} {{.CgroupDriver}} {{.CgroupVersion}}'
+            du -sb app/web
+            date -u -Iseconds
+          } | tee evidence/host.txt
+      - name: Measure allocator retention on the old image in isolation
+        run: |
+          set -euo pipefail
+          mode=()
+          if [[ "$SAMPLE" == arena2 ]]; then mode=(--arena); fi
+          python3 -m tools.m13_allocator "${mode[@]}" --image "$RI_ACCEPTANCE_IMAGE" > evidence/allocator.jsonl
+          python3 - <<'PY'
+          import json
+          data = [json.loads(line) for line in open("evidence/allocator.jsonl")]
+          env, = [r for r in data if r["event"] == "environment"]
+          cpu, period = env["cpu_max"].split()
+          assert int(cpu) == int(period) > 0 and env["memory_max"] == "268435456"
+          assert data[-1]["event"] == "complete"
+          print(data[0], data[-2])
+          assert data[-2]["phase"] == "after-idle"
+          assert max(r.get("hwm_kib",0) for r in data) <= 200*1024
+          end, = [r for r in data if r["event"] == "load_complete"]
+          assert end["elapsed_s"] >= 1800 and end["n"] >= 119
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: allocator-${{ matrix.arch }}-${{ matrix.sample }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

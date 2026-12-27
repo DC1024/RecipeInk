@@ -1,0 +1,78 @@
+[
+  {
+    "path": "app/web/ink/latte.webp",
+    "first_commit": "446f5bc",
+    "webp_sha256": "65ac63f6b8c8d7c46354ae72fd9061cb8d34d419a3990a2039e1f8127232fdbb",
+    "candidate_png_sha256": "c6a1f272d09077a4f2c3275bf4832f97e5863ed08e6f5ff4b1fd03384184d28e",
+    "psnr_db": 37.8523,
+    "candidate_png_c2pa": {
+      "state": "Valid",
+      "codes": {
+        "failure": [
+          "signingCredential.untrusted"
+        ],
+        "informational": [
+          "signingCredential.ocsp.skipped",
+          "timeStamp.untrusted"
+        ],
+        "success": [
+          "timeStamp.validated",
+          "claimSignature.insideValidity",
+          "claimSignature.validated",
+          "assertion.hashedURI.match",
+          "assertion.hashedURI.match",
+          "assertion.hashedURI.match",
+          "assertion.dataHash.match"
+        ]
+      },
+      "created": {
+        "action": "c2pa.created",
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+        "softwareAgent": {
+          "name": "ChatGPT",
+          "version": "gpt-image"
+        },
+        "when": "2026-12-24T03:21:00.580747402Z"
+      }
+    },
+    "redistribution_clearance": "not verified"
+  },
+  {
+    "path": "website/assets/table.webp",
+    "first_commit": "3e60b2a",
+    "webp_sha256": "9b42a333f3d0c1adce5f690bf85efe6ef0e36f83cf115a51860ca251f73b3828",
+    "candidate_png_sha256": "266f659ec3e792fe75637b136aca558ae2feb9adc9b8181c3aac1f40dadc2945",
+    "psnr_db": 42.0477,
+    "candidate_png_c2pa": {
+      "state": "Valid",
+      "codes": {
+        "failure": [
+          "signingCredential.untrusted"
+        ],
+        "informational": [
+          "signingCredential.ocsp.skipped",
+          "timeStamp.untrusted"
+        ],
+        "success": [
+          "timeStamp.validated",
+          "claimSignature.insideValidity",
+          "claimSignature.validated",
+          "assertion.hashedURI.match",
+          "assertion.hashedURI.match",
+          "assertion.hashedURI.match",
+          "assertion.dataHash.match"
+        ]
+      },
+      "created": {
+        "action": "c2pa.created",
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+        "softwareAgent": {
+          "name": "ChatGPT",
+          "version": "gpt-image"
+        },
+        "when": "2026-12-24T03:19:32.102189147Z"
+      }
+    },
+    "redistribution_clearance": "not verified"
+  }
+]

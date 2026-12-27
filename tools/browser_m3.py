@@ -115,7 +115,8 @@ def run(captures):
             expect(page.locator("#allowWeb")).to_be_checked()
             page.select_option("#provider", "model")
             page.uncheck("#allowWeb")
-            expect(page.locator("#privacy")).to_contain_text("配置的模型")
+            expect(page.locator("#privacy")).to_contain_text("仍会向配置的模型")
+            expect(page.locator("#privacy")).to_contain_text("可能产生费用")
             assert find("冰拿铁").ok
             expect(page.locator("[data-variant]")).to_have_count(2)
             expect(page.locator(".review-title")).to_contain_text("模型知识")

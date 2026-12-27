@@ -1,0 +1,64 @@
+{
+  "run_id": 52085257159,
+  "jobs": [
+    {
+      "id": 161051134082,
+      "results": [
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "rotate": false,
+          "elapsed_s": 13.344
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "rotate": true,
+          "elapsed_s": 7.253
+        }
+      ]
+    },
+    {
+      "id": 161051134432,
+      "results": [
+        {
+          "engine": "chromium",
+          "version": "158.0.8127.88",
+          "rotate": false,
+          "elapsed_s": 11.225
+        },
+        {
+          "engine": "chromium",
+          "version": "158.0.8127.88",
+          "rotate": true,
+          "elapsed_s": 8.819
+        }
+      ]
+    },
+    {
+      "id": 161051134361,
+      "results": [
+        {
+          "rehearsal_only": true,
+          "published": false,
+          "checks": {
+            "RecipeInk-2.1.0.zip": "1f3dc332a7336b46c75f97bf6d35865af4f3596c42fb58f40b368bcad8227838",
+            "RecipeInk-2.1.0-cards.zip": "73ce6777c5abc80ecc1398939d289bae27ca136d66638516f4ece5d7699b9ee6",
+            "RecipeInk-2.1.0-linux-amd64.tar.gz": "085a064c222b5b250b23e1ca1b579dcbf1121227da8d0803a136d491201f737f",
+            "capacity-amd64.json": "2657f6514a1295540db4302ec39b0ccd482326bacba48ec26acbd547086d3f15",
+            "RecipeInk-2.1.0-linux-arm64.tar.gz": "345444bd5ade152b0c8e5e4bf86cd33434f4f0b82ec7a8b13e24ea8b5a1f6fe1",
+            "capacity-arm64.json": "d1ef0e4c568019444e7302e8dc7184ef44a6a84c32ac32d40a0bfdfded299210",
+            "SHA256SUMS": "f1594d3871e0df96d805b1acdc66bb4cbc2a152d4fdc05fa41d843d194369c18"
+          },
+          "configs": {
+            "amd64": "sha256:44a5f39471a4478b8c6f2efe042d0bfb97d4210cc9e1961582ed223591bfaf91",
+            "arm64": "sha256:64f109cef358ad9053aa5d220659a9123586d71fd0bbbbbc7cc75707637838be"
+          },
+          "head": "af3c9c2c28dce6c682335b0b1130e7d2cbf53fb7",
+          "merge": "3c9a4779a6e6fadb576635383de82574f6abec73",
+          "rejected": 6
+        }
+      ]
+    }
+  ]
+}

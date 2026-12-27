@@ -3,9 +3,15 @@
 !app/**
 !requirements.txt
 !LICENSE
+!NOTICE.md
 !docs/runtime-licenses.txt
 **/__pycache__
 **/*.pyc
 **/*.db*
 **/*.fernet
 **/secrets/**
+**/*.key
+**/*.pem
+**/.env*
+**/keys/**
+**/setup-token

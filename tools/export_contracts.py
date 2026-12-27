@@ -40,6 +40,7 @@ def artifacts():
     yield "contracts/openapi.m9.json", dump(openapi(m9_catalogue(), release="M9"))
     yield "contracts/openapi.m10.json", dump(openapi(m9_catalogue(), release="M10"))
     yield "contracts/openapi.m11.json", dump(openapi(m9_catalogue(), release="M11"))
+    yield "contracts/openapi.m13.json", dump(openapi(catalogue(), release="M13"))
     lines = ["# RecipeInk 全阶段接口索引", "",
              "由 `python -m tools.export_contracts` 生成。权限、确认流程与状态码见[设计说明](architecture.md)。",
              "这里列出全部规划接口，已实现的操作按首次开放阶段标注，M5 沿用 M4 接口。本地化见 [M6 记录](m6.md)，多源检索见 [M7 记录](m7.md)，词典与离线包见 [M8 记录](m8.md)，批量本地化见 [M9 记录](m9.md)。", "",
@@ -51,7 +52,7 @@ def artifacts():
     for op in catalogue():
         body = getattr(op.body, "__name__", op.body or "—")
         result = getattr(op.result, "__name__", op.result or "204")
-        lines.append(f"| {'M1 · ' if op.name in active else 'M2 · ' if op.name in stage2 else 'M3 · ' if op.name in stage3 else 'M6 · ' if op.name == 'localize' else 'M8 · ' if op.name in stage8 else 'M9 · ' if op.name in {'batchPreview', 'batchApply'} else 'M4 · '}{op.title} | `{op.method} {op.path}` | {op.access} | {body} | {result} |")
+        lines.append(f"| {'M1 · ' if op.name in active else 'M2 · ' if op.name in stage2 else 'M3 · ' if op.name in stage3 else 'M6 · ' if op.name == 'localize' else 'M8 · ' if op.name in stage8 else 'M9 · ' if op.name in {'batchPreview', 'batchApply'} else 'M13 · ' if op.name in {'previewCleanup', 'applyCleanup'} else 'M4 · '}{op.title} | `{op.method} {op.path}` | {op.access} | {body} | {result} |")
     yield "docs/api.md", "\n".join(lines) + "\n"
 
 

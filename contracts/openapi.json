@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RecipeInk · 接口设计",
-    "version": "2.1.0-design"
+    "version": "2.1.1-design"
   },
   "paths": {
     "/healthz": {
@@ -4757,6 +4757,124 @@
           }
         }
       }
+    },
+    "/api/restore/cleanup/preview": {
+      "post": {
+        "operationId": "previewCleanup",
+        "summary": "清点可清理的过期恢复暂存",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "清点可清理的过期恢复暂存",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/restore/cleanup": {
+      "post": {
+        "operationId": "applyCleanup",
+        "summary": "确认清理已核对的恢复暂存",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-RecipeInk",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            },
+            "description": "无同源 Origin 请求头时必填。跨源写操作均被拒绝。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "确认清理已核对的恢复暂存",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmCleanup"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5290,6 +5408,93 @@
         "title": "CleanupImpact",
         "type": "object"
       },
+      "CleanupPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "preview_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "tasks": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Tasks",
+            "type": "integer"
+          },
+          "bytes": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "skipped": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "backups": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Backups",
+            "type": "integer"
+          },
+          "ttl": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Ttl",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "preview_id",
+          "tasks",
+          "bytes",
+          "skipped",
+          "backups",
+          "ttl"
+        ],
+        "title": "CleanupPlan",
+        "type": "object"
+      },
+      "CleanupResult": {
+        "additionalProperties": false,
+        "properties": {
+          "removed": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Removed",
+            "type": "integer"
+          },
+          "bytes": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "skipped": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "errors": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Errors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "removed",
+          "bytes",
+          "skipped",
+          "errors"
+        ],
+        "title": "CleanupResult",
+        "type": "object"
+      },
       "Collection": {
         "additionalProperties": false,
         "properties": {
@@ -5695,6 +5900,27 @@
           "preview_id"
         ],
         "title": "Confirm",
+        "type": "object"
+      },
+      "ConfirmCleanup": {
+        "additionalProperties": false,
+        "properties": {
+          "preview_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "confirm_delete": {
+            "const": true,
+            "title": "Confirm Delete",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "preview_id",
+          "confirm_delete"
+        ],
+        "title": "ConfirmCleanup",
         "type": "object"
       },
       "Copy": {

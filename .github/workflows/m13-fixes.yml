@@ -1,0 +1,95 @@
+name: M13 native fix regression
+on:
+  push:
+    branches: [m12/software-verification]
+    paths: ['.github/workflows/m13-fixes.yml']
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  regression:
+    if: github.repository == 'DC1024/RecipeInk'
+    name: '${{ matrix.arch }} / ${{ matrix.sample }}'
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        sample: [soak, mixed2h, recovery, round]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            artifact: 17982660797
+            sha: 18a2ab625db50e6ca8e7bbe6c7a72d0fd6f4b2927a2a42b2fa94c40c0731e277
+            image: sha256:a2487bd2bff977329910306b96328f5ba9f75b6fd6ca45d602026ac9ee5a6458
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            artifact: 17982815217
+            sha: f1b302178f27298b4f9bf34394b4bd60c9c7aa7bdcd1d3b7821d79d29da73af4
+            image: sha256:383730a26ecb9851778aec5a81a6c32720de886c9463ba227f94ff6b605a8905
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 145
+    env:
+      ARCH: ${{ matrix.arch }}
+      SAMPLE: ${{ matrix.sample }}
+      RI_ACCEPTANCE_IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check frozen PR artifact, native machine and image default
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          CHECKSUM: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/runs/52124854651" | jq -e '
+            .event=="pull_request" and .conclusion=="success" and
+            .head_sha=="07e82bba62cd5c454768ba7058112836066c12fa"'
+          gh api "$api/artifacts/$ARTIFACT" | jq -e '.workflow_run.id==52124854651 and (.expired|not)'
+          gh api "$api/artifacts/$ARTIFACT/zip" > candidate.zip
+          echo "$CHECKSUM  candidate.zip" | sha256sum --check -
+          unzip -q candidate.zip -d candidate
+          (cd candidate && sha256sum --check SHA256SUMS)
+          test "$(cat candidate/image-id)" = "$RI_ACCEPTANCE_IMAGE"
+          docker load -i "candidate/RecipeInk-2.1.0-linux-$ARCH.tar.gz"
+          test "$(docker image inspect recipeink:2.1.0 -f '{{.Id}}')" = "$RI_ACCEPTANCE_IMAGE"
+          docker image inspect "$RI_ACCEPTANCE_IMAGE" | jq -e --arg arch "$ARCH" '
+            .[0] | .Architecture==$arch and .Os=="linux" and .Config.User=="10001:10001"
+            and .Size<=250000000 and (.Config.Env | index("MALLOC_ARENA_MAX=2")!=null)'
+          case "$ARCH:$(uname -m)" in amd64:x86_64|arm64:aarch64) ;; *) exit 1 ;; esac
+          {
+            git rev-parse HEAD
+            echo "$RI_ACCEPTANCE_IMAGE"
+            uname -rm
+            df -T . | awk 'NR==2 { print $2, $4 " KiB available" }'
+            docker info --format '{{.Driver}} {{.CgroupDriver}} {{.CgroupVersion}}'
+            du -sb app/web
+            date -u -Iseconds
+            docker image inspect "$RI_ACCEPTANCE_IMAGE" -f '{{index .Config.Labels "org.opencontainers.image.revision"}}'
+          } | tee evidence/host.txt
+      - name: Run independent sample, unmodified image defaults
+        run: |
+          set -euo pipefail
+          case "$SAMPLE" in
+            mixed2h)
+              python3 -m tools.m13_memory mixed2h --image "$RI_ACCEPTANCE_IMAGE" > evidence/mixed2h.jsonl ;;
+            recovery)
+              python3 -m tools.m13_verify space --image "$RI_ACCEPTANCE_IMAGE" > evidence/space.jsonl
+              python3 -m tools.m13_verify large --cleanup --image "$RI_ACCEPTANCE_IMAGE" > evidence/large.jsonl ;;
+            soak|round)
+              python3 -m tools.acceptance_m5 "$SAMPLE" "evidence/$SAMPLE.jsonl" ;;
+            *) exit 1 ;;
+          esac
+          date -u -Iseconds >> evidence/host.txt
+          python3 -m tools.m13_followup evidence "$RI_ACCEPTANCE_IMAGE" "$ARCH" | tee evidence/result.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: fixes-${{ matrix.arch }}-${{ matrix.sample }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

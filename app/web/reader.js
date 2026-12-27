@@ -25,6 +25,12 @@ import {
   units,
 } from './ui.js'
 
+const exportNotice = () =>
+  t(
+    '单份 JSON 包含制作备注、灰度照片和原文对照（如有），不含私人笔记或评分。分享前请核对内容。',
+    'Recipe JSON includes any public notes, grayscale photo and comparisons. Private notes and ratings stay out. Review the file before sharing.',
+  )
+
 const clock = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
 const readable = (v) => (typeof v === 'boolean' ? (v ? t('是', 'Yes') : t('否', 'No')) : esc(v))
 const numeric = (v) => /^\d{1,128}(\.\d{1,128})?$/.test(String(v).trim())
@@ -203,7 +209,7 @@ export async function detail(item) {
  <button class="soft">${t('保存个人记录', 'Save preferences')}</button></form>`
      : ''
  }
- <section class="panel stack tight"><a class="btn" href="/api${base}/export" download>${icon('export')}${t('导出公开配方', 'Export public recipe')} · JSON</a>
+ <section class="panel stack tight"><small class="muted" id="exportNotice">${exportNotice()}</small><a class="btn" href="/api${base}/export" download>${icon('export')}${t('导出公开配方', 'Export public recipe')} · JSON</a>
  ${
    pref
      ? `<button id="copy">${icon('copy')}${t('另存为', 'Save as')}</button>
@@ -300,7 +306,7 @@ export async function historyPage(item, offset = 0) {
       current = v === item.version
     if (chosen !== request) return
     all('[data-version]').forEach((b) => b.classList.toggle('active', Number(b.dataset.version) === v))
-    $('#selected').innerHTML = `<div class="actions"><strong>V${v}</strong>
+    $('#selected').innerHTML = `<small class="muted">${exportNotice()}</small><div class="actions"><strong>V${v}</strong>
      ${current ? '' : `<button class="primary" id="restore">${t('恢复此版', 'Restore')}</button>`}
      <button id="copy">${t('另存为', 'Save as')}</button><a class="btn" href="/api${base}/${v}/export" download>${t('导出', 'Export')}</a></div>
      ${current ? '' : `${differences(version.doc, item.doc)}<details class="panel"><summary>${t('与当前版本对比', 'Compare with current')} · V${item.version}</summary>${read(item.doc)}</details>`}

@@ -1,6 +1,7 @@
 """Chromium admin and a separate, unprivileged simulator. Uses temporary loopback only."""
 
 import argparse
+import json
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -234,8 +235,11 @@ def run(captures=None):
             expect(admin.locator("#backupStatus")).to_contain_text("原库未更改")
             post("recipes", dict(schema_version=1, name="临时新增"))
             shot("m4-damaged", admin, 390, 844, "#maintenance")
+            pack = json.loads(Path("app/web/packs/tea.json").read_text())
+            assert req.post(url + "/api/packs", data={"pack": pack}, headers=headers).ok
             admin.set_input_files("#restoreFile", saved)
             expect(admin.locator(".restore-counts")).to_be_visible()
+            expect(admin.locator("#restoreOfflineWarning")).to_contain_text("将被清空")
             shot("m4-restore", admin, 390, 844)
             admin.check("dialog [name=confirm]")
             admin.click("dialog [type=submit]")

@@ -50,7 +50,7 @@ def run(out):
 
         page.goto(url + "/recipe/1/edit")
         sample = page.locator("#inkSample img")
-        expect(sample).to_have_attribute("src", "/assets/ink/latte.webp")
+        expect(sample).to_have_attribute("src", "/assets/ink/latte.png")
         page.select_option("#artChoice", "none")
         expect(sample).to_have_count(0)
         page.select_option("#artChoice", "tea")
@@ -100,7 +100,7 @@ def run(out):
         page.goto(url + "/recipe/1/edit")
         page.set_input_files("#artFile", dict(name="broken.png", mimeType="image/png", buffer=b"bad"))
         expect(page.locator("#artError")).to_contain_text("无法读取")
-        expect(sample).to_have_attribute("src", "/assets/ink/latte.webp")
+        expect(sample).to_have_attribute("src", "/assets/ink/latte.png")
         page.set_input_files("#artFile", ROOT / "app/web/ink/tall.png")
         expect(page.locator("#artChoice")).to_have_value("photo")
         assert sample.get_attribute("src").startswith("data:image/png")
@@ -110,7 +110,7 @@ def run(out):
         assert data["version"] == 2 and len(data["doc"]["illustration"]["gray4"]) == 43692
         page.goto(url + "/recipe/1/history")
         page.click('[data-version="1"]')
-        expect(page.locator("#selected > section img")).to_have_attribute("src", "/assets/ink/latte.webp")
+        expect(page.locator("#selected > section img")).to_have_attribute("src", "/assets/ink/latte.png")
         expect(page.locator("#selected")).to_contain_text("饮品插画")
         page.goto(url + "/display?recipe=1")
         assert frame("custom-portrait", (480, 800)) != portrait
